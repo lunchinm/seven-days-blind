@@ -67,10 +67,11 @@ class CaneSystem {
     this.tipColor = options.tipColor || '#ffffff';
 
     // ── 物理参数 ──
-    this.springStiffness = options.springStiffness || 6.0;   // 理想方向弹簧刚度 (rad/s)
-    this.maxAngularVelocity = options.maxAngularVelocity || 8.0; // 最大角速度 (rad/s)
-    this.slerpSmooth = options.slerpSmooth || 0.4;            // slerp 平滑因子
+    this.springStiffness = options.springStiffness || 25.0;  // 理想方向弹簧刚度 (rad/s) — v4.1: 6→25 解决视角跟随滞后
+    this.maxAngularVelocity = options.maxAngularVelocity || 15.0; // 最大角速度 (rad/s) — v4.1: 8→15
+    this.slerpSmooth = options.slerpSmooth || 0.55;            // slerp 平滑因子 — v4.1: 0.4→0.55
     this.pivotDamping = options.pivotDamping || 0.7;          // 支点旋转阻尼
+    this.tipPushMaxAngle = options.tipPushMaxAngle || 0.25;   // 单帧杖尖碰撞最大推出角度(rad) — v4.1 新增
 
     // ── 杖身采样点数 ──
     this.shaftSamples = options.shaftSamples || 8;
@@ -316,11 +317,15 @@ class CaneSystem {
     if (angle < 0.0001 || springStep < 0.0001) {
       springDir = this._currentDir.clone();
     } else {
-      // 用 slerp 实现扭矩旋转
-      const t = springStep / angle;
-      springDir = this._currentDir.clone()
-        .lerp(lookDir, Math.min(t, 1.0))
-        .normalize();
+      // 用球面插值实现等角速度扭矩旋转（v4.1: lerp→slerp）
+      const t = Math.min(springStep / angle, 1.0);
+      const springQ = new THREE.Quaternion().setFromUnitVectors(
+        this._currentDir, lookDir
+      );
+      const stepQ = new THREE.Quaternion().slerp(
+        new THREE.Quaternion().identity(), springQ, t
+      );
+      springDir = this._currentDir.clone().applyQuaternion(stepQ).normalize();
     }
 
     // ═══════════════════════════════════════════
@@ -393,9 +398,15 @@ class CaneSystem {
       smoothedDir = this._currentDir.clone();
     } else {
       const clampedT = Math.min(deltaAngle, maxDelta) / deltaAngle;
-      smoothedDir = this._currentDir.clone()
-        .lerp(physicsDir, this.slerpSmooth * clampedT)
-        .normalize();
+      const smoothT = this.slerpSmooth * clampedT;
+      // v4.1: 球面插值替代线性插值
+      const smoothQ = new THREE.Quaternion().setFromUnitVectors(
+        this._currentDir, physicsDir
+      );
+      const stepQ = new THREE.Quaternion().slerp(
+        new THREE.Quaternion().identity(), smoothQ, smoothT
+      );
+      smoothedDir = this._currentDir.clone().applyQuaternion(stepQ).normalize();
     }
 
     // ═══════════════════════════════════════════
@@ -590,12 +601,15 @@ class CaneSystem {
   }
 
   /**
-   * 杖尖碰撞响应：沿法线推出
+   * 杖尖碰撞响应：沿法线渐变推出（v4.1 重写）
    *
-   * 原理：
-   *   碰撞法线指向表面外侧
-   *   将 caneDir 中指向表面内部的分量消除
-   *   加一个小的向外偏移确保不再次穿透
+   * 原理（修复 v4.0 的跳跃问题）：
+   *   v4.0 完全消除法线分量 → 方向突变 30°+ → 跳动
+   *   v4.1 改为：沿"切向×法线"轴旋转，逐步推出，单帧最大角度受 tipPushMaxAngle 限制
+   *
+   *   旋转轴 = caneDir × hitNormal（垂直于 caneDir 和法线平面）
+   *   旋转方向 = 将 caneDir 推离表面
+   *   旋转角度 = min(需要的推出角度, tipPushMaxAngle)
    */
   _resolveTipPush(handPos, caneDir, collision) {
     const { hitNormal, penetration } = collision;
@@ -608,9 +622,6 @@ class CaneSystem {
         const result = caneDir.clone()
           .addScaledVector(toHand, -dot * 1.5)
           .normalize();
-        if (this._diagEnabled && this._diagVerbose) {
-          console.log(`[M03-DIAG] _resolveTipPush: NO_NORMAL fallback, dot=${dot.toFixed(4)}, toHand=(${toHand.x.toFixed(3)},${toHand.y.toFixed(3)},${toHand.z.toFixed(3)})`);
-        }
         return result;
       }
       return caneDir.clone();
@@ -619,44 +630,54 @@ class CaneSystem {
     const intoSurface = caneDir.dot(hitNormal);
 
     // 方向已经指向外侧，无需修正
-    if (intoSurface >= 0) {
-      if (this._diagEnabled && this._diagVerbose) {
-        console.log(`[M03-DIAG] _resolveTipPush: direction already outward (intoSurface=${intoSurface.toFixed(4)}), skip`);
-      }
-      return caneDir.clone();
-    }
+    if (intoSurface >= 0) return caneDir.clone();
 
-    // 消除法线分量 → 纯切向
-    const tangent = caneDir.clone()
-      .addScaledVector(hitNormal, -intoSurface);
+    // ── v4.1: 旋转推出而非投影消除 ──
+    // 旋转轴：caneDir × hitNormal（切线方向，旋转 caneDir 使其远离表面）
+    const rotAxis = new THREE.Vector3().crossVectors(caneDir, hitNormal).normalize();
 
-    // 切向过小（方向几乎垂直于表面）→ 构造切向
-    let degenerateTangent = false;
-    if (tangent.lengthSq() < 0.0001) {
-      degenerateTangent = true;
+    // 如果 caneDir 几乎平行于法线（正对表面），旋转轴退化
+    if (rotAxis.lengthSq() < 0.001) {
+      // 构造一个任意切线作为旋转轴
       const refAxis = Math.abs(hitNormal.y) > 0.99
         ? new THREE.Vector3(1, 0, 0)
         : new THREE.Vector3(0, 1, 0);
-      tangent.crossVectors(hitNormal, refAxis).normalize();
-      // 确保切向不指向表面内部
-      if (tangent.dot(caneDir) < 0) tangent.negate();
+      rotAxis.crossVectors(hitNormal, refAxis).normalize();
     }
-    tangent.normalize();
 
-    // 向外偏移 — 与穿透深度成正比
-    const pushBias = Math.min(penetration * 8, 0.12);
+    // 需要的推出角度：使 caneDir 到达表面切面
+    // 当前 caneDir 与表面法线的夹角为 acos(|intoSurface|)
+    // 需要推出到至少 90°（即 intoSurface = 0）
+    const neededAngle = Math.acos(Math.abs(intoSurface)); // caneDir 与切面的夹角
 
-    const result = tangent.clone()
-      .addScaledVector(hitNormal, pushBias)
-      .normalize();
+    // 额外 pushBias 角度（与穿透深度成正比，确保离开表面）
+    const pushBiasAngle = Math.min(penetration * 15, 0.15);
+
+    // 总推出角度 = 到达切面 + 额外偏移，但不超过单帧上限
+    const totalPushAngle = Math.min(neededAngle + pushBiasAngle, this.tipPushMaxAngle);
+
+    // 旋转方向：确保 caneDir 沿 rotAxis 旋转后 awaySurface 分量增大
+    const testRot = new THREE.Quaternion().setFromAxisAngle(rotAxis, totalPushAngle);
+    const testDir = caneDir.clone().applyQuaternion(testRot);
+    const testDot = testDir.dot(hitNormal);
+
+    // 如果旋转后仍然指向内部，反转方向
+    const sign = testDot < intoSurface ? -1 : 1;
+    const finalAngle = totalPushAngle * sign;
+
+    const rotQ = new THREE.Quaternion().setFromAxisAngle(rotAxis, finalAngle);
+    const result = caneDir.clone().applyQuaternion(rotQ).normalize();
 
     // [诊断] 详细输出
     if (this._diagEnabled && this._diagVerbose) {
       console.log(
-        `[M03-DIAG] _resolveTipPush: intoSurface=${intoSurface.toFixed(4)} ` +
-        `pen=${penetration.toFixed(4)}m pushBias=${pushBias.toFixed(4)} ` +
-        `degenerateTangent=${degenerateTangent} ` +
-        `caneDir→result angle=${caneDir.angleTo(result).toFixed(4)}rad(${(caneDir.angleTo(result)*57.3).toFixed(2)}°) ` +
+        `[M03-DIAG] _resolveTipPush(v4.1): intoSurface=${intoSurface.toFixed(4)} ` +
+        `pen=${penetration.toFixed(4)}m ` +
+        `neededAngle=${neededAngle.toFixed(4)}rad(${(neededAngle*57.3).toFixed(1)}°) ` +
+        `pushBiasAngle=${pushBiasAngle.toFixed(4)} ` +
+        `totalPush=${totalPushAngle.toFixed(4)}rad(${(totalPushAngle*57.3).toFixed(1)}°) ` +
+        `maxAllowed=${this.tipPushMaxAngle.toFixed(4)}rad ` +
+        `caneDir→result Δ=${caneDir.angleTo(result).toFixed(4)}rad(${(caneDir.angleTo(result)*57.3).toFixed(1)}°) ` +
         `normal=(${hitNormal.x.toFixed(3)},${hitNormal.y.toFixed(3)},${hitNormal.z.toFixed(3)})`
       );
     }

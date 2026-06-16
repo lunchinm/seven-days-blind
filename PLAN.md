@@ -133,7 +133,7 @@ class FPSController {
 
 ---
 
-### M03：导盲杖系统（Cane System）
+### M03：导盲杖系统（Cane System） ✅ 已完成
 
 **目标**：3D 导盲杖模型、射线碰撞检测、滚轮长度调节、左键敲击动画。
 
@@ -157,9 +157,19 @@ class CaneSystem {
   clearColliders();           // 清除碰撞体
   getCurrentLength();         // 获取当前长度
   update(deltaTime);          // 每帧更新（动画）
+  dumpState();                // 导出完整物理状态（调试用）
   dispose();                  // 释放资源
+
+  // ── 公开接触信息（每帧自动更新，供 M04 等外部模块读取）──
+  contactPoint;               // THREE.Vector3 | null — 接触点世界坐标
+  contactForce;               // number 0~1 — 归一化碰撞力度
 }
 ```
+
+**碰撞力度计算**：
+- 杖尖碰撞：`penetration / tipCollisionRadius`，上限 1
+- 杖身支点：`penDepth / shaftRadius`，上限 1
+- 无碰撞时：`contactPoint = null, contactForce = 0`
 
 **验证内容**：
 - 导盲杖在玩家右前方显示（细长圆柱 + 球形杖头）
@@ -170,11 +180,19 @@ class CaneSystem {
 
 ---
 
-### M04：波纹效果（Ripple Effect）
+### M04：波纹效果（Ripple Effect） 🔄 开发中
 
 **目标**：使用 ShaderMaterial 实现碰撞点波纹扩散，支持沿表面和全方向两种模式。
 
-**依赖**：M01 核心引擎、M03 导盲杖系统
+**依赖**：M01 核心引擎、M03 导盲杖系统（通过 `cane.contactPoint` + `cane.contactForce` + `cane.onCollision`）
+
+**与 M03 对接**：
+
+| M03 暴露接口 | M04 使用方式 |
+|---|---|
+| `cane.contactPoint` (Vector3) | `ripple.trigger(position, ...)` — 波纹触发位置 |
+| `cane.contactForce` (0~1) | 控制波纹初始半径和亮度强度 |
+| `cane.onCollision` 回调中的 `normal` | `ripple.trigger(..., normal, mode)` — 传播方向 |
 
 **输出文件**：
 - `modules/m04-ripple-effect/m04-ripple.js` — 波纹系统

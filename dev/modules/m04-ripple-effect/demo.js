@@ -259,7 +259,7 @@ const ripple = new RippleSystem(scene, {
   color: '#4ECDC4',
   ringWidth: 0.08,
   mode: 1, // 默认全方向
-  camera: camera,
+  sphereSegments: 32,
 });
 
 // 加载着色器（从 DOM script 标签读取）

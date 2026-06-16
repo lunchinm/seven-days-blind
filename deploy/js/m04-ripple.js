@@ -3,8 +3,8 @@
  *
  * 在 3D 空间中触发青色发光波纹，从碰撞点向外扩散并渐隐。
  * 支持两种传播模式：
- *   - Mode 0 (沿表面): 波纹面与碰撞法线对齐，模拟声波沿表面传播
- *   - Mode 1 (全方向): 波纹面始终面向相机 (billboard)，模拟球面声波
+ *   - Mode 0 (沿表面): PlaneGeometry 平贴表面，法线对齐碰撞法线
+ *   - Mode 1 (全方向): SphereGeometry 球面扩散，从任意角度可见
  *
  * ┌──────────── 公共接口 ─────────────┐
  * │ trigger(pos, normal, force, mode)  │
@@ -29,7 +29,7 @@ class RippleSystem {
    * @param {string} [options.color='#4ECDC4']   波纹颜色
    * @param {number} [options.ringWidth=0.08]    环厚度（归一化 0~1）
    * @param {number} [options.mode=1]            默认模式（0=沿表面, 1=全方向）
-   * @param {THREE.Camera} [options.camera]      相机引用（Mode 1 需要）
+   * @param {number} [options.sphereSegments=32] 球体几何体分段数
    */
   constructor(scene, options = {}) {
     this._scene = scene;
@@ -39,16 +39,18 @@ class RippleSystem {
     this._color = new THREE.Color(options.color || '#4ECDC4');
     this._ringWidth = options.ringWidth ?? 0.08;
     this._mode = options.mode ?? 1;
-    this._camera = options.camera || null;
+    this._sphereSegments = options.sphereSegments ?? 32;
 
-    // 对象池
-    this._pool = [];
+    // 分离对象池：按模式分类
+    this._poolSurface = [];  // Mode 0: PlaneGeometry
+    this._poolOmni = [];     // Mode 1: SphereGeometry
     this._active = [];
 
-    // 共享几何体（PlaneGeometry 1x1，着色器中归一化处理）
-    this._sharedGeometry = new THREE.PlaneGeometry(1, 1);
+    // 共享几何体
+    this._planeGeometry = new THREE.PlaneGeometry(1, 1);
+    this._sphereGeometry = new THREE.SphereGeometry(0.5, this._sphereSegments, this._sphereSegments);
 
-    // 预加载着色器源码（从 script 标签读取）
+    // 预加载着色器源码
     this._vertexShader = '';
     this._fragmentShader = '';
 
@@ -62,19 +64,15 @@ class RippleSystem {
   }
 
   /**
-   * 加载着色器源码。在 init() 或首次 trigger 前调用。
-   * 支持两种加载方式：
-   *   1. 从 DOM 中 <script type="x-shader/x-vertex"> / <script type="x-shader/x-fragment"> 读取
-   *   2. 传入字符串
-   * @param {string} [vertexSrc]  顶点着色器源码（可选，优先使用）
-   * @param {string} [fragmentSrc] 片段着色器源码（可选，优先使用）
+   * 加载着色器源码
+   * @param {string} [vertexSrc]
+   * @param {string} [fragmentSrc]
    */
   loadShaders(vertexSrc, fragmentSrc) {
     if (vertexSrc && fragmentSrc) {
       this._vertexShader = vertexSrc;
       this._fragmentShader = fragmentSrc;
     } else {
-      // 从 DOM 读取
       const vertEl = document.getElementById('ripple-vertex-shader');
       const fragEl = document.getElementById('ripple-fragment-shader');
       if (vertEl) this._vertexShader = vertEl.textContent;
@@ -93,8 +91,8 @@ class RippleSystem {
    * 触发一个波纹
    * @param {THREE.Vector3} position  世界坐标触发点
    * @param {THREE.Vector3} [normal]  碰撞法线（Mode 0 需要）
-   * @param {number} [force=0.5]      碰撞力度 0~1，影响初始半径和亮度
-   * @param {number} [mode]           覆盖默认模式（0=沿表面, 1=全方向），不传则用构造时的 _mode
+   * @param {number} [force=0.5]      碰撞力度 0~1
+   * @param {number} [mode]           覆盖默认模式
    */
   trigger(position, normal, force = 0.5, mode) {
     if (!this._shadersLoaded) {
@@ -104,31 +102,33 @@ class RippleSystem {
 
     const useMode = mode !== undefined ? mode : this._mode;
 
-    // 力映射：力度越大 → 初始半径越大、亮度越高
+    // 力映射
     const clampedForce = Math.max(0, Math.min(1, force));
-    const initRadius = 0.02 + clampedForce * 0.15;  // 0.02 ~ 0.17
-    const brightness = 0.4 + clampedForce * 0.6;      // 0.4 ~ 1.0
+    const initRadius = 0.02 + clampedForce * 0.15;
+    const brightness = 0.4 + clampedForce * 0.6;
 
     // 超过上限时回收最旧的
     if (this._active.length >= this._maxRipples) {
       this._recycleOldest();
     }
 
-    // 从对象池获取或创建新 mesh
-    const ripple = this._getOrCreateMesh();
+    // 从对应模式的对象池获取 mesh
+    const ripple = this._getOrCreateMesh(useMode);
 
     // 设置位置
     ripple.mesh.position.copy(position);
 
     // 设置朝向
     if (useMode === 0 && normal && normal.lengthSq() > 0.001) {
-      // Mode 0: 波纹面与法线对齐
-      const up = new THREE.Vector3(0, 1, 0);
+      // Mode 0: 波纹面平贴在表面上
+      // PlaneGeometry 默认面朝 +Z（法线为 0,0,1）
+      // 将 Plane 的面法线旋转到碰撞法线方向 → 波纹面与表面相切
+      const planeNormal = new THREE.Vector3(0, 0, 1);
       const quat = new THREE.Quaternion();
-      quat.setFromUnitVectors(up, normal.clone().normalize());
+      quat.setFromUnitVectors(planeNormal, normal.clone().normalize());
       ripple.mesh.setRotationFromQuaternion(quat);
     }
-    // Mode 1: billboard 朝向在 update() 中处理
+    // Mode 1: SphereGeometry 不需要特殊朝向
 
     // 初始化数据
     ripple.born = performance.now() / 1000;
@@ -137,12 +137,15 @@ class RippleSystem {
     ripple.mode = useMode;
     ripple.brightness = brightness;
     ripple.normal = normal ? normal.clone() : null;
+    ripple.center = position.clone();
 
     // 设置材质 uniform 初始值
     ripple.material.uniforms.uColor.value.copy(this._color).multiplyScalar(brightness);
     ripple.material.uniforms.uRadius.value = initRadius;
     ripple.material.uniforms.uAlpha.value = 1.0;
     ripple.material.uniforms.uRingWidth.value = this._ringWidth;
+    ripple.material.uniforms.uMode.value = useMode;
+    ripple.material.uniforms.uCenter.value.copy(position);
 
     // 设置初始缩放
     const initScale = initRadius * this._maxRadius;
@@ -171,9 +174,9 @@ class RippleSystem {
       // Alpha：前 20% 淡入，后 40% 淡出
       let alpha;
       if (progress < 0.2) {
-        alpha = progress / 0.2;                     // 0 → 1
+        alpha = progress / 0.2;
       } else if (progress > 0.6) {
-        alpha = 1.0 - (progress - 0.6) / 0.4;      // 1 → 0
+        alpha = 1.0 - (progress - 0.6) / 0.4;
       } else {
         alpha = 1.0;
       }
@@ -182,13 +185,13 @@ class RippleSystem {
       ripple.material.uniforms.uRadius.value = radius;
       ripple.material.uniforms.uAlpha.value = alpha;
 
-      // 更新缩放（世界半径 = radius * maxRadius）
+      // 更新缩放
       const worldRadius = radius * ripple.maxRadius;
       ripple.mesh.scale.setScalar(worldRadius);
 
-      // Mode 1: billboard 朝向相机
-      if (ripple.mode === 1 && this._camera) {
-        ripple.mesh.lookAt(this._camera.position);
+      // Mode 1: 更新世界半径 uniform
+      if (ripple.mode === 1) {
+        ripple.material.uniforms.uWorldRadius.value = worldRadius;
       }
 
       // 回收已完成的波纹
@@ -224,29 +227,25 @@ class RippleSystem {
   }
 
   /**
-   * 设置相机引用（Mode 1 billboard 需要）
-   * @param {THREE.Camera} camera
-   */
-  setCamera(camera) {
-    this._camera = camera;
-  }
-
-  /**
    * 释放所有资源
    */
   dispose() {
     this.clear();
 
-    // 销毁对象池
-    for (const ripple of this._pool) {
-      ripple.material.dispose();
-      if (ripple.mesh.parent) {
-        ripple.mesh.parent.remove(ripple.mesh);
+    const disposePool = (pool) => {
+      for (const ripple of pool) {
+        ripple.material.dispose();
+        if (ripple.mesh.parent) {
+          ripple.mesh.parent.remove(ripple.mesh);
+        }
       }
-    }
-    this._pool = [];
+    };
 
-    // 销毁仍在场景中的
+    disposePool(this._poolSurface);
+    disposePool(this._poolOmni);
+    this._poolSurface = [];
+    this._poolOmni = [];
+
     for (const ripple of this._active) {
       ripple.material.dispose();
       if (ripple.mesh.parent) {
@@ -255,9 +254,13 @@ class RippleSystem {
     }
     this._active = [];
 
-    if (this._sharedGeometry) {
-      this._sharedGeometry.dispose();
-      this._sharedGeometry = null;
+    if (this._planeGeometry) {
+      this._planeGeometry.dispose();
+      this._planeGeometry = null;
+    }
+    if (this._sphereGeometry) {
+      this._sphereGeometry.dispose();
+      this._sphereGeometry = null;
     }
 
     console.log('[M04] RippleSystem disposed.');
@@ -268,14 +271,22 @@ class RippleSystem {
   // ═══════════════════════════════════════════
 
   /**
-   * 从对象池获取或创建新波纹 mesh
+   * 从对应模式的对象池获取或创建新 mesh
+   * @param {number} mode
    */
-  _getOrCreateMesh() {
-    if (this._pool.length > 0) {
-      return this._pool.pop();
+  _getOrCreateMesh(mode) {
+    const pool = mode === 0 ? this._poolSurface : this._poolOmni;
+    if (pool.length > 0) {
+      const ripple = pool.pop();
+      // 确保 mode 匹配（可能从另一模式回收的）
+      ripple.material.uniforms.uMode.value = mode;
+      return ripple;
     }
 
-    // 创建新的 ShaderMaterial
+    // 选择几何体
+    const geometry = mode === 0 ? this._planeGeometry : this._sphereGeometry;
+
+    // 创建 ShaderMaterial
     const material = new THREE.ShaderMaterial({
       vertexShader: this._vertexShader,
       fragmentShader: this._fragmentShader,
@@ -284,6 +295,9 @@ class RippleSystem {
         uAlpha: { value: 1 },
         uRingWidth: { value: this._ringWidth },
         uColor: { value: new THREE.Color(this._color) },
+        uMode: { value: mode },
+        uCenter: { value: new THREE.Vector3() },
+        uWorldRadius: { value: 0 },
       },
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -291,10 +305,10 @@ class RippleSystem {
       depthTest: true,
     });
 
-    const mesh = new THREE.Mesh(this._sharedGeometry, material);
+    const mesh = new THREE.Mesh(geometry, material);
     mesh.visible = false;
-    mesh.renderOrder = 999; // 最后渲染，确保叠加效果
-    mesh.frustumCulled = false; // 始终渲染（波纹可能在视野边缘）
+    mesh.renderOrder = 999;
+    mesh.frustumCulled = false;
 
     this._scene.add(mesh);
 
@@ -304,9 +318,10 @@ class RippleSystem {
       born: 0,
       lifetime: this._lifetime,
       maxRadius: this._maxRadius,
-      mode: this._mode,
+      mode: mode,
       brightness: 1,
       normal: null,
+      center: new THREE.Vector3(),
     };
   }
 
@@ -325,7 +340,9 @@ class RippleSystem {
   _recycle(ripple, index) {
     ripple.mesh.visible = false;
     this._active.splice(index, 1);
-    this._pool.push(ripple);
+    // 放回对应模式的对象池
+    const pool = ripple.mode === 0 ? this._poolSurface : this._poolOmni;
+    pool.push(ripple);
   }
 }
 

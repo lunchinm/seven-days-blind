@@ -141,6 +141,12 @@ class CaneSystem {
     this._lastSlideTime = 0;
     this._lastTipTime = 0;
 
+    // ── 诊断日志配置 ──
+    this._diagEnabled = options.diagnostics !== false;
+    this._diagInterval = options.diagInterval || 60;   // 每 N 帧打印一次
+    this._diagFrameCount = 0;
+    this._diagVerbose = options.diagVerbose || false;  // 每帧都打印（非常详细）
+
     // ── 3D 模型 ──
     this._buildModel();
 
@@ -148,6 +154,9 @@ class CaneSystem {
     this._initInput();
 
     console.log('[M03] CaneSystem v4.0 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    if (this._diagEnabled) {
+      console.log('[M03-DIAG] 诊断日志已启用, 间隔:', this._diagInterval, '帧, 详细模式:', this._diagVerbose);
+    }
   }
 
   // ==================== 3D 模型 ====================
@@ -266,6 +275,8 @@ class CaneSystem {
   updatePosition(dt) {
     if (!this.camera) return;
     const dtClamped = Math.min(dt || 1 / 60, 0.1);
+
+    this._diagFrameCount++;
 
     const camQ = this._getCameraQuat();
     const camPos = this._getCamPos();
@@ -412,6 +423,110 @@ class CaneSystem {
     if (tipCollision && this._colliders.length > 0) {
       this._fireTipCollision(tipCollision);
     }
+
+    // ═══════════════════════════════════════════
+    // [诊断] 每帧/每N帧打印物理状态
+    // ═══════════════════════════════════════════
+    this._logDiagnostics(dtClamped, {
+      angle, springStep, springDir,
+      tipCollision, postTipDir,
+      shaftPivot, postPivotDir,
+      physicsDir, deltaAngle, maxDelta,
+      smoothedDir, lookDir,
+      hasAnyCollision
+    });
+  }
+
+  // ==================== 诊断日志 ====================
+
+  /**
+   * 诊断日志输出 — 覆盖物理模拟全流程的关键值
+   *
+   * 日志内容：
+   *   - 弹簧力：当前角度、弹簧步进、弹簧方向
+   *   - 杖尖碰撞：是否命中、法线、穿透深度、碰撞前后方向变化
+   *   - 支点约束：是否命中、支点位置、旋转角度、约束前后方向变化
+   *   - 平滑：deltaAngle、是否触发上限、平滑后方向
+   *   - 状态：_isAgainstWall、有效长度
+   *   - 方向追踪：lookDir → springDir → postTipDir → postPivotDir → physicsDir → smoothedDir
+   */
+  _logDiagnostics(dt, ctx) {
+    if (!this._diagEnabled) return;
+
+    const shouldLog = this._diagVerbose || (this._diagFrameCount % this._diagInterval === 0);
+
+    // 有碰撞时总是打印（即使不满足帧间隔）
+    const hasCollision = !!(ctx.tipCollision || ctx.shaftPivot);
+
+    if (!shouldLog && !hasCollision) return;
+    if (!shouldLog && hasCollision && this._diagFrameCount % 5 !== 0) return; // 碰撞时每5帧打印一次
+
+    const prefix = `[M03-DIAG #${this._diagFrameCount}]`;
+    const lines = [];
+
+    lines.push(`${prefix} ──── 帧诊断 dt=${(dt*1000).toFixed(1)}ms ────`);
+
+    // ── 1. 弹簧力 ──
+    lines.push(`${prefix} [Spring] angle=${ctx.angle.toFixed(4)}rad(${(ctx.angle*57.3).toFixed(2)}°) ` +
+      `step=${ctx.springStep.toFixed(4)}rad ` +
+      `stiffness*angle*dt=${(this.springStiffness*ctx.angle*dt).toFixed(4)} ` +
+      `dir=(${ctx.springDir.x.toFixed(3)},${ctx.springDir.y.toFixed(3)},${ctx.springDir.z.toFixed(3)})`);
+
+    // ── 2. 杖尖碰撞 ──
+    if (ctx.tipCollision) {
+      const tc = ctx.tipCollision;
+      lines.push(`${prefix} [TipHit] ✓ 命中 ` +
+        `dist=${tc.distance.toFixed(3)}m pen=${tc.penetration.toFixed(4)}m ` +
+        `normal=(${tc.hitNormal.x.toFixed(3)},${tc.hitNormal.y.toFixed(3)},${tc.hitNormal.z.toFixed(3)}) ` +
+        `obj="${tc.hitObject.name||'(unnamed)'}"`);
+      lines.push(`${prefix} [TipPush] springDir→postTipDir 夹角=${ctx.springDir.angleTo(ctx.postTipDir).toFixed(4)}rad ` +
+        `postTipDir=(${ctx.postTipDir.x.toFixed(3)},${ctx.postTipDir.y.toFixed(3)},${ctx.postTipDir.z.toFixed(3)})`);
+    } else {
+      lines.push(`${prefix} [TipHit] ✗ 无杖尖碰撞`);
+    }
+
+    // ── 3. 支点约束 ──
+    if (ctx.shaftPivot) {
+      const sp = ctx.shaftPivot;
+      lines.push(`${prefix} [Pivot] ✓ 命中 ` +
+        `localY=${sp.localY.toFixed(3)}m penDepth=${sp.penDepth.toFixed(4)}m ` +
+        `pivotPt=(${sp.pivotPoint.x.toFixed(3)},${sp.pivotPoint.y.toFixed(3)},${sp.pivotPoint.z.toFixed(3)}) ` +
+        `normal=(${sp.hitNormal.x.toFixed(3)},${sp.hitNormal.y.toFixed(3)},${sp.hitNormal.z.toFixed(3)})`);
+      lines.push(`${prefix} [PivotResolve] postTipDir→postPivotDir 夹角=${ctx.postTipDir.angleTo(ctx.postPivotDir).toFixed(4)}rad ` +
+        `postPivotDir=(${ctx.postPivotDir.x.toFixed(3)},${ctx.postPivotDir.y.toFixed(3)},${ctx.postPivotDir.z.toFixed(3)})`);
+    } else {
+      lines.push(`${prefix} [Pivot] ✗ 无支点碰撞`);
+    }
+
+    // ── 4. 方向追踪（完整链条） ──
+    lines.push(`${prefix} [DirChain] lookDir→springDir Δ=${ctx.lookDir.angleTo(ctx.springDir).toFixed(4)}rad`);
+    if (ctx.tipCollision) {
+      lines.push(`${prefix} [DirChain] springDir→postTipDir Δ=${ctx.springDir.angleTo(ctx.postTipDir).toFixed(4)}rad`);
+    }
+    if (ctx.shaftPivot) {
+      lines.push(`${prefix} [DirChain] postTipDir→postPivotDir Δ=${ctx.postTipDir.angleTo(ctx.postPivotDir).toFixed(4)}rad`);
+    }
+    lines.push(`${prefix} [DirChain] (final) physicsDir→smoothedDir Δ=${ctx.physicsDir.angleTo(ctx.smoothedDir).toFixed(4)}rad`);
+
+    // ── 5. 平滑 ──
+    lines.push(`${prefix} [Smooth] deltaAngle=${ctx.deltaAngle.toFixed(4)}rad(${(ctx.deltaAngle*57.3).toFixed(2)}°) ` +
+      `maxDelta=${ctx.maxDelta.toFixed(4)}rad ` +
+      `clamped=${ctx.deltaAngle > ctx.maxDelta ? 'YES(HIT LIMIT)' : 'no'} ` +
+      `slerpT=${ctx.slerpSmooth.toFixed(2)}`);
+
+    // ── 6. 状态 ──
+    lines.push(`${prefix} [State] _isAgainstWall=${this._isAgainstWall} ` +
+      `_effectiveLength=${this._effectiveLength.toFixed(3)}m ` +
+      `_length=${this._length.toFixed(3)}m ` +
+      `colliders=${this._colliders.length} ` +
+      `_isAnimating=${this._isAnimating}`);
+
+    // ── 7. 当前方向与理想方向偏差 ──
+    const curVsLook = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(ctx.lookDir), -1, 1));
+    lines.push(`${prefix} [Deviation] currentDir vs lookDir=${curVsLook.toFixed(4)}rad(${(curVsLook*57.3).toFixed(2)}°) ` +
+      `curDir=(${this._currentDir.x.toFixed(3)},${this._currentDir.y.toFixed(3)},${this._currentDir.z.toFixed(3)})`);
+
+    console.log(lines.join('\n'));
   }
 
   // ==================== 杖尖球体扫掠 ====================
@@ -436,9 +551,29 @@ class CaneSystem {
     const hits = this._raycaster.intersectObjects(this._colliders, true);
     if (hits.length === 0) return null;
 
+    // [诊断] 记录所有命中，帮助分析抖动原因
+    const allHits = [];
+    for (const hit of hits) {
+      const distToTip = hit.point.distanceTo(tipCenter);
+      const inSweep = distToTip <= this.tipCollisionRadius + 0.01;
+      allHits.push({ dist: hit.distance.toFixed(3), toTip: distToTip.toFixed(4), inSweep, obj: hit.object.name || '(unnamed)' });
+    }
+
     for (const hit of hits) {
       const distToTip = hit.point.distanceTo(tipCenter);
       if (distToTip <= this.tipCollisionRadius + 0.01) {
+        // [诊断] 碰撞详情
+        if (this._diagEnabled && this._diagVerbose) {
+          const normal = this._getHitNormal(hit);
+          console.log(
+            `[M03-DIAG] _sphereSweepTip: 命中 obj="${hit.object.name||'(unnamed)'}" ` +
+            `hitDist=${hit.distance.toFixed(3)}m tipDist=${L.toFixed(3)}m ` +
+            `distToTip=${distToTip.toFixed(4)}m tipRad=${this.tipCollisionRadius.toFixed(4)}m ` +
+            `pen=${(this.tipCollisionRadius-distToTip).toFixed(4)}m ` +
+            `normal=(${normal.x.toFixed(3)},${normal.y.toFixed(3)},${normal.z.toFixed(3)}) ` +
+            `allHits(${allHits.length}):${allHits.map(h=>`[${h.dist}m→tip:${h.toTip}m ${h.inSweep?'HIT':'miss'}]`).join('')}`
+          );
+        }
         return {
           hitPoint: hit.point.clone(),
           hitNormal: this._getHitNormal(hit),
@@ -469,9 +604,13 @@ class CaneSystem {
       const toHand = handPos.clone().sub(collision.hitPoint).normalize();
       const dot = caneDir.dot(toHand);
       if (dot < 0) {
-        return caneDir.clone()
+        const result = caneDir.clone()
           .addScaledVector(toHand, -dot * 1.5)
           .normalize();
+        if (this._diagEnabled && this._diagVerbose) {
+          console.log(`[M03-DIAG] _resolveTipPush: NO_NORMAL fallback, dot=${dot.toFixed(4)}, toHand=(${toHand.x.toFixed(3)},${toHand.y.toFixed(3)},${toHand.z.toFixed(3)})`);
+        }
+        return result;
       }
       return caneDir.clone();
     }
@@ -479,14 +618,21 @@ class CaneSystem {
     const intoSurface = caneDir.dot(hitNormal);
 
     // 方向已经指向外侧，无需修正
-    if (intoSurface >= 0) return caneDir.clone();
+    if (intoSurface >= 0) {
+      if (this._diagEnabled && this._diagVerbose) {
+        console.log(`[M03-DIAG] _resolveTipPush: direction already outward (intoSurface=${intoSurface.toFixed(4)}), skip`);
+      }
+      return caneDir.clone();
+    }
 
     // 消除法线分量 → 纯切向
     const tangent = caneDir.clone()
       .addScaledVector(hitNormal, -intoSurface);
 
     // 切向过小（方向几乎垂直于表面）→ 构造切向
+    let degenerateTangent = false;
     if (tangent.lengthSq() < 0.0001) {
+      degenerateTangent = true;
       const refAxis = Math.abs(hitNormal.y) > 0.99
         ? new THREE.Vector3(1, 0, 0)
         : new THREE.Vector3(0, 1, 0);
@@ -499,9 +645,22 @@ class CaneSystem {
     // 向外偏移 — 与穿透深度成正比
     const pushBias = Math.min(penetration * 8, 0.12);
 
-    return tangent.clone()
+    const result = tangent.clone()
       .addScaledVector(hitNormal, pushBias)
       .normalize();
+
+    // [诊断] 详细输出
+    if (this._diagEnabled && this._diagVerbose) {
+      console.log(
+        `[M03-DIAG] _resolveTipPush: intoSurface=${intoSurface.toFixed(4)} ` +
+        `pen=${penetration.toFixed(4)}m pushBias=${pushBias.toFixed(4)} ` +
+        `degenerateTangent=${degenerateTangent} ` +
+        `caneDir→result angle=${caneDir.angleTo(result).toFixed(4)}rad(${(caneDir.angleTo(result)*57.3).toFixed(2)}°) ` +
+        `normal=(${hitNormal.x.toFixed(3)},${hitNormal.y.toFixed(3)},${hitNormal.z.toFixed(3)})`
+      );
+    }
+
+    return result;
   }
 
   // ==================== 支点约束检测 ====================
@@ -544,6 +703,9 @@ class CaneSystem {
     let bestPivot = null;
     let bestPenDepth = 0;
 
+    // [诊断] 汇总所有采样点命中
+    const diagHits = [];
+
     // 从手部附近开始采样（跳过太靠近手的点）
     for (let i = 1; i <= N; i++) {
       const t = i * step;
@@ -555,6 +717,7 @@ class CaneSystem {
         const hits = this._raycaster.intersectObjects(this._colliders, true);
         if (hits.length > 0 && hits[0].distance < detectRadius) {
           const penDepth = detectRadius - hits[0].distance;
+          diagHits.push({ localY: t.toFixed(3), pen: penDepth.toFixed(4), rad: rad.toArray().map(x=>x.toFixed(2)), obj: hits[0].object.name||'(unnamed)' });
           // 取最近（localY最小）且穿透最深的
           if (penDepth > bestPenDepth) {
             bestPenDepth = penDepth;
@@ -568,6 +731,13 @@ class CaneSystem {
           }
         }
       }
+    }
+
+    // [诊断] 汇总
+    if (this._diagEnabled && this._diagVerbose && diagHits.length > 0) {
+      console.log(`[M03-DIAG] _detectShaftPivot: ${diagHits.length} radial hits, ` +
+        `detectRadius=${detectRadius.toFixed(4)}m, shaftRadius=${this.shaftRadius.toFixed(4)}m, ` +
+        `hits=[${diagHits.map(h=>`y:${h.localY}m pen:${h.pen}m`).join(', ')}]`);
     }
 
     if (!bestPivot || bestPenDepth < 0.003) return null;
@@ -605,7 +775,12 @@ class CaneSystem {
 
     // 旋转轴：垂直于 hand-pivot-tip 平面
     const rotAxis = v.rotateAxis.crossVectors(handToPivot, pivotToTip).normalize();
-    if (rotAxis.lengthSq() < 0.0001) return caneDir.clone();
+    if (rotAxis.lengthSq() < 0.0001) {
+      if (this._diagEnabled && this._diagVerbose) {
+        console.log(`[M03-DIAG] _resolvePivotConstraint: rotAxis degenerate, skipping`);
+      }
+      return caneDir.clone();
+    }
 
     // 确定旋转方向：法线指向杖尖被推出的方向
     // 杖尖应该沿法线方向移动
@@ -632,6 +807,18 @@ class CaneSystem {
     const newTipPos = pivotPoint.clone().add(rotatedPivotToTip);
     const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
 
+    // [诊断]
+    if (this._diagEnabled && this._diagVerbose) {
+      console.log(
+        `[M03-DIAG] _resolvePivotConstraint: localY=${localY.toFixed(3)}m penDepth=${penDepth.toFixed(4)}m ` +
+        `pivotDist=${pivotDist.toFixed(3)}m pivotToTipLen=${pivotToTipLen.toFixed(3)}m ` +
+        `rawAngle=${rawAngle.toFixed(4)}rad rotAngle=${rotAngle.toFixed(4)}rad(${(rotAngle*57.3).toFixed(2)}°) ` +
+        `rotSign=${rotSign} ` +
+        `rotAxis=(${rotAxis.x.toFixed(3)},${rotAxis.y.toFixed(3)},${rotAxis.z.toFixed(3)}) ` +
+        `caneDir→newDir angle=${caneDir.angleTo(newDir).toFixed(4)}rad(${(caneDir.angleTo(newDir)*57.3).toFixed(2)}°)`
+      );
+    }
+
     return newDir.clone();
   }
 
@@ -655,16 +842,36 @@ class CaneSystem {
         const hitDist = hits[0].distance;
         if (hitDist < this._length) {
           targetEffective = Math.max(this.minLength, hitDist - this.tipCollisionRadius - 0.005);
+
+          // [诊断] 长度截断
+          if (this._diagEnabled && this._diagVerbose && Math.abs(targetEffective - this._length) > 0.01) {
+            console.log(
+              `[M03-DIAG] _updateEffectiveLength: truncated ` +
+              `${this._length.toFixed(3)}→${targetEffective.toFixed(3)}m ` +
+              `hitDist=${hitDist.toFixed(3)}m tipRad=${this.tipCollisionRadius.toFixed(4)}m ` +
+              `obj="${hits[0].object.name||'(unnamed)'}"`
+            );
+          }
         }
       }
     }
 
     // 平滑过渡
+    const prevEffective = this._effectiveLength;
     const lerpRate = 0.3;
     this._effectiveLength += (targetEffective - this._effectiveLength) * lerpRate;
 
     if (Math.abs(targetEffective - this._effectiveLength) < 0.0005) {
       this._effectiveLength = targetEffective;
+    }
+
+    // [诊断] 长度变化过大
+    if (this._diagEnabled && Math.abs(this._effectiveLength - prevEffective) > 0.05) {
+      console.log(
+        `[M03-DIAG] _updateEffectiveLength: LARGE CHANGE ` +
+        `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
+        `(target=${targetEffective.toFixed(3)}m, delta=${(this._effectiveLength-prevEffective).toFixed(4)}m)`
+      );
     }
   }
 
@@ -1070,6 +1277,51 @@ class CaneSystem {
   onCollision(callback) { this._collisionCallbacks.push(callback); }
   onTapStart(callback) { this._tapStartCallbacks.push(callback); }
   onTapEnd(callback) { this._tapEndCallbacks.push(callback); }
+
+  // ── 诊断 API ──
+  enableDiagnostics(interval = 60, verbose = false) {
+    this._diagEnabled = true;
+    this._diagInterval = interval;
+    this._diagVerbose = verbose;
+    console.log(`[M03-DIAG] 诊断启用: interval=${interval} verbose=${verbose}`);
+  }
+
+  disableDiagnostics() {
+    this._diagEnabled = false;
+    console.log('[M03-DIAG] 诊断已禁用');
+  }
+
+  dumpState() {
+    const s = {
+      version: '4.0',
+      _length: this._length,
+      _effectiveLength: this._effectiveLength,
+      _isAnimating: this._isAnimating,
+      _isAgainstWall: this._isAgainstWall,
+      _colliders: this._colliders.length,
+      _currentDir: this._currentDir ? this._currentDir.toArray() : null,
+      _currentHandPos: this._currentHandPos ? this._currentHandPos.toArray() : null,
+      groupPos: this.group.position.toArray(),
+      groupQuat: this.group.quaternion.toArray(),
+      tipCollisionRadius: this.tipCollisionRadius,
+      shaftRadius: this.shaftRadius,
+      springStiffness: this.springStiffness,
+      maxAngularVelocity: this.maxAngularVelocity,
+      slerpSmooth: this.slerpSmooth,
+      pivotDamping: this.pivotDamping,
+      shaftSamples: this.shaftSamples,
+      _lastTipHit: this._lastTipHit ? {
+        distance: this._lastTipHit.distance,
+        penetration: this._lastTipHit.penetration,
+        hitNormal: this._lastTipHit.hitNormal ? this._lastTipHit.hitNormal.toArray() : null,
+        objName: this._lastTipHit.hitObject ? this._lastTipHit.hitObject.name : null,
+      } : null,
+    };
+    console.log('[M03-DIAG] ====== 完整状态快照 ======');
+    console.log(JSON.stringify(s, null, 2));
+    console.log('[M03-DIAG] ====== 快照结束 ======');
+    return s;
+  }
 
   // ==================== 缓动 ====================
 

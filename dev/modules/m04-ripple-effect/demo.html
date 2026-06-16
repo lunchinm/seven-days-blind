@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M04 波纹效果 - 独立调试</title>
+  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <style>
+    #canvas-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
+    #info-panel { position: fixed; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,0.75); padding: 12px 16px; border-radius: 4px; font-size: 13px; color: #F7F7F7; }
+    #info-panel h3 { color: #4ECDC4; margin-bottom: 8px; }
+    .key { color: #4ECDC4; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="info-panel">
+    <h3>M04 波纹效果调试</h3>
+    <p><span class="key">左键点击</span> 物体 → 触发波纹</p>
+    <p><span class="key">WASD</span> 移动 | <span class="key">鼠标</span> 视角</p>
+    <p><span class="key">滚轮</span> 调节盲杖长度</p>
+    <p>模式: <span id="ripple-mode">全方向</span></p>
+  </div>
+
+  <script src="../../../deploy/js/three.min.js"></script>
+  <script src="../../../deploy/js/module-registry.js"></script>
+  <script src="../../../deploy/js/m01-core.js"></script>
+  <script src="../../../deploy/js/m02-fps.js"></script>
+  <script src="../../../deploy/js/m03-cane.js"></script>
+  <script src="../../../deploy/js/m04-ripple.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

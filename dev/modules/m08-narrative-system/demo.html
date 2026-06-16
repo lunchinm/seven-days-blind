@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M08 叙事系统 - 独立调试</title>
+  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <style>
+    body { background: #0A0A0A; }
+    #subtitle-area {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      max-width: 700px; width: 90%; text-align: center;
+      background: rgba(0,0,0,0.8); border: 1px solid rgba(247,247,247,0.1);
+      border-radius: 4px; padding: 20px 28px; font-size: 20px; line-height: 1.6; color: #F7F7F7;
+      min-height: 60px;
+    }
+    .speaker { color: #4ECDC4; font-size: 14px; margin-bottom: 4px; letter-spacing: 2px; }
+    #panel { position: fixed; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,0.8); padding: 16px; border-radius: 4px; }
+    #panel h3 { color: #4ECDC4; margin-bottom: 12px; }
+    .demo-btn { display: block; margin: 6px 0; padding: 8px 16px; border: 1px solid rgba(247,247,247,0.3); background: transparent; color: #F7F7F7; cursor: pointer; border-radius: 4px; }
+    .demo-btn:hover { border-color: #4ECDC4; color: #4ECDC4; }
+  </style>
+</head>
+<body>
+  <div id="subtitle-area"></div>
+  <div id="panel">
+    <h3>M08 叙事系统调试</h3>
+    <button class="demo-btn" id="btn-subtitle">显示单条字幕</button>
+    <button class="demo-btn" id="btn-dialogue">播放对话队列</button>
+    <button class="demo-btn" id="btn-clear">清除</button>
+  </div>
+
+  <script src="../../../deploy/js/module-registry.js"></script>
+  <script src="../../../deploy/js/m08-narrative.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

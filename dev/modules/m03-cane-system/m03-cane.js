@@ -1,0 +1,1119 @@
+/**
+ * M03 导盲杖系统 (CaneSystem) — v4.0 物理驱动重写
+ *
+ * 核心理念：物理模拟替代纯几何解算
+ * ========================================
+ *
+ * 模型 = 手部固定点 + 两个约束弹簧 + 场景碰撞
+ *
+ * 关键设计：
+ * ───────────────────────────────────────
+ * 1. _currentDir 是持久物理状态，每帧通过力/扭矩更新（不每帧重新计算）
+ *
+ * 2. 理想方向弹簧（Ideal Direction Spring）：
+ *    - 施加扭矩，将盲杖拉向玩家视线方向
+ *    - 刚度可调（springStiffness），与 dt 无关
+ *    - 弹簧力 = slerp(_currentDir, lookDir, stiffness * dt)
+ *
+ * 3. 碰撞响应 — 杖头球体：
+ *    - Sphere sweep：杖尖球体沿当前方向扫掠
+ *    - 命中 → 沿法线方向推出 → 方向自然偏转
+ *    - 方向偏转量 = 杖尖被推出的角度
+ *
+ * 4. 支点约束（Pivot Constraint）— 杖身中段穿透：
+ *    - N≈8 个采样点沿杖杆分布
+ *    - 每个采样点做线段检测（射线caster径向检测）
+ *    - 找到最近穿透点 → 以该点为支点
+ *    - 仅允许绕支点的旋转自由度
+ *    - 盲杖绕支点滑过表面（不是切面投影）
+ *
+ * 5. 伸长/推力：
+ *    - 不再是直接改长度
+ *    - "尝试延伸" → 射线检测截断
+ *    - thrust 动画 = 尝试延伸 tapReach，碰到物体则截断
+ *
+ * 6. 方向平滑：
+ *    - 所有方向变化通过 slerp 平滑
+ *    - 每帧变化量有上限（maxAngularVelocity * dt）
+ *
+ * 7. 杖杆滑过表面：
+ *    - 当杖杆中段碰到物体时，盲杖绕接触点旋转
+ *    - 自然"滑过"表面
+ *
+ * 8. 顶墙行为：
+ *    - 盲杖已顶在墙上 → 左右键敲击发出声音，盲杖不动
+ *
+ * 9. 每帧计算量：
+ *    - 1 次 sphere sweep（杖尖）
+ *    - N 次线段检测（杖身采样点，N≈8）
+ *    - Raycaster 够用，不需要物理引擎
+ */
+class CaneSystem {
+  constructor(camera, scene, options = {}) {
+    this.camera = camera;
+    this.scene = scene;
+    this._fps = options.fpsController || null;
+
+    // ── 配置 ──
+    this.minLength = options.minLength || 0.5;
+    this.maxLength = options.maxLength || 3.0;
+    this.scrollSpeed = options.scrollSpeed || 0.15;
+    this.shaftRadius = options.shaftRadius || 0.015;
+    this.tipRadius = options.tipRadius || 0.04;
+    this.tipCollisionRadius = this.tipRadius + 0.005;
+    this.tapReach = options.tapReach || 0.3;
+    this.tapDuration = options.tapDuration || 0.3;
+    this.shaftColor = options.shaftColor || '#e0e0e0';
+    this.tipColor = options.tipColor || '#ffffff';
+
+    // ── 物理参数 ──
+    this.springStiffness = options.springStiffness || 6.0;   // 理想方向弹簧刚度 (rad/s)
+    this.maxAngularVelocity = options.maxAngularVelocity || 8.0; // 最大角速度 (rad/s)
+    this.slerpSmooth = options.slerpSmooth || 0.4;            // slerp 平滑因子
+    this.pivotDamping = options.pivotDamping || 0.7;          // 支点旋转阻尼
+
+    // ── 杖身采样点数 ──
+    this.shaftSamples = options.shaftSamples || 8;
+
+    // ── 状态 ──
+    this._length = options.defaultLength || 1.2;
+    this._effectiveLength = this._length;
+    this._colliders = options.colliders || [];
+    this._isAnimating = false;
+    this._animType = null;
+    this._animTimer = 0;
+    this._animPhase = 'idle';
+
+    // ── 物理状态（持久，跨帧保持）──
+    this._currentDir = null;       // 当前盲杖方向（单位向量）
+    this._currentHandPos = null;   // 当前手部位置
+    this._currentQuat = null;      // 当前四元数
+
+    // ── 碰撞状态 ──
+    this._isAgainstWall = false;   // 盲杖是否顶在墙上
+    this._lastTipHit = null;       // 上一帧杖尖碰撞信息
+
+    // ── 动画状态 ──
+    this._animBaseQuat = null;
+    this._animBaseLength = 0;
+    this._animAxis = null;
+    this._animEffectiveLength = undefined;
+
+    // ── 几何体缓存 ──
+    this._lastRenderedLength = null;
+
+    // ── 回调 ──
+    this._collisionCallbacks = [];
+    this._tapStartCallbacks = [];
+    this._tapEndCallbacks = [];
+
+    // ── 射线caster ──
+    this._raycaster = new THREE.Raycaster();
+    this._raycaster.far = this.maxLength + this.tapReach + 0.5;
+
+    // ── 缓存向量（物理计算用）──
+    this._v = {
+      lookDir: new THREE.Vector3(),
+      handPos: new THREE.Vector3(),
+      camPos: new THREE.Vector3(),
+      tipWorld: new THREE.Vector3(),
+      springTarget: new THREE.Vector3(),
+      finalDir: new THREE.Vector3(),
+      pivotPoint: new THREE.Vector3(),
+      handToPivot: new THREE.Vector3(),
+      pivotToTip: new THREE.Vector3(),
+      rotateAxis: new THREE.Vector3(),
+      pushDir: new THREE.Vector3(),
+      samplePt: new THREE.Vector3(),
+      worldNormal: new THREE.Vector3(),
+      tempVec: new THREE.Vector3(),
+      tempVec2: new THREE.Vector3(),
+    };
+
+    this._q = {
+      springRot: new THREE.Quaternion(),
+      pivotRot: new THREE.Quaternion(),
+      finalRot: new THREE.Quaternion(),
+      temp: new THREE.Quaternion(),
+    };
+
+    // ── 碰撞事件防抖 ──
+    this._lastSlideTime = 0;
+    this._lastTipTime = 0;
+
+    // ── 3D 模型 ──
+    this._buildModel();
+
+    // ── 输入 ──
+    this._initInput();
+
+    console.log('[M03] CaneSystem v4.0 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+  }
+
+  // ==================== 3D 模型 ====================
+
+  _buildModel() {
+    if (this.group) {
+      this.scene.remove(this.group);
+      this.group.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+          else child.material.dispose();
+        }
+      });
+    }
+
+    this.group = new THREE.Group();
+    this.group.name = 'CaneSystem';
+
+    const shaftGeo = new THREE.CylinderGeometry(
+      this.shaftRadius, this.shaftRadius, this._length || 1.2, 12
+    );
+    const shaftMat = new THREE.MeshStandardMaterial({
+      color: this.shaftColor,
+      roughness: 0.6,
+      metalness: 0.3,
+    });
+    this._shaft = new THREE.Mesh(shaftGeo, shaftMat);
+    this._shaft.castShadow = true;
+    this._shaft.receiveShadow = true;
+    this.group.add(this._shaft);
+
+    this._tip = null;
+    this._shaft.position.y = (this._length || 1.2) / 2;
+    this._lastRenderedLength = this._length || 1.2;
+
+    this.scene.add(this.group);
+  }
+
+  _updateModelScale() {
+    const L = this._effectiveLength;
+    if (this._lastRenderedLength !== null && Math.abs(L - this._lastRenderedLength) < 0.001) {
+      return;
+    }
+    this._lastRenderedLength = L;
+    this._shaft.geometry.dispose();
+    this._shaft.geometry = new THREE.CylinderGeometry(
+      this.shaftRadius, this.shaftRadius, L, 12
+    );
+    this._shaft.position.y = L / 2;
+  }
+
+  // ==================== 输入 ====================
+
+  _initInput() {
+    this._onWheel = (event) => {
+      if (!this._isViewLocked()) return;
+      const delta = event.deltaY > 0 ? -this.scrollSpeed : this.scrollSpeed;
+      this.setLength(this._length + delta);
+    };
+    window.addEventListener('wheel', this._onWheel, { passive: true });
+
+    this._onMouseDown = (event) => {
+      if (event.button !== 0 && event.button !== 2) return;
+      if (!this._isViewLocked()) return;
+      if (this._isAnimating) return;
+
+      if (event.button === 0) {
+        this.thrust();
+      } else if (event.button === 2) {
+        this.poke();
+      }
+    };
+    window.addEventListener('mousedown', this._onMouseDown);
+
+    this._onContextMenu = (event) => event.preventDefault();
+    window.addEventListener('contextmenu', this._onContextMenu);
+  }
+
+  // ==================== 视角查询 ====================
+
+  _getCameraQuat() {
+    if (this._fps) return this._fps.getCameraQuaternion();
+    return this.camera.quaternion;
+  }
+
+  _getLookDir(target) {
+    if (this._fps) return this._fps.getLookDirection(target || this._v.lookDir);
+    return (target || this._v.lookDir).set(0, 0, -1).applyQuaternion(this.camera.quaternion);
+  }
+
+  _getCamPos(target) {
+    if (this._fps) return this._fps.getPosition(target || this._v.camPos);
+    return (target || this._v.camPos).copy(this.camera.position);
+  }
+
+  _isViewLocked() {
+    if (this._fps) return this._fps.isLocked();
+    return document.pointerLockElement !== null;
+  }
+
+  // ==================== 核心物理更新（每帧） ====================
+
+  /**
+   * 每帧物理模拟：
+   *
+   *   Step 1: 计算手部固定点
+   *   Step 2: 初始化持久状态（首帧）
+   *   Step 3: 理想方向弹簧 — 扭矩将 _currentDir 拉向 lookDir
+   *   Step 4: 杖尖球体碰撞 — sphere sweep，命中则沿法线推出
+   *   Step 5: 支点约束 — 杖身采样点穿透检测，绕支点旋转
+   *   Step 6: 有效长度更新 — 射线截断
+   *   Step 7: slerp 平滑 + 角速度上限
+   *   Step 8: 应用到 3D 模型
+   */
+  updatePosition(dt) {
+    if (!this.camera) return;
+    const dtClamped = Math.min(dt || 1 / 60, 0.1);
+
+    const camQ = this._getCameraQuat();
+    const camPos = this._getCamPos();
+    const v = this._v;
+
+    // Step 1: 手部固定点（相机右下方偏移）
+    const handleOffset = v.tempVec.set(0.15, -0.35, -0.1);
+    handleOffset.applyQuaternion(camQ);
+    const handPos = v.handPos.copy(camPos).add(handleOffset);
+
+    // Step 2: 理想视线方向
+    const lookDir = this._getLookDir(v.lookDir);
+
+    // Step 3: 初始化持久状态
+    if (!this._currentDir || !this._currentQuat) {
+      this._currentDir = lookDir.clone();
+      this._currentQuat = new THREE.Quaternion().setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0), this._currentDir
+      );
+      this._currentHandPos = handPos.clone();
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 3: 理想方向弹簧（Ideal Direction Spring）
+    // ═══════════════════════════════════════════
+    //
+    // 施加扭矩：将 _currentDir 拉向 lookDir
+    // springTarget = slerp(_currentDir, lookDir, stiffness * dt)
+    //
+    // 弹簧力与当前方向和理想方向的夹角成正比
+    const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
+    const angle = Math.acos(cosAngle);
+    // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
+    const springStep = Math.min(this.springStiffness * angle * dtClamped, angle * 0.95);
+
+    let springDir;
+    if (angle < 0.0001 || springStep < 0.0001) {
+      springDir = this._currentDir.clone();
+    } else {
+      // 用 slerp 实现扭矩旋转
+      const t = springStep / angle;
+      springDir = this._currentDir.clone()
+        .lerp(lookDir, Math.min(t, 1.0))
+        .normalize();
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 4: 杖尖球体碰撞（Tip Sphere Sweep）
+    // ═══════════════════════════════════════════
+    //
+    // 模拟：杖尖球体沿 springDir 方向扫掠
+    // 实现：沿 springDir 做射线检测，命中距离 < _length 即为碰撞
+    // 命中后：沿法线推出方向
+    let postTipDir = springDir.clone();
+    let tipCollision = null;
+
+    if (this._colliders.length > 0) {
+      tipCollision = this._sphereSweepTip(handPos, springDir, this._length);
+      if (tipCollision) {
+        postTipDir = this._resolveTipPush(handPos, springDir, tipCollision);
+      }
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 5: 支点约束（Pivot Constraint）
+    // ═══════════════════════════════════════════
+    //
+    // 沿杖杆 N 个采样点做径向线段检测
+    // 找到最近穿透点 → 以该点为支点
+    // 仅允许绕支点旋转（绕 handToPivot × pivotToTip 轴）
+    let postPivotDir = postTipDir.clone();
+    let shaftPivot = null;
+
+    if (this._colliders.length > 0) {
+      shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._length);
+      if (shaftPivot) {
+        postPivotDir = this._resolvePivotConstraint(handPos, postTipDir, shaftPivot);
+        // 杖身滑动事件
+        this._fireShaftSlide(shaftPivot);
+      }
+    }
+
+    // 最终物理方向
+    let physicsDir = postPivotDir.clone();
+
+    // 判断是否顶墙（杖尖碰撞且弹簧力指向墙内）
+    const hasAnyCollision = !!(tipCollision || shaftPivot);
+    if (tipCollision && tipCollision.hitNormal) {
+      const springIntoWall = springDir.dot(tipCollision.hitNormal);
+      this._isAgainstWall = (springIntoWall < -0.3);
+    } else if (!hasAnyCollision) {
+      this._isAgainstWall = false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 6: 有效长度更新
+    // ═══════════════════════════════════════════
+    if (!this._isAnimating) {
+      this._updateEffectiveLength(physicsDir, handPos);
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 7: slerp 平滑 + 角速度上限
+    // ═══════════════════════════════════════════
+    //
+    // 将当前方向平滑过渡到物理计算方向
+    // 每帧变化量有上限：maxAngularVelocity * dt
+    const cosDelta = THREE.MathUtils.clamp(this._currentDir.dot(physicsDir), -1, 1);
+    const deltaAngle = Math.acos(cosDelta);
+    const maxDelta = this.maxAngularVelocity * dtClamped;
+
+    let smoothedDir;
+    if (deltaAngle < 0.0001) {
+      smoothedDir = this._currentDir.clone();
+    } else {
+      const clampedT = Math.min(deltaAngle, maxDelta) / deltaAngle;
+      smoothedDir = this._currentDir.clone()
+        .lerp(physicsDir, this.slerpSmooth * clampedT)
+        .normalize();
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 8: 应用到 3D 模型
+    // ═══════════════════════════════════════════
+    const finalQuat = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0), smoothedDir
+    );
+
+    this.group.position.copy(handPos);
+    this.group.quaternion.copy(finalQuat);
+
+    if (this._isAnimating && this._animEffectiveLength !== undefined) {
+      this._effectiveLength = this._animEffectiveLength;
+    }
+    this._updateModelScale();
+
+    // 更新持久物理状态
+    this._currentDir.copy(smoothedDir);
+    this._currentQuat.copy(finalQuat);
+    this._currentHandPos.copy(handPos);
+    this._lastTipHit = tipCollision;
+
+    // 碰撞事件（防抖）
+    if (tipCollision && this._colliders.length > 0) {
+      this._fireTipCollision(tipCollision);
+    }
+  }
+
+  // ==================== 杖尖球体扫掠 ====================
+
+  /**
+   * Sphere Sweep：杖尖球体沿方向扫掠
+   *
+   * 简化实现：沿 caneDir 方向做射线检测，射线起点为 handPos，
+   * 如果命中距离 < L + tipCollisionRadius，视为杖尖碰撞。
+   *
+   * @returns {object|null} 碰撞信息或 null
+   */
+  _sphereSweepTip(handPos, caneDir, L) {
+    if (this._colliders.length === 0) return null;
+
+    const v = this._v;
+    const tipCenter = v.tipWorld.copy(handPos).addScaledVector(caneDir, L);
+
+    this._raycaster.set(handPos, caneDir);
+    this._raycaster.far = L + this.tipCollisionRadius;
+
+    const hits = this._raycaster.intersectObjects(this._colliders, true);
+    if (hits.length === 0) return null;
+
+    for (const hit of hits) {
+      const distToTip = hit.point.distanceTo(tipCenter);
+      if (distToTip <= this.tipCollisionRadius + 0.01) {
+        return {
+          hitPoint: hit.point.clone(),
+          hitNormal: this._getHitNormal(hit),
+          hitObject: hit.object,
+          distance: hit.distance,
+          penetration: this.tipCollisionRadius - distToTip,
+          localY: L, // 碰撞发生在杖尖
+        };
+      }
+    }
+
+    return null;
+  }
+
+  /**
+   * 杖尖碰撞响应：沿法线推出
+   *
+   * 原理：
+   *   碰撞法线指向表面外侧
+   *   将 caneDir 中指向表面内部的分量消除
+   *   加一个小的向外偏移确保不再次穿透
+   */
+  _resolveTipPush(handPos, caneDir, collision) {
+    const { hitNormal, penetration } = collision;
+
+    if (!hitNormal || hitNormal.lengthSq() < 0.01) {
+      // 无法线回退：沿碰撞点到手部方向推开
+      const toHand = handPos.clone().sub(collision.hitPoint).normalize();
+      const dot = caneDir.dot(toHand);
+      if (dot < 0) {
+        return caneDir.clone()
+          .addScaledVector(toHand, -dot * 1.5)
+          .normalize();
+      }
+      return caneDir.clone();
+    }
+
+    const intoSurface = caneDir.dot(hitNormal);
+
+    // 方向已经指向外侧，无需修正
+    if (intoSurface >= 0) return caneDir.clone();
+
+    // 消除法线分量 → 纯切向
+    const tangent = caneDir.clone()
+      .addScaledVector(hitNormal, -intoSurface);
+
+    // 切向过小（方向几乎垂直于表面）→ 构造切向
+    if (tangent.lengthSq() < 0.0001) {
+      const refAxis = Math.abs(hitNormal.y) > 0.99
+        ? new THREE.Vector3(1, 0, 0)
+        : new THREE.Vector3(0, 1, 0);
+      tangent.crossVectors(hitNormal, refAxis).normalize();
+      // 确保切向不指向表面内部
+      if (tangent.dot(caneDir) < 0) tangent.negate();
+    }
+    tangent.normalize();
+
+    // 向外偏移 — 与穿透深度成正比
+    const pushBias = Math.min(penetration * 8, 0.12);
+
+    return tangent.clone()
+      .addScaledVector(hitNormal, pushBias)
+      .normalize();
+  }
+
+  // ==================== 支点约束检测 ====================
+
+  /**
+   * 杖身支点检测：
+   *
+   * 沿杖杆 N 个采样点，每个采样点做径向射线检测
+   * 找到最近（离手部最近）的穿透点作为支点
+   *
+   * @returns {object|null} { pivotPoint, hitNormal, localY, penDepth } 或 null
+   */
+  _detectShaftPivot(handPos, caneDir, L) {
+    if (this._colliders.length === 0) return null;
+
+    const v = this._v;
+    const detectRadius = this.shaftRadius + 0.025;
+    const N = this.shaftSamples;
+    const step = L / N;
+
+    // 构建杖杆局部坐标系的径向方向
+    const alignQ = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0), caneDir
+    );
+    const localX = new THREE.Vector3(1, 0, 0).applyQuaternion(alignQ);
+    const localZ = new THREE.Vector3(0, 0, 1).applyQuaternion(alignQ);
+
+    // 8个径向方向
+    const radials = [
+      localX,
+      localX.clone().add(localZ).normalize(),
+      localZ,
+      localZ.clone().add(localX.clone().negate()).normalize(),
+      localX.clone().negate(),
+      localX.clone().negate().add(localZ.clone().negate()).normalize(),
+      localZ.clone().negate(),
+      localX.clone().add(localZ.clone().negate()).normalize(),
+    ];
+
+    let bestPivot = null;
+    let bestPenDepth = 0;
+
+    // 从手部附近开始采样（跳过太靠近手的点）
+    for (let i = 1; i <= N; i++) {
+      const t = i * step;
+      const samplePt = v.samplePt.copy(handPos).addScaledVector(caneDir, t);
+
+      for (const rad of radials) {
+        this._raycaster.set(samplePt, rad);
+        this._raycaster.far = detectRadius;
+        const hits = this._raycaster.intersectObjects(this._colliders, true);
+        if (hits.length > 0 && hits[0].distance < detectRadius) {
+          const penDepth = detectRadius - hits[0].distance;
+          // 取最近（localY最小）且穿透最深的
+          if (penDepth > bestPenDepth) {
+            bestPenDepth = penDepth;
+            bestPivot = {
+              pivotPoint: hits[0].point.clone(),
+              hitNormal: this._getHitNormal(hits[0]),
+              hitObject: hits[0].object,
+              localY: t,
+              penDepth: penDepth,
+            };
+          }
+        }
+      }
+    }
+
+    if (!bestPivot || bestPenDepth < 0.003) return null;
+    return bestPivot;
+  }
+
+  /**
+   * 支点约束求解：
+   *
+   * 以 pivotPoint 为支点，仅允许绕支点旋转。
+   *
+   * 旋转轴 = handToPivot × pivotToTip（即垂直于 hand-pivot-tip 平面的轴）
+   * 旋转方向 = 将杖尖推出穿透的方向
+   * 旋转角度 = 刚好消除穿透的角度
+   *
+   * @returns {THREE.Vector3} 约束后的方向
+   */
+  _resolvePivotConstraint(handPos, caneDir, pivotInfo) {
+    const v = this._v;
+    const { pivotPoint, hitNormal, localY, penDepth } = pivotInfo;
+    const L = this._length;
+
+    if (!hitNormal || hitNormal.lengthSq() < 0.01) return caneDir.clone();
+
+    // 手部到支点的向量
+    const handToPivot = v.handToPivot.subVectors(pivotPoint, handPos);
+    const pivotDist = handToPivot.length();
+    if (pivotDist < 0.01) return caneDir.clone(); // 支点太靠近手部
+
+    // 当前杖尖位置
+    const tipPos = v.tempVec.copy(handPos).addScaledVector(caneDir, L);
+
+    // 支点到杖尖的向量
+    const pivotToTip = v.pivotToTip.subVectors(tipPos, pivotPoint);
+
+    // 旋转轴：垂直于 hand-pivot-tip 平面
+    const rotAxis = v.rotateAxis.crossVectors(handToPivot, pivotToTip).normalize();
+    if (rotAxis.lengthSq() < 0.0001) return caneDir.clone();
+
+    // 确定旋转方向：法线指向杖尖被推出的方向
+    // 杖尖应该沿法线方向移动
+    const tipMoveDir = hitNormal.clone();
+    // 旋转方向符号：tipMoveDir 在 rotAxis × pivotToTip 方向上的投影
+    const radialDir = v.tempVec2.crossVectors(rotAxis, pivotToTip).normalize();
+    let rotSign = tipMoveDir.dot(radialDir);
+    if (Math.abs(rotSign) < 0.001) rotSign = 1;
+    rotSign = rotSign > 0 ? 1 : -1;
+
+    // 旋转角度：基于穿透深度计算
+    // angle = atan(penDepth / pivotToTipLen) * damping
+    const pivotToTipLen = pivotToTip.length();
+    const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
+    const rotAngle = rawAngle * this.pivotDamping;
+
+    // 应用旋转
+    const pivotRot = this._q.pivotRot.setFromAxisAngle(
+      rotAxis, rotSign * rotAngle
+    );
+
+    // 新的杖尖方向 = handPos → rotatedTipPos
+    const rotatedPivotToTip = pivotToTip.clone().applyQuaternion(pivotRot);
+    const newTipPos = pivotPoint.clone().add(rotatedPivotToTip);
+    const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
+
+    return newDir.clone();
+  }
+
+  // ==================== 有效长度 ====================
+
+  _updateEffectiveLength(testDir, handPos) {
+    const pos = handPos || this._currentHandPos;
+    if (!pos) return;
+
+    const dir = testDir || this._currentDir;
+    if (!dir) return;
+
+    this._raycaster.set(pos, dir);
+    this._raycaster.far = this._length + 0.05;
+
+    let targetEffective = this._length;
+
+    if (this._colliders.length > 0) {
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length > 0) {
+        const hitDist = hits[0].distance;
+        if (hitDist < this._length) {
+          targetEffective = Math.max(this.minLength, hitDist - this.tipCollisionRadius - 0.005);
+        }
+      }
+    }
+
+    // 平滑过渡
+    const lerpRate = 0.3;
+    this._effectiveLength += (targetEffective - this._effectiveLength) * lerpRate;
+
+    if (Math.abs(targetEffective - this._effectiveLength) < 0.0005) {
+      this._effectiveLength = targetEffective;
+    }
+  }
+
+  // ==================== 法线获取 ====================
+
+  _getHitNormal(hit) {
+    const v = this._v;
+    if (hit.face && hit.face.normal) {
+      v.worldNormal.copy(hit.face.normal);
+      if (hit.object.matrixWorld) {
+        v.worldNormal.transformDirection(hit.object.matrixWorld);
+      }
+      return v.worldNormal.clone();
+    }
+    if (hit.object && hit.point) {
+      v.worldNormal.subVectors(hit.point, hit.object.position).normalize();
+      if (v.worldNormal.lengthSq() < 0.001) {
+        v.worldNormal.set(0, 1, 0);
+      }
+      return v.worldNormal.clone();
+    }
+    return new THREE.Vector3(0, 1, 0);
+  }
+
+  // ==================== 碰撞事件 ====================
+
+  _fireTipCollision(collision) {
+    const now = performance.now() / 1000;
+    if (this._lastTipTime && now - this._lastTipTime < 0.25) return;
+    this._lastTipTime = now;
+
+    this._fireCollision({
+      object: collision.hitObject,
+      point: collision.hitPoint.clone(),
+      normal: collision.hitNormal ? collision.hitNormal.clone() : new THREE.Vector3(),
+      distance: collision.distance,
+      material: this._getMaterialName(collision.hitObject),
+      cause: 'tip',
+    });
+  }
+
+  _fireShaftSlide(pivotInfo) {
+    const now = performance.now() / 1000;
+    if (this._lastSlideTime && now - this._lastSlideTime < 0.3) return;
+    this._lastSlideTime = now;
+
+    this._fireCollision({
+      object: pivotInfo.hitObject,
+      point: pivotInfo.pivotPoint.clone(),
+      normal: pivotInfo.hitNormal ? pivotInfo.hitNormal.clone() : new THREE.Vector3(),
+      distance: pivotInfo.localY,
+      material: this._getMaterialName(pivotInfo.hitObject),
+      cause: 'slide',
+    });
+  }
+
+  _fireCollision(data) {
+    console.log(
+      `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
+      `材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
+    );
+    for (const cb of this._collisionCallbacks) {
+      try { cb(data); } catch (e) { console.error('[M03] collision callback error:', e); }
+    }
+  }
+
+  _fireTapStart(action) {
+    for (const cb of this._tapStartCallbacks) {
+      try { cb(action); } catch (e) { console.error('[M03] tapStart callback error:', e); }
+    }
+  }
+
+  _fireTapEnd() {
+    for (const cb of this._tapEndCallbacks) {
+      try { cb(); } catch (e) { console.error('[M03] tapEnd callback error:', e); }
+    }
+  }
+
+  // ==================== 材质推断 ====================
+
+  _getMaterialName(obj) {
+    if (obj.userData && obj.userData.material) return obj.userData.material;
+
+    const name = (obj.name || '').toLowerCase();
+    if (name.includes('wood') || name.includes('table') || name.includes('chair')) return 'wood';
+    if (name.includes('metal') || name.includes('pipe') || name.includes('iron')) return 'metal';
+    if (name.includes('wall') || name.includes('floor') || name.includes('ground')) return 'wall';
+
+    if (obj.material) {
+      const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
+      if (mat && mat.color) {
+        const c = mat.color;
+        if (c.r > 0.3 && c.g > 0.15 && c.b < 0.15) return 'wood';
+        if (Math.abs(c.r - c.g) < 0.1 && Math.abs(c.g - c.b) < 0.1 && c.r > 0.3 && c.r < 0.8) return 'metal';
+      }
+    }
+
+    return 'default';
+  }
+
+  // ==================== 动画 ====================
+
+  /**
+   * 推力动画：尝试延伸 tapReach
+   *
+   * 不再是直接改长度，而是"尝试延伸"
+   * 射线检测：如果碰到物体则截断
+   * 如果已顶在墙上（_isAgainstWall）：发出碰撞声，盲杖不动
+   */
+  thrust() {
+    if (this._isAnimating) return;
+    this._isAnimating = true;
+    this._animType = 'thrust';
+    this._animTimer = 0;
+    this._animPhase = 'active';
+    this._thrustChecked = false;
+
+    this._fireTapStart('thrust');
+
+    this._animBaseQuat = this.group.quaternion.clone();
+    this._animBaseLength = this._effectiveLength;
+  }
+
+  poke() {
+    if (this._isAnimating) return;
+    this._isAnimating = true;
+    this._animType = 'poke';
+    this._animTimer = 0;
+    this._animPhase = 'active';
+    this._pokeChecked = false;
+
+    this._fireTapStart('poke');
+
+    this._animBaseQuat = this.group.quaternion.clone();
+    this._animAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(this.group.quaternion);
+  }
+
+  update(dt) {
+    if (!this._isAnimating) return;
+
+    const dtClamped = Math.min(dt, 0.1);
+    this._animTimer += dtClamped;
+    const progress = Math.min(this._animTimer / this.tapDuration, 1.0);
+
+    if (progress >= 1.0) {
+      this._isAnimating = false;
+      this._animType = null;
+      this._animPhase = 'idle';
+      this._animEffectiveLength = undefined;
+      // 同步持久状态
+      this._currentDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+      this._currentQuat = this.group.quaternion.clone();
+      this._currentHandPos = this.group.position.clone();
+      this._lastTipHit = null;
+      this._isAgainstWall = false;
+      this._fireTapEnd();
+      return;
+    }
+
+    if (this._animType === 'thrust') {
+      this._updateThrustAnim(progress, dtClamped);
+    } else if (this._animType === 'poke') {
+      this._updatePokeAnim(progress, dtClamped);
+    }
+  }
+
+  _updateThrustAnim(progress, dt) {
+    let t;
+    if (progress < 0.5) {
+      t = this._easeOutCubic(progress / 0.5);
+    } else {
+      t = 1 - this.easeInCubic((progress - 0.5) / 0.5);
+    }
+
+    // 如果已顶在墙上 → 不延伸，直接发出碰撞声
+    if (this._isAgainstWall) {
+      this._animEffectiveLength = this._animBaseLength;
+      if (!this._thrustChecked && progress >= 0.3) {
+        this._thrustChecked = true;
+        // 发出敲墙声
+        const caneDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+        const tipPos = this.group.position.clone().addScaledVector(caneDir, this._animBaseLength);
+        this._fireCollision({
+          object: this._lastTipHit ? this._lastTipHit.hitObject : { name: 'wall' },
+          point: tipPos,
+          normal: this._lastTipHit ? this._lastTipHit.hitNormal.clone() : new THREE.Vector3(0, 0, 1),
+          distance: this._animBaseLength,
+          material: this._lastTipHit ? this._getMaterialName(this._lastTipHit.hitObject) : 'wall',
+          cause: 'thrust-wall',
+        });
+      }
+      return;
+    }
+
+    const desiredReach = this.tapReach * t;
+    const desiredLength = this._animBaseLength + desiredReach;
+    let actualLength = desiredLength;
+
+    const caneDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+    const groupPos = this.group.position;
+
+    // 尝试延伸，碰到物体则截断
+    if (this._colliders.length > 0) {
+      this._raycaster.set(groupPos, caneDir);
+      this._raycaster.far = desiredLength + this.tipCollisionRadius;
+
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length > 0) {
+        const hitDist = hits[0].distance;
+        const maxAllowed = hitDist - this.tipCollisionRadius - 0.01;
+        if (maxAllowed < actualLength) {
+          actualLength = Math.max(this._animBaseLength, maxAllowed);
+
+          if (!this._thrustChecked && progress >= 0.3) {
+            this._thrustChecked = true;
+            this._fireCollision({
+              object: hits[0].object,
+              point: hits[0].point.clone(),
+              normal: this._getHitNormal(hits[0]),
+              distance: hitDist,
+              material: this._getMaterialName(hits[0].object),
+              cause: 'thrust',
+            });
+          }
+        }
+      }
+    }
+
+    this._animEffectiveLength = actualLength;
+  }
+
+  _updatePokeAnim(progress, dt) {
+    let angle;
+    if (progress < 0.4) {
+      const t = this._easeOutCubic(progress / 0.4);
+      angle = -0.35 * t;
+    } else {
+      const t = this._easeOutBounce((progress - 0.4) / 0.6);
+      angle = -0.35 * (1 - t);
+    }
+
+    // 如果顶在墙上 → 只发出声音，不旋转
+    if (this._isAgainstWall && Math.abs(angle) > 0.01) {
+      if (!this._pokeChecked && progress >= 0.35) {
+        this._pokeChecked = true;
+        const caneDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+        const tipPos = this.group.position.clone().addScaledVector(caneDir, this._animBaseLength);
+        this._fireCollision({
+          object: this._lastTipHit ? this._lastTipHit.hitObject : { name: 'wall' },
+          point: tipPos,
+          normal: this._lastTipHit ? this._lastTipHit.hitNormal.clone() : new THREE.Vector3(0, 0, 1),
+          distance: this._animBaseLength,
+          material: this._lastTipHit ? this._getMaterialName(this._lastTipHit.hitObject) : 'wall',
+          cause: 'poke-wall',
+        });
+      }
+      this._animEffectiveLength = this._animBaseLength;
+      return;
+    }
+
+    const swingQ = new THREE.Quaternion().setFromAxisAngle(this._animAxis, angle);
+    let animQuat = this._animBaseQuat.clone().multiply(swingQ);
+
+    const groupPos = this.group.position;
+
+    // 碰撞约束：逐步减小旋转角度直到不穿透
+    let constrainedAngle = angle;
+    if (this._colliders.length > 0) {
+      const testDir = new THREE.Vector3(0, 1, 0).applyQuaternion(animQuat);
+
+      const tipColl = this._sphereSweepTip(groupPos, testDir, this._animBaseLength);
+      const shaftPivot = this._detectShaftPivot(groupPos, testDir, this._animBaseLength);
+
+      if (tipColl || shaftPivot) {
+        for (let retry = 0; retry < 6; retry++) {
+          constrainedAngle = angle * (1 - (retry + 1) * 0.16);
+          if (Math.abs(constrainedAngle) < 0.005) {
+            constrainedAngle = 0;
+            break;
+          }
+          const retrySwing = new THREE.Quaternion().setFromAxisAngle(this._animAxis, constrainedAngle);
+          const retryQuat = this._animBaseQuat.clone().multiply(retrySwing);
+          const retryDir = new THREE.Vector3(0, 1, 0).applyQuaternion(retryQuat);
+
+          const retryTip = this._sphereSweepTip(groupPos, retryDir, this._animBaseLength);
+          const retryPivot = this._detectShaftPivot(groupPos, retryDir, this._animBaseLength);
+
+          if (!retryTip && !retryPivot) {
+            const safeSwing = new THREE.Quaternion().setFromAxisAngle(this._animAxis, constrainedAngle);
+            animQuat = this._animBaseQuat.clone().multiply(safeSwing);
+            break;
+          }
+        }
+        if (constrainedAngle !== angle) {
+          const minSwing = new THREE.Quaternion().setFromAxisAngle(this._animAxis, constrainedAngle);
+          animQuat = this._animBaseQuat.clone().multiply(minSwing);
+        }
+      }
+    }
+
+    const caneDir = new THREE.Vector3(0, 1, 0).applyQuaternion(animQuat);
+
+    let actualLength = this._animBaseLength;
+    if (this._colliders.length > 0) {
+      this._raycaster.set(groupPos, caneDir);
+      this._raycaster.far = this._animBaseLength + this.tipCollisionRadius;
+
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length > 0) {
+        const hitDist = hits[0].distance;
+        const maxAllowed = hitDist - this.tipCollisionRadius - 0.01;
+        if (maxAllowed < actualLength) {
+          actualLength = Math.max(this.minLength, maxAllowed);
+        }
+      }
+    }
+    this._animEffectiveLength = actualLength;
+
+    this.group.quaternion.copy(animQuat);
+    this._updateModelScale();
+
+    if (progress >= 0.38 && progress < 0.42 && !this._pokeChecked) {
+      this._pokeChecked = true;
+      this._doTapCollisionCheck('poke');
+    }
+    if (progress < 0.38) {
+      this._pokeChecked = false;
+    }
+  }
+
+  _doTapCollisionCheck(action) {
+    if (this._colliders.length === 0) return;
+
+    const caneDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
+    const tipWorldPos = this.group.position.clone().addScaledVector(caneDir, this._effectiveLength);
+
+    this._raycaster.set(tipWorldPos, caneDir);
+    this._raycaster.far = this.tapReach + 0.2;
+
+    const intersects = this._raycaster.intersectObjects(this._colliders, true);
+    if (intersects.length > 0) {
+      const hit = intersects[0];
+      this._fireCollision({
+        object: hit.object,
+        point: hit.point.clone(),
+        normal: this._getHitNormal(hit),
+        distance: hit.distance,
+        material: this._getMaterialName(hit.object),
+        cause: action,
+      });
+    }
+  }
+
+  // ==================== 公共 API ====================
+
+  setLength(value) {
+    const newLen = Math.max(this.minLength, Math.min(this.maxLength, value));
+    if (Math.abs(newLen - this._length) < 0.001) return;
+    this._length = newLen;
+
+    const handPos = this._currentHandPos || this.group.position;
+    const testDir = this._currentDir || this._getLookDir();
+
+    this._raycaster.set(handPos, testDir);
+    this._raycaster.far = this._length + 0.05;
+
+    let effective = this._length;
+    if (this._colliders.length > 0) {
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length > 0 && hits[0].distance < this._length) {
+        effective = Math.max(this.minLength, hits[0].distance - 0.02);
+        this._fireCollision({
+          object: hits[0].object,
+          point: hits[0].point.clone(),
+          normal: this._getHitNormal(hits[0]),
+          distance: hits[0].distance,
+          material: this._getMaterialName(hits[0].object),
+          cause: 'extend',
+        });
+      }
+    }
+
+    this._effectiveLength = effective;
+    this._lastRenderedLength = null;
+    this._updateModelScale();
+    console.log(`[M03] 设定长度: ${this._length.toFixed(2)}m, 有效: ${this._effectiveLength.toFixed(2)}m`);
+  }
+
+  getCurrentLength() { return this._length; }
+  getEffectiveLength() { return this._effectiveLength; }
+
+  addColliders(objects) {
+    if (Array.isArray(objects)) {
+      this._colliders.push(...objects);
+    } else {
+      this._colliders.push(objects);
+    }
+  }
+
+  clearColliders() { this._colliders = []; }
+  isAnimating() { return this._isAnimating; }
+
+  onCollision(callback) { this._collisionCallbacks.push(callback); }
+  onTapStart(callback) { this._tapStartCallbacks.push(callback); }
+  onTapEnd(callback) { this._tapEndCallbacks.push(callback); }
+
+  // ==================== 缓动 ====================
+
+  _easeInOutQuad(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  _easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  easeInCubic(t) { return t * t * t; }
+  _easeOutBounce(t) {
+    const n1 = 7.5625, d1 = 2.75;
+    if (t < 1 / d1) return n1 * t * t;
+    else if (t < 2 / d1) return n1 * (t -= 1.5 / d1) * t + 0.75;
+    else if (t < 2.5 / d1) return n1 * (t -= 2.25 / d1) * t + 0.9375;
+    else return n1 * (t -= 2.625 / d1) * t + 0.984375;
+  }
+
+  // ==================== 销毁 ====================
+
+  dispose() {
+    window.removeEventListener('wheel', this._onWheel);
+    window.removeEventListener('mousedown', this._onMouseDown);
+    window.removeEventListener('contextmenu', this._onContextMenu);
+
+    if (this.group) {
+      this.scene.remove(this.group);
+      this.group.traverse((child) => {
+        if (child.geometry) child.geometry.dispose();
+        if (child.material) {
+          if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+          else child.material.dispose();
+        }
+      });
+    }
+
+    this._collisionCallbacks = [];
+    this._tapStartCallbacks = [];
+    this._tapEndCallbacks = [];
+    this._colliders = [];
+
+    console.log('[M03] CaneSystem disposed.');
+  }
+}
+
+// 注册到模块注册中心
+if (typeof ModuleRegistry !== 'undefined') {
+  ModuleRegistry.register('CaneSystem', CaneSystem);
+} else {
+  window.CaneSystem = CaneSystem;
+}

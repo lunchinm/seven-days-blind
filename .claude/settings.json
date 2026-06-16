@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node -c \"c:/Users/MIC lunchinm/CodeBuddy/20260616094118/dev/modules/m03-cane-system/m03-cane.js\")"
+    ]
+  }
+}

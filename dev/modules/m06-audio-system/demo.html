@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M06 音频系统 - 独立调试</title>
+  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <style>
+    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #0A0A0A; }
+    #panel { width: 400px; padding: 32px; background: rgba(10,10,10,0.9); border: 1px solid rgba(247,247,247,0.1); border-radius: 8px; text-align: center; }
+    #panel h3 { color: #4ECDC4; margin-bottom: 20px; }
+    .sfx-btn { display: inline-block; margin: 8px; padding: 10px 20px; border: 1px solid rgba(247,247,247,0.3); background: transparent; color: #F7F7F7; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
+    .sfx-btn:hover { background: rgba(78,205,196,0.15); border-color: #4ECDC4; }
+    .slider-group { margin: 16px 0; text-align: left; }
+    .slider-group label { display: block; margin-bottom: 4px; color: #B0B0B0; font-size: 13px; }
+    .slider-group input { width: 100%; }
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h3>M06 音频系统调试</h3>
+    <p style="color:#B0B0B0; margin-bottom:16px;">点击按钮播放不同材质碰撞音效</p>
+    <div>
+      <button class="sfx-btn" data-material="wood">🪵 木质</button>
+      <button class="sfx-btn" data-material="metal">🔩 金属</button>
+      <button class="sfx-btn" data-material="wall">🧱 墙面</button>
+      <button class="sfx-btn" data-material="glass">🪟 玻璃</button>
+      <button class="sfx-btn" data-material="default">默认</button>
+    </div>
+    <div class="slider-group">
+      <label>主音量</label>
+      <input type="range" id="master-vol" min="0" max="100" value="80">
+    </div>
+    <div class="slider-group">
+      <label>音效音量</label>
+      <input type="range" id="sfx-vol" min="0" max="100" value="100">
+    </div>
+  </div>
+
+  <script src="../../../deploy/js/module-registry.js"></script>
+  <script src="../../../deploy/js/m06-audio.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

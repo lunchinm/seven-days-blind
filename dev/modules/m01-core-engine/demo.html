@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>M01 核心引擎 - 调试</title>
+  <script src="../../../deploy/js/three.min.js"></script>
+  <script>
+    // 同步检测 THREE 是否已加载
+    if (typeof THREE === 'undefined') {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.innerHTML = '<div style="color:#fff;padding:40px;text-align:center;"><h2>Three.js 加载失败</h2><p>请检查路径或刷新页面重试</p></div>';
+      });
+    }
+  </script>
+  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <link rel="stylesheet" href="../../css/demo.css">
+  <style>
+    body { background: #000; }
+    #canvas-container { position: fixed; top:0; left:0; width:100vw; height:100vh; z-index:1; background:#050505; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 调试信息面板 -->
+  <div class="demo-panel">
+    <h3>M01 核心引擎调试</h3>
+    <div class="demo-info">
+      <span class="demo-label">FPS:</span>
+      <span id="fps-counter" class="demo-value">--</span>
+    </div>
+    <div class="demo-info">
+      <span class="demo-label">对象数:</span>
+      <span id="object-count" class="demo-value">--</span>
+    </div>
+    <div class="demo-desc">
+      验证内容：旋转立方体 + 简单房间 + 全局光照 + FPS计数<br>
+      如果看到旋转的青色立方体和房间，说明 M01 正常。
+    </div>
+  </div>
+
+  <script src="../../../deploy/js/m01-core.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>M03 - 导盲杖系统 Demo</title>
+  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <link rel="stylesheet" href="../../css/demo.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; overflow:hidden; background:#000; font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif; }
+    #canvas-container { position:fixed; inset:0; z-index:1; }
+
+    /* ── 启动覆盖层 ── */
+    #start-overlay {
+      position:fixed; inset:0; z-index:10;
+      display:flex; align-items:center; justify-content:center;
+      background: rgba(0,0,0,0.85); transition: opacity 0.4s;
+    }
+    #start-overlay.hidden { opacity:0; pointer-events:none; }
+    .start-box {
+      text-align:center; color:#fff; padding:40px 56px;
+      border:2px solid rgba(78,205,196,0.4); border-radius:14px;
+      background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+      max-width:480px;
+    }
+    .start-box .icon { font-size:52px; margin-bottom:14px; }
+    .start-box h2 { margin:0 0 16px; font-size:24px; color:#4ECDC4; }
+    .start-box p { margin:6px 0; font-size:14px; color:#bbb; line-height:2.2; }
+    .start-box p span { color:#FFD93D; }
+    .start-box .btn-start {
+      margin-top:22px; padding:14px 48px; border-radius:8px;
+      border:1px solid rgba(78,205,196,0.5);
+      background: rgba(78,205,196,0.12); color:#4ECDC4;
+      font-size:16px; cursor:pointer; transition: all 0.2s;
+    }
+    .start-box .btn-start:hover { background: rgba(78,205,196,0.25); }
+
+    /* ── 调试面板（左上） ── */
+    #debug-panel {
+      position:fixed; top:16px; left:16px; z-index:100;
+      background: rgba(0,0,0,0.8); border:1px solid rgba(78,205,196,0.3);
+      border-radius:8px; padding:14px 18px; color:#fff;
+      font-size:13px; line-height:2.1; min-width:200px; pointer-events:none;
+      font-family: monospace;
+    }
+    #debug-panel .l { color:#888; }
+    #debug-panel .v { color:#4ECDC4; font-weight:bold; }
+    #debug-panel .warn { color:#FF6B6B; }
+
+    /* ── 长度指示条（右下） ── */
+    #cane-length-display {
+      position:fixed; right:24px; bottom:30px; z-index:100;
+      display:flex; flex-direction:column; align-items:center; gap:8px;
+      background: rgba(0,0,0,0.6); border:1px solid rgba(78,205,196,0.2);
+      border-radius:10px; padding:14px 16px; pointer-events:none;
+    }
+    #cane-length-bar-bg {
+      width:8px; height:120px; background:rgba(255,255,255,0.08);
+      border-radius:4px; position:relative; overflow:hidden;
+    }
+    #cane-length-bar-fill {
+      position:absolute; bottom:0; left:0; right:0;
+      background:linear-gradient(to top, #4ECDC4, #FFD93D);
+      border-radius:4px; transition: height 0.15s;
+    }
+    #cane-length-value {
+      color:#4ECDC4; font-size:13px; font-weight:bold; font-family:monospace;
+    }
+    #cane-length-label {
+      color:#888; font-size:11px;
+    }
+
+    /* ── 碰撞日志（底部居中） ── */
+    #collision-log {
+      position:fixed; bottom:50%; left:50%; transform:translate(-50%, 50%);
+      z-index:100; pointer-events:none;
+      font-size:22px; color:#FFD93D; font-weight:bold;
+      text-shadow:0 0 20px rgba(255,217,61,0.6);
+      opacity:0; transition:opacity 0.15s;
+    }
+    #collision-log.show { opacity:1; }
+    #collision-log .obj-name { color:#4ECDC4; }
+    #collision-log .mat-name { color:#FFD93D; font-size:16px; }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 启动覆盖层 -->
+  <div id="start-overlay">
+    <div class="start-box">
+      <div class="icon">🦯</div>
+      <h2>M03 导盲杖系统</h2>
+      <p>点击下方按钮进入，然后 <span>点击画面</span> 锁定鼠标</p>
+      <p><span>滚轮</span> 调节导盲杖长度 | <span>左键</span> 敲击前方</p>
+      <p><span>WASD</span> 移动 | <span>鼠标</span> 旋转视角</p>
+      <p style="color:#FFD93D; font-size:12px; margin-top:8px;">
+        场景中有木桌、金属管、墙壁 —— 去敲敲看！
+      </p>
+      <button class="btn-start" id="btn-start">🚀 进入演示</button>
+    </div>
+  </div>
+
+  <!-- 调试面板 -->
+  <div id="debug-panel">
+    <div><span class="l">FPS：</span><span class="v" id="fps-val">--</span></div>
+    <div><span class="l">导盲杖长度：</span><span class="v" id="len-val">1.20m</span></div>
+    <div><span class="l">敲击状态：</span><span class="v" id="tap-val">待机</span></div>
+    <div><span class="l">最后碰撞：</span><span class="v" id="hit-val">无</span></div>
+    <div><span class="l">碰撞体数量：</span><span class="v" id="coll-count">0</span></div>
+  </div>
+
+  <!-- 长度指示条 -->
+  <div id="cane-length-display">
+    <span id="cane-length-label">盲杖长度</span>
+    <div id="cane-length-bar-bg">
+      <div id="cane-length-bar-fill" style="height:40%"></div>
+    </div>
+    <span id="cane-length-value">1.20m</span>
+  </div>
+
+  <!-- 碰撞提示 -->
+  <div id="collision-log">
+    <span class="obj-name"></span><br>
+    <span class="mat-name"></span>
+  </div>
+
+  <script src="../../../deploy/js/three.min.js"></script>
+  <script src="../../../deploy/js/m01-core.js"></script>
+  <script src="../../../deploy/js/m02-fps.js"></script>
+  <script src="m03-cane.js"></script>
+  <script src="demo.js"></script>
+</body>
+</html>

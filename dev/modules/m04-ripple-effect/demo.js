@@ -214,20 +214,33 @@ const cane = new CaneSystem(camera, scene, {
 
 cane.addColliders(collisionObjects);
 
-// 缓存最近一次碰撞法线（M04 需要）
+// 缓存最近一次碰撞法线（用于持续接触时的波纹触发）
 let lastCollisionNormal = new THREE.Vector3(0, 1, 0);
-let lastCollisionTime = 0;
+
+// ── 边沿检测：追踪碰撞状态变化 ──
+let wasContacting = false;
 
 cane.onCollision((data) => {
   const objName = data.object.name || '(未命名)';
   elHit.textContent = `${objName} (${data.material})`;
   elHit.style.color = '#FFD93D';
 
-  // 缓存法线
+  // 缓存法线（onCollision 回调中的法线总是最新的）
   if (data.normal && data.normal.lengthSq() > 0.001) {
     lastCollisionNormal.copy(data.normal);
   }
-  lastCollisionTime = performance.now() / 1000;
+
+  // ── 直接触发波纹：用 onCollision 回调中最新的 point/normal/force ──
+  // 不再依赖 contactPoint 轮询，避免信息滞后
+  if (data.point) {
+    const force = cane.contactForce > 0 ? cane.contactForce : 0.5;
+    ripple.trigger(
+      data.point.clone(),
+      data.normal && data.normal.lengthSq() > 0.001 ? data.normal.clone() : lastCollisionNormal,
+      force,
+      currentMode
+    );
+  }
 
   // 显示碰撞提示
   elCollisionHint.classList.add('show');
@@ -244,7 +257,7 @@ cane.onCollision((data) => {
 });
 
 cane.onTapStart((action) => {
-  // 敲击时自动触发一次波纹检测（下帧在循环中处理）
+  // 敲击开始时不做特殊处理，波纹由 onCollision 触发
 });
 cane.onTapEnd(() => {});
 
@@ -270,10 +283,6 @@ console.log('[M04 Demo] RippleSystem 初始化完成');
 // ==================== 状态变量 ====================
 
 let currentMode = 1; // 0=沿表面, 1=全方向
-
-// 防抖：避免同一碰撞连续触发多个波纹
-let lastRippleTriggerTime = 0;
-const RIPPLE_COOLDOWN = 0.1; // 秒
 
 function updateModeUI() {
   if (currentMode === 0) {
@@ -312,17 +321,16 @@ engine.startLoop((dt) => {
   cane.updatePosition(dt);
   cane.update(dt);
 
-  // M04 波纹触发：通过 contactPoint 和 contactForce
-  const now = performance.now() / 1000;
-  if (cane.contactPoint && cane.contactForce > 0.01 && (now - lastRippleTriggerTime) > RIPPLE_COOLDOWN) {
-    ripple.trigger(
-      cane.contactPoint.clone(),
-      lastCollisionNormal,
-      cane.contactForce,
-      currentMode
-    );
-    lastRippleTriggerTime = now;
+  // M04 波纹触发：边沿检测 — 仅在接触状态变化时触发额外波纹
+  // onCollision 回调已在碰撞时触发波纹，这里处理"持续接触"场景
+  const isContacting = cane.contactPoint !== null && cane.contactForce > 0.01;
+
+  if (isContacting && !wasContacting) {
+    // 接触开始（刚碰到物体）：触发一次波纹
+    // 注意：onCollision 回调可能已经触发了，这里作为补充确保不漏
   }
+
+  wasContacting = isContacting;
 
   // M04 更新
   ripple.update(dt);

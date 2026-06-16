@@ -142,6 +142,10 @@ class CaneSystem {
     this._lastSlideTime = 0;
     this._lastTipTime = 0;
 
+    // ── 公开的接触信息（供波纹/声音等外部模块读取）──
+    this.contactPoint = null;   // THREE.Vector3 | null — 接触点世界坐标
+    this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
+
     // ── 诊断日志配置 ──
     this._diagEnabled = options.diagnostics !== false;
     this._diagInterval = options.diagInterval || 60;   // 每 N 帧打印一次
@@ -432,6 +436,11 @@ class CaneSystem {
     if (tipCollision && this._colliders.length > 0) {
       this._fireTipCollision(tipCollision);
     }
+
+    // ═══════════════════════════════════════════
+    // 公开接触信息：供波纹/声音等外部模块每帧读取
+    // ═══════════════════════════════════════════
+    this._updateContactInfo(tipCollision, shaftPivot);
 
     // ═══════════════════════════════════════════
     // [诊断] 每帧/每N帧打印物理状态
@@ -948,6 +957,36 @@ class CaneSystem {
     });
   }
 
+  /**
+   * 每帧更新公开的接触信息（contactPoint / contactForce）
+   *
+   * 优先级：杖尖碰撞 > 杖身支点 > 无碰撞
+   * contactPoint: 接触点世界坐标（null 表示无碰撞）
+   * contactForce: 0~1 的归一化力度，基于穿透深度
+   *   - 杖尖：penetration / tipCollisionRadius，上限 1
+   *   - 支点：penDepth / shaftRadius，上限 1
+   */
+  _updateContactInfo(tipCollision, shaftPivot) {
+    if (tipCollision && tipCollision.hitPoint) {
+      // 优先使用杖尖碰撞
+      if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
+      this.contactPoint.copy(tipCollision.hitPoint);
+      // 穿透深度 / 杖尖半径 → 归一化力度
+      const rawForce = tipCollision.penetration / (this.tipCollisionRadius || 0.04);
+      this.contactForce = Math.min(rawForce, 1.0);
+    } else if (shaftPivot && shaftPivot.pivotPoint) {
+      // 次选杖身支点
+      if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
+      this.contactPoint.copy(shaftPivot.pivotPoint);
+      const rawForce = (shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015);
+      this.contactForce = Math.min(rawForce, 1.0);
+    } else {
+      // 无碰撞：清空
+      this.contactPoint = null;
+      this.contactForce = 0;
+    }
+  }
+
   _fireCollision(data) {
     console.log(
       `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
@@ -1336,6 +1375,8 @@ class CaneSystem {
         hitNormal: this._lastTipHit.hitNormal ? this._lastTipHit.hitNormal.toArray() : null,
         objName: this._lastTipHit.hitObject ? this._lastTipHit.hitObject.name : null,
       } : null,
+      contactPoint: this.contactPoint ? this.contactPoint.toArray() : null,
+      contactForce: this.contactForce,
     };
     console.log('[M03-DIAG] ====== 完整状态快照 ======');
     console.log(JSON.stringify(s, null, 2));

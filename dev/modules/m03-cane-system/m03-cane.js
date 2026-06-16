@@ -322,9 +322,8 @@ class CaneSystem {
       const springQ = new THREE.Quaternion().setFromUnitVectors(
         this._currentDir, lookDir
       );
-      const stepQ = new THREE.Quaternion().slerp(
-        new THREE.Quaternion().identity(), springQ, t
-      );
+      // Three.js Quaternion.slerp(q, t) 只有2个参数：在当前四元数和 q 之间插值
+      const stepQ = new THREE.Quaternion().identity().slerp(springQ, t);
       springDir = this._currentDir.clone().applyQuaternion(stepQ).normalize();
     }
 
@@ -403,9 +402,8 @@ class CaneSystem {
       const smoothQ = new THREE.Quaternion().setFromUnitVectors(
         this._currentDir, physicsDir
       );
-      const stepQ = new THREE.Quaternion().slerp(
-        new THREE.Quaternion().identity(), smoothQ, smoothT
-      );
+      // Three.js Quaternion.slerp(q, t) 只有2个参数：在当前四元数和 q 之间插值
+      const stepQ = new THREE.Quaternion().identity().slerp(smoothQ, smoothT);
       smoothedDir = this._currentDir.clone().applyQuaternion(stepQ).normalize();
     }
 

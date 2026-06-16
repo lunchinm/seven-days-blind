@@ -1,124 +1,337 @@
 /**
  * M04 波纹效果系统 (RippleSystem)
  *
- * 当导盲杖触碰物体时，在物体表面产生波纹扩散效果。
- * 根据难度档位，波纹可以：
- *   - 沿物体表面传播（HARD模式，揭示表面轮廓）
- *   - 全方向球面传播（MEDIUM/EASY模式，揭示周围物体）
+ * 在 3D 空间中触发青色发光波纹，从碰撞点向外扩散并渐隐。
+ * 支持两种传播模式：
+ *   - Mode 0 (沿表面): 波纹面与碰撞法线对齐，模拟声波沿表面传播
+ *   - Mode 1 (全方向): 波纹面始终面向相机 (billboard)，模拟球面声波
  *
- * ┌──────────── 公共接口 ────────────┐
- * │ trigger(pos, normal, mode) 触发   │
- * │ update(dt)        每帧更新       │
- * │ setMaxRadius(r)   设置最大半径   │
- * │ setRippleSpeed(s) 设置传播速度   │
- * │ setRippleColor(c) 设置波纹颜色   │
- * │ dispose()         释放资源       │
- * └──────────────────────────────────┘
+ * ┌──────────── 公共接口 ─────────────┐
+ * │ trigger(pos, normal, force, mode)  │
+ * │ update(dt)                         │
+ * │ clear()                            │
+ * │ getActiveCount()  → number         │
+ * │ setMode(mode)                      │
+ * │ dispose()                          │
+ * └────────────────────────────────────┘
  *
- * trigger() 参数:
- *   pos:    THREE.Vector3  波纹中心世界坐标
- *   normal: THREE.Vector3  表面法线（用于约束传播方向）
- *   mode:   0 = 沿表面传播, 1 = 全方向球面传播
- *
- * 被使用模块: M05 (难度控制), M10
- * 依赖: THREE, M03 碰撞事件数据
+ * 被使用模块: M05, M10
+ * 依赖: THREE (three.min.js)
  */
 
 class RippleSystem {
   /**
    * @param {THREE.Scene} scene
-   * @param {Object} [options]
-   * @param {number} [options.maxRadius=5]     - 最大扩散半径（米）
-   * @param {number} [options.rippleSpeed=3]   - 传播速度（米/秒）
-   * @param {number} [options.lifetime=1.5]    - 波纹生命期（秒）
-   * @param {string} [options.color='#4ECDC4'] - 波纹颜色
-   * @param {number} [options.maxRipples=8]    - 同时存在的最大波纹数
+   * @param {object} [options]
+   * @param {number} [options.maxRipples=25]     最大活跃波纹数
+   * @param {number} [options.lifetime=1.5]      波纹生命周期（秒）
+   * @param {number} [options.maxRadius=1.5]     波纹最大世界半径（米）
+   * @param {string} [options.color='#4ECDC4']   波纹颜色
+   * @param {number} [options.ringWidth=0.08]    环厚度（归一化 0~1）
+   * @param {number} [options.mode=1]            默认模式（0=沿表面, 1=全方向）
+   * @param {THREE.Camera} [options.camera]      相机引用（Mode 1 需要）
    */
   constructor(scene, options = {}) {
-    this.scene = scene;
-    this.maxRadius = options.maxRadius || 5;
-    this.rippleSpeed = options.rippleSpeed || 3;
-    this.lifetime = options.lifetime || 1.5;
-    this.color = options.color || '#4ECDC4';
-    this.maxRipples = options.maxRipples || 8;
+    this._scene = scene;
+    this._maxRipples = options.maxRipples ?? 25;
+    this._lifetime = options.lifetime ?? 1.5;
+    this._maxRadius = options.maxRadius ?? 1.5;
+    this._color = new THREE.Color(options.color || '#4ECDC4');
+    this._ringWidth = options.ringWidth ?? 0.08;
+    this._mode = options.mode ?? 1;
+    this._camera = options.camera || null;
 
-    /** @type {Array<{position:THREE.Vector3, normal:THREE.Vector3, mode:number, elapsed:number, mesh:THREE.Mesh}>} */
-    this.activeRipples = [];
+    // 对象池
+    this._pool = [];
+    this._active = [];
 
-    // TODO: 实现 ShaderMaterial 波纹着色器
-    // TODO: 创建共享的波纹几何体池
-    // TODO: 实现沿表面传播的数学约束
+    // 共享几何体（PlaneGeometry 1x1，着色器中归一化处理）
+    this._sharedGeometry = new THREE.PlaneGeometry(1, 1);
 
-    console.log('[M04] RippleSystem skeleton initialized.');
+    // 预加载着色器源码（从 script 标签读取）
+    this._vertexShader = '';
+    this._fragmentShader = '';
+
+    this._shadersLoaded = false;
+
+    console.log(
+      `[M04] RippleSystem initialized. ` +
+      `maxRipples=${this._maxRipples}, lifetime=${this._lifetime}s, ` +
+      `maxRadius=${this._maxRadius}m, mode=${this._mode === 0 ? 'surface' : 'omni'}`
+    );
   }
 
   /**
-   * 触发波纹
-   * @param {THREE.Vector3} position - 波纹中心世界坐标
-   * @param {THREE.Vector3} [normal]  - 表面法线（mode=0时需要）
-   * @param {number} [mode=1] - 0=沿表面传播, 1=全方向球面传播
+   * 加载着色器源码。在 init() 或首次 trigger 前调用。
+   * 支持两种加载方式：
+   *   1. 从 DOM 中 <script type="x-shader/x-vertex"> / <script type="x-shader/x-fragment"> 读取
+   *   2. 传入字符串
+   * @param {string} [vertexSrc]  顶点着色器源码（可选，优先使用）
+   * @param {string} [fragmentSrc] 片段着色器源码（可选，优先使用）
    */
-  trigger(position, normal, mode = 1) {
-    if (this.activeRipples.length >= this.maxRipples) {
-      // 移除最早的波纹
-      const oldest = this.activeRipples.shift();
-      if (oldest.mesh) this.scene.remove(oldest.mesh);
+  loadShaders(vertexSrc, fragmentSrc) {
+    if (vertexSrc && fragmentSrc) {
+      this._vertexShader = vertexSrc;
+      this._fragmentShader = fragmentSrc;
+    } else {
+      // 从 DOM 读取
+      const vertEl = document.getElementById('ripple-vertex-shader');
+      const fragEl = document.getElementById('ripple-fragment-shader');
+      if (vertEl) this._vertexShader = vertEl.textContent;
+      if (fragEl) this._fragmentShader = fragEl.textContent;
     }
 
-    this.activeRipples.push({
-      position: position.clone(),
-      normal: normal ? normal.clone() : new THREE.Vector3(0, 1, 0),
-      mode,
-      elapsed: 0,
-      mesh: null, // TODO: 创建波纹 Mesh
-    });
-
-    console.log(`[M04] Ripple triggered @ (${position.x.toFixed(2)}, ${position.y.toFixed(2)}, ${position.z.toFixed(2)}) mode=${mode}`);
+    if (this._vertexShader && this._fragmentShader) {
+      this._shadersLoaded = true;
+      console.log('[M04] Shaders loaded successfully.');
+    } else {
+      console.warn('[M04] Shaders not found. Call loadShaders(src, src) before triggering ripples.');
+    }
   }
 
   /**
-   * 每帧更新
-   * @param {number} dt - 帧间隔（秒）
+   * 触发一个波纹
+   * @param {THREE.Vector3} position  世界坐标触发点
+   * @param {THREE.Vector3} [normal]  碰撞法线（Mode 0 需要）
+   * @param {number} [force=0.5]      碰撞力度 0~1，影响初始半径和亮度
+   * @param {number} [mode]           覆盖默认模式（0=沿表面, 1=全方向），不传则用构造时的 _mode
+   */
+  trigger(position, normal, force = 0.5, mode) {
+    if (!this._shadersLoaded) {
+      console.warn('[M04] Cannot trigger ripple: shaders not loaded.');
+      return;
+    }
+
+    const useMode = mode !== undefined ? mode : this._mode;
+
+    // 力映射：力度越大 → 初始半径越大、亮度越高
+    const clampedForce = Math.max(0, Math.min(1, force));
+    const initRadius = 0.02 + clampedForce * 0.15;  // 0.02 ~ 0.17
+    const brightness = 0.4 + clampedForce * 0.6;      // 0.4 ~ 1.0
+
+    // 超过上限时回收最旧的
+    if (this._active.length >= this._maxRipples) {
+      this._recycleOldest();
+    }
+
+    // 从对象池获取或创建新 mesh
+    const ripple = this._getOrCreateMesh();
+
+    // 设置位置
+    ripple.mesh.position.copy(position);
+
+    // 设置朝向
+    if (useMode === 0 && normal && normal.lengthSq() > 0.001) {
+      // Mode 0: 波纹面与法线对齐
+      const up = new THREE.Vector3(0, 1, 0);
+      const quat = new THREE.Quaternion();
+      quat.setFromUnitVectors(up, normal.clone().normalize());
+      ripple.mesh.setRotationFromQuaternion(quat);
+    }
+    // Mode 1: billboard 朝向在 update() 中处理
+
+    // 初始化数据
+    ripple.born = performance.now() / 1000;
+    ripple.lifetime = this._lifetime;
+    ripple.maxRadius = this._maxRadius;
+    ripple.mode = useMode;
+    ripple.brightness = brightness;
+    ripple.normal = normal ? normal.clone() : null;
+
+    // 设置材质 uniform 初始值
+    ripple.material.uniforms.uColor.value.copy(this._color).multiplyScalar(brightness);
+    ripple.material.uniforms.uRadius.value = initRadius;
+    ripple.material.uniforms.uAlpha.value = 1.0;
+    ripple.material.uniforms.uRingWidth.value = this._ringWidth;
+
+    // 设置初始缩放
+    const initScale = initRadius * this._maxRadius;
+    ripple.mesh.scale.setScalar(initScale);
+
+    ripple.mesh.visible = true;
+
+    this._active.push(ripple);
+  }
+
+  /**
+   * 每帧更新所有活跃波纹
+   * @param {number} dt  delta time（秒）
    */
   update(dt) {
-    for (let i = this.activeRipples.length - 1; i >= 0; i--) {
-      const ripple = this.activeRipples[i];
-      ripple.elapsed += dt;
+    const now = performance.now() / 1000;
 
-      if (ripple.elapsed >= this.lifetime) {
-        // 波纹生命期结束
-        if (ripple.mesh) this.scene.remove(ripple.mesh);
-        this.activeRipples.splice(i, 1);
-        continue;
+    for (let i = this._active.length - 1; i >= 0; i--) {
+      const ripple = this._active[i];
+      const age = now - ripple.born;
+      const progress = Math.min(age / ripple.lifetime, 1.0);
+
+      // 半径：从 initRadius 线性扩展到 1.0
+      const radius = progress;
+
+      // Alpha：前 20% 淡入，后 40% 淡出
+      let alpha;
+      if (progress < 0.2) {
+        alpha = progress / 0.2;                     // 0 → 1
+      } else if (progress > 0.6) {
+        alpha = 1.0 - (progress - 0.6) / 0.4;      // 1 → 0
+      } else {
+        alpha = 1.0;
       }
 
-      // TODO: 更新波纹缩放/透明度
-      const progress = ripple.elapsed / this.lifetime;
-      const radius = progress * this.maxRadius;
-      const alpha = 1 - progress;
+      // 更新 uniform
+      ripple.material.uniforms.uRadius.value = radius;
+      ripple.material.uniforms.uAlpha.value = alpha;
+
+      // 更新缩放（世界半径 = radius * maxRadius）
+      const worldRadius = radius * ripple.maxRadius;
+      ripple.mesh.scale.setScalar(worldRadius);
+
+      // Mode 1: billboard 朝向相机
+      if (ripple.mode === 1 && this._camera) {
+        ripple.mesh.lookAt(this._camera.position);
+      }
+
+      // 回收已完成的波纹
+      if (progress >= 1.0) {
+        this._recycle(ripple, i);
+      }
     }
   }
 
-  /** @param {number} radius - 最大扩散半径 */
-  setMaxRadius(radius) { this.maxRadius = radius; }
-
-  /** @param {number} speed - 传播速度 */
-  setRippleSpeed(speed) { this.rippleSpeed = speed; }
-
-  /** @param {string} color - CSS颜色 */
-  setRippleColor(color) { this.color = color; }
-
-  dispose() {
-    for (const ripple of this.activeRipples) {
-      if (ripple.mesh) this.scene.remove(ripple.mesh);
+  /**
+   * 清除所有活跃波纹
+   */
+  clear() {
+    while (this._active.length > 0) {
+      this._recycle(this._active[0], 0);
     }
-    this.activeRipples = [];
+  }
+
+  /**
+   * 获取当前活跃波纹数量
+   * @returns {number}
+   */
+  getActiveCount() {
+    return this._active.length;
+  }
+
+  /**
+   * 切换默认传播模式
+   * @param {number} mode  0=沿表面, 1=全方向
+   */
+  setMode(mode) {
+    this._mode = mode;
+  }
+
+  /**
+   * 设置相机引用（Mode 1 billboard 需要）
+   * @param {THREE.Camera} camera
+   */
+  setCamera(camera) {
+    this._camera = camera;
+  }
+
+  /**
+   * 释放所有资源
+   */
+  dispose() {
+    this.clear();
+
+    // 销毁对象池
+    for (const ripple of this._pool) {
+      ripple.material.dispose();
+      if (ripple.mesh.parent) {
+        ripple.mesh.parent.remove(ripple.mesh);
+      }
+    }
+    this._pool = [];
+
+    // 销毁仍在场景中的
+    for (const ripple of this._active) {
+      ripple.material.dispose();
+      if (ripple.mesh.parent) {
+        ripple.mesh.parent.remove(ripple.mesh);
+      }
+    }
+    this._active = [];
+
+    if (this._sharedGeometry) {
+      this._sharedGeometry.dispose();
+      this._sharedGeometry = null;
+    }
+
     console.log('[M04] RippleSystem disposed.');
+  }
+
+  // ═══════════════════════════════════════════
+  // 内部方法
+  // ═══════════════════════════════════════════
+
+  /**
+   * 从对象池获取或创建新波纹 mesh
+   */
+  _getOrCreateMesh() {
+    if (this._pool.length > 0) {
+      return this._pool.pop();
+    }
+
+    // 创建新的 ShaderMaterial
+    const material = new THREE.ShaderMaterial({
+      vertexShader: this._vertexShader,
+      fragmentShader: this._fragmentShader,
+      uniforms: {
+        uRadius: { value: 0 },
+        uAlpha: { value: 1 },
+        uRingWidth: { value: this._ringWidth },
+        uColor: { value: new THREE.Color(this._color) },
+      },
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: true,
+    });
+
+    const mesh = new THREE.Mesh(this._sharedGeometry, material);
+    mesh.visible = false;
+    mesh.renderOrder = 999; // 最后渲染，确保叠加效果
+    mesh.frustumCulled = false; // 始终渲染（波纹可能在视野边缘）
+
+    this._scene.add(mesh);
+
+    return {
+      mesh,
+      material,
+      born: 0,
+      lifetime: this._lifetime,
+      maxRadius: this._maxRadius,
+      mode: this._mode,
+      brightness: 1,
+      normal: null,
+    };
+  }
+
+  /**
+   * 回收最旧波纹到对象池
+   */
+  _recycleOldest() {
+    if (this._active.length > 0) {
+      this._recycle(this._active[0], 0);
+    }
+  }
+
+  /**
+   * 回收单个波纹
+   */
+  _recycle(ripple, index) {
+    ripple.mesh.visible = false;
+    this._active.splice(index, 1);
+    this._pool.push(ripple);
   }
 }
 
+// 模块注册
 if (typeof ModuleRegistry !== 'undefined') {
-  ModuleRegistry.register('RippleSystem', RippleSystem);
+  ModuleRegistry.register('M04', 'RippleSystem', RippleSystem);
 } else {
   window.RippleSystem = RippleSystem;
 }

@@ -144,6 +144,7 @@ class CaneSystem {
 
     // ── 公开的接触信息（供波纹/声音等外部模块读取）──
     this.contactPoint = null;   // THREE.Vector3 | null — 接触点世界坐标
+    this.contactNormal = null;  // THREE.Vector3 | null — 接触面法线（每帧更新）
     this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
 
     // ── 诊断日志配置 ──
@@ -971,6 +972,8 @@ class CaneSystem {
       // 优先使用杖尖碰撞
       if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
       this.contactPoint.copy(tipCollision.hitPoint);
+      if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
+      this.contactNormal.copy(tipCollision.hitNormal || new THREE.Vector3(0, 1, 0));
       // 穿透深度 / 杖尖半径 → 归一化力度
       const rawForce = tipCollision.penetration / (this.tipCollisionRadius || 0.04);
       this.contactForce = Math.min(rawForce, 1.0);
@@ -978,11 +981,14 @@ class CaneSystem {
       // 次选杖身支点
       if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
       this.contactPoint.copy(shaftPivot.pivotPoint);
+      if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
+      this.contactNormal.copy(shaftPivot.hitNormal || new THREE.Vector3(0, 1, 0));
       const rawForce = (shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015);
       this.contactForce = Math.min(rawForce, 1.0);
     } else {
       // 无碰撞：清空
       this.contactPoint = null;
+      this.contactNormal = null;
       this.contactForce = 0;
     }
   }

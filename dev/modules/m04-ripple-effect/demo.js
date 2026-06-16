@@ -214,9 +214,6 @@ const cane = new CaneSystem(camera, scene, {
 
 cane.addColliders(collisionObjects);
 
-// 缓存最近一次碰撞法线（用于持续接触时的波纹触发）
-let lastCollisionNormal = new THREE.Vector3(0, 1, 0);
-
 // ── 边沿检测：追踪碰撞状态变化 ──
 let wasContacting = false;
 
@@ -228,11 +225,6 @@ cane.onCollision((data) => {
   const objName = data.object.name || '(未命名)';
   elHit.textContent = `${objName} (${data.material})`;
   elHit.style.color = '#FFD93D';
-
-  // 缓存法线（onCollision 回调中的法线总是最新的）
-  if (data.normal && data.normal.lengthSq() > 0.001) {
-    lastCollisionNormal.copy(data.normal);
-  }
 
   // 显示碰撞提示
   elCollisionHint.classList.add('show');
@@ -316,38 +308,32 @@ engine.startLoop((dt) => {
   // ═══════════════════════════════════════════
   // M04 波纹触发（核心逻辑）
   // ═══════════════════════════════════════════
-  // 策略：每帧轮询 contactPoint/contactForce（M03 的 _updateContactInfo 每帧更新，零延迟）
-  //       不再依赖 onCollision 回调（它有 0.25s 防抖，导致延迟）
-  //       - 全方向模式：边沿检测 → 接触开始时立即触发
-  //       - 沿表面模式：边沿检测 + 持续接触时定期产生小波纹
+  // 所有参数（位置、力度、法线）完全由 M03 的公开接口驱动：
+  //   - cane.contactPoint   → 接触点世界坐标（每帧更新）
+  //   - cane.contactForce   → 归一化穿透力度 0~1（每帧更新）
+  //   - cane.contactNormal  → 接触面法线（每帧更新）
+  // 不再依赖 onCollision 回调（有 0.25s 防抖），零延迟。
 
-  const isContacting = cane.contactPoint !== null && cane.contactForce > 0.01;
+  const isContacting = cane.contactPoint !== null
+    && cane.contactForce > 0.01
+    && cane.contactNormal !== null;
 
   if (isContacting) {
-    const contactForce = cane.contactForce;
+    const pos = cane.contactPoint;
+    const force = cane.contactForce;
+    const normal = cane.contactNormal;
 
     if (!wasContacting) {
-      // 刚接触 → 触发初始波纹（力度基于穿透深度）
-      ripple.trigger(
-        cane.contactPoint.clone(),
-        lastCollisionNormal,
-        contactForce,
-        currentMode
-      );
+      // 刚接触 → 触发初始波纹
+      ripple.trigger(pos.clone(), normal, force, currentMode);
       sustainedContactTimer = 0;
     } else if (currentMode === 0) {
       // 沿表面模式：持续接触时定期产生小波纹
       sustainedContactTimer += dt;
       if (sustainedContactTimer >= SUSTAINED_INTERVAL) {
         sustainedContactTimer -= SUSTAINED_INTERVAL;
-        // 持续接触的波纹更小（force 取穿透深度的一半）
-        const sustainedForce = contactForce * 0.4;
-        ripple.trigger(
-          cane.contactPoint.clone(),
-          lastCollisionNormal,
-          sustainedForce,
-          currentMode
-        );
+        // 持续接触波纹更小（force 取 40%）
+        ripple.trigger(pos.clone(), normal, force * 0.4, currentMode);
       }
     }
   } else {

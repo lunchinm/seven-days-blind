@@ -433,7 +433,8 @@ class CaneSystem {
       shaftPivot, postPivotDir,
       physicsDir, deltaAngle, maxDelta,
       smoothedDir, lookDir,
-      hasAnyCollision
+      hasAnyCollision,
+      slerpSmooth: this.slerpSmooth,
     });
   }
 

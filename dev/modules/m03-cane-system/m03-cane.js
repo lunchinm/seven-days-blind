@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.3 切断弹簧-碰撞对抗循环
+ * M03 导盲杖系统 (CaneSystem) — v5.4 迭代投影修复 dirDelta 过小
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -390,35 +390,72 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 5: 支点约束（Pivot Constraint）
+    // Step 5: 支点约束（Pivot Constraint）— v5.4 迭代投影
     // ═══════════════════════════════════════════
     //
-    // 沿杖杆 N 个采样点做径向线段检测
-    // 找到最近穿透点 → 以该点为支点
-    // 仅允许绕支点旋转（绕 handToPivot × pivotToTip 轴）
+    // v5.4 核心修复：投影法 dirDelta 过小的根因
+    //
+    // 日志揭示：当 pivotToTipLen 很大（如 0.677m），投影法把杖尖推出 1-2cm
+    // 但从 handPos 看过去方向几乎不变（atan(0.01/1.8) ≈ 0.3°）
+    // 这导致 dirDelta 太小，无法真正脱离穿透区
+    //
+    // 修复：投影后检查 dirDelta，如果太小（< 0.03 rad ≈ 1.7°），
+    // 在同一帧内缩小 _effectiveLength 让支点移近杖尖，
+    // 然后重新检测支点并再次投影（最多迭代 3 次）
     let postPivotDir = postTipDir.clone();
     let shaftPivot = null;
 
     if (this._colliders.length > 0) {
-      // v4.6: 使用 _effectiveLength 而非 _length 做支点检测，与实际杖身长度一致
-      shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._effectiveLength);
-      if (shaftPivot) {
-        const prePivotDir = postTipDir.clone();
-        postPivotDir = this._resolvePivotConstraint(handPos, postTipDir, shaftPivot);
-        // v4.9: 如果旋转被跳过（pivotToTipLen 太小），缩短 _effectiveLength
+      const maxIterations = 3;
+      for (let iter = 0; iter < maxIterations; iter++) {
+        shaftPivot = this._detectShaftPivot(handPos, postPivotDir, this._effectiveLength);
+        if (!shaftPivot) break;
+
+        const prePivotDir = postPivotDir.clone();
+        postPivotDir = this._resolvePivotConstraint(handPos, prePivotDir, shaftPivot);
         const dirDelta = prePivotDir.angleTo(postPivotDir);
-        if (dirDelta < 0.001) {
-          // 旋转被跳过，缩短有效长度让支点离开杖尖
-          const shrink = 0.05; // 每次缩短 5cm
-          this._effectiveLength = Math.max(this.minLength, this._effectiveLength - shrink);
-          if (this._diagEnabled && this._diagVerbose) {
-            console.log(
-              `[M03-DIAG] _computePhysicsDir: pivotToTipLen too small, ` +
-              `shrinking _effectiveLength to ${this._effectiveLength.toFixed(3)}m`
-            );
+
+        // v5.4: 方向变化阈值 0.03 rad (≈1.7°) — 低于此值说明投影法无效
+        const MIN_EFFECTIVE_DIR_DELTA = 0.03;
+
+        if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
+          // 投影法方向变化太小，缩小 _effectiveLength 让支点移近杖尖
+          // 缩小到支点位置以下，让下一次检测找到更近的支点
+          const shrinkTo = Math.max(
+            this.minLength,
+            shaftPivot.localY + 0.02  // 比支点位置多 2cm
+          );
+          const prevEff = this._effectiveLength;
+          this._effectiveLength = shrinkTo;
+
+          if (this._diagEnabled && window.DiagLogger) {
+            DiagLogger.log('m03-pivot-shrink', {
+              frame: this._diagFrameCount,
+              iter: iter + 1,
+              dirDelta: +dirDelta.toFixed(5),
+              penDepth: +shaftPivot.penDepth.toFixed(4),
+              pivotToTipLen: +(
+                shaftPivot.pivotPoint.clone()
+                  .sub(handPos.clone().addScaledVector(postPivotDir, this._effectiveLength))
+                  .addScaledVector(postPivotDir, this._effectiveLength)
+                  .length()
+              ).toFixed(3),
+              pivotLocalY: +shaftPivot.localY.toFixed(3),
+              effLenBefore: +prevEff.toFixed(3),
+              effLenAfter: +shrinkTo.toFixed(3),
+            });
           }
+
+          // 继续迭代，用新的 _effectiveLength 重新检测
+          continue;
         }
-        // 杖身滑动事件
+
+        // dirDelta 足够大，投影有效，退出迭代
+        break;
+      }
+
+      // 杖身滑动事件（无论迭代几次，都只触发一次）
+      if (shaftPivot) {
         this._fireShaftSlide(shaftPivot);
       }
     }
@@ -784,8 +821,8 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v5.2: 检测半径 0.04（配合投影法，更稳定地检测穿透，减少单帧丢失）
-    const detectRadius = this.shaftRadius + 0.04;
+    // v5.4-fix: 检测半径 0.035（降低穿透检测阈值，从 +0.04 缩小到 +0.035，减少假阳性）
+    const detectRadius = this.shaftRadius + 0.035;
     // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;

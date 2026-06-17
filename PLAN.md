@@ -280,6 +280,21 @@ class CaneSystem {
   - 刚度随恢复进度递增（0 → 100%），避免跳变
 - **投影法保留**：v5.2 的投影法 `_resolvePivotConstraint` 继续使用
 
+#### v5.4 (2026-06-17) — 迭代投影修复 dirDelta 过小 + 检测阈值微调
+**v5.3 遗留问题**：
+日志揭示：当 `pivotToTipLen` 很大（如 0.677m），投影法把杖尖推出 1-2cm，
+但从 handPos 看过去方向几乎不变（`atan(0.01/1.8) ≈ 0.3°`），导致 `dirDelta` 太小，
+无法真正脱离穿透区。
+
+**v5.4 修复**：
+- **迭代投影**：投影后检查 `dirDelta`，若 < 0.03 rad (≈1.7°) 且未达最大迭代次数，
+  在同一帧内缩小 `_effectiveLength` 到 `shaftPivot.localY + 0.02`，
+  让支点移近杖尖，然后重新检测支点并再次投影（最多迭代 3 次）
+- **检测半径**：`shaftRadius + 0.04` → `shaftRadius + 0.035`（减少假阳性检测）
+
+
+
+
 
 
 

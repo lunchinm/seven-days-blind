@@ -1572,6 +1572,13 @@ class CaneSystem {
   setLength(value) {
     const newLen = Math.max(this.minLength, Math.min(this.maxLength, value));
     if (Math.abs(newLen - this._length) < 0.001) return;
+
+    // v4.9: 接触时不允许调长（防止穿过物体）
+    if (this.contactPoint !== null && newLen > this._length) {
+      console.log(`[M03] 接触中，忽略调长操作: ${this._length.toFixed(2)}m → ${newLen.toFixed(2)}m`);
+      return;
+    }
+
     this._length = newLen;
 
     const handPos = this._currentHandPos || this.group.position;

@@ -502,6 +502,80 @@ frame 3570~3620 期间 penDepth 持续 ~5cm 穿透，但 effLen 从 2.348 恢复
    - penDepth 0.001~0.003：慢速恢复 lerp 0.08
    - penDepth ≤ 0.001：正常恢复 lerp 0.15
 
+#### v5.15 (2026-06-17) — 精细诊断日志增强
+**目标**：利用 M10 v2.0 日志等级和趋势分析 API，为盲杖物理系统增加结构化诊断日志，便于调试复杂交互场景。
+
+**新增日志节点**：
+- **direction-trace**：记录盲杖方向偏转轨迹（deflectCount, deflectAngle, springForce, recoveryT, rotAngle），使用 `debug` 等级
+- **length-trace**：记录有效长度变化轨迹（effLen, rawLen, penDepth, shrinkReason），使用 `debug` 等级
+- **oscillation-report**：每 120 帧调用 `DiagLogger.detectOscillation()` 分析 deflectAngle/effLen 趋势，检测到振荡时以 `warn` 等级报告
+- **direction-jump**：检测相邻帧方向突变（>15°），以 `warn` 等级记录
+- **timeline**：每 60 帧汇总核心状态快照（effLen, penDepth, rotAngle, deflectCount, state），使用 `debug` 等级
+
+**使用方式**：
+- 在模块 demo 页面的 `demo.js` 中初始化 DiagLogger：
+  ```javascript
+  DiagLogger.init({ serverUrl: 'http://localhost:3001', maxLogs: 10000, exportPrefix: 'cane-diag' });
+  DiagLogger.setLevel('debug');  // 开发阶段记录全部等级日志
+  ```
+- 导出日志文件命名：`cane-diag-{时间戳}.txt`
+
+#### v5.18 (2026-06-17) — 振荡冻住+恢复竞赛修复（日志驱动分析 v5.17 遗留问题）
+
+**问题 A — oscillating 时 stiffness=0 导致方向永久冻住**：
+- 日志证据：frame 250~440（浅色木桌），660~740（前墙），930~1310（地面），cur2lookDeg 永久偏转 22-26° 不恢复，deflectCount 持续增长到 28-30
+- 根因：v5.17 的 stiffness=0 + springTarget=_currentDir 完全切断了弹簧力，方向被冻在偏转位置。同时 `_deflectHistory` 60 帧窗口不断累积 deflect，永远无法退出振荡状态
+- 修复（Step 3.5）：振荡时 springTarget = deflectedDir（沿表面滑开方向），stiffness = 10%（非 0），允许盲杖沿表面缓慢滑动而非冻住
+- 修复：新增振荡退出机制 — 60 帧无 spring-deflect 时自动清除 `_deflectHistory`，方向偏转稳定后自动恢复正常弹簧
+
+**问题 B — pivot-shrink 绕过恢复窗口**：
+- 日志证据：frame 936 recoveryWindow=60，但 frame 940~1000 仍每帧 pivot-shrink（迭代投影），effLen 1.658→1.628→1.614→1.603→1.589，恢复窗口完全无效
+- 根因：迭代投影中的 shrink（`_resolvePivotConstraint`）独立于 Step 6 运行，完全无视 `_shrinkRecoveryWindow`
+- 修复：`_shrinkRecoveryWindow > 0` 时，迭代投影不做长度缩减（只做方向投影），避免与 Step 6 的恢复阻尼竞赛
+
+**问题 C — contact-end 后 effLen 恢复与 pivot-shrink 竞赛**：
+- 日志证据：frame 925 contact-end → frame 930 effLen 恢复 +3cm（1.641→1.653→1.671）→ frame 932 deep-shrink（1.674→1.645）→ frame 934 又 deep-shrink，形成"恢复→穿透→shrink→再恢复"循环
+- 根因：contact-end 后无碰撞分支立即以 lerp 0.06 恢复 effLen，没有考虑最近脱离接触（hysteresis < 20 帧）的情况
+- 修复：无碰撞分支新增 `_contactHysteresis < 20` 检测，刚脱离接触时恢复速率降至 `0.02 * (hysteresis/20)`，随脱离时间逐渐恢复
+**问题 A — 振荡时弹簧仍在拉向 lookDir（v5.16 未根除）**：
+- 日志证据：frame 410~580，每 10 帧一次 spring-deflect，oscillating=true，deflectCount 3→12→4→14→30
+- 根因：v5.16 只降低刚度到 0.25×，但弹簧仍每帧拉向 lookDir。拉力虽小，累积 10 帧后方向仍偏回穿透区
+- 修复（Step 3.5）：振荡时 springTarget = _currentDir，effectiveStiffness = 0，**彻底切断向 lookDir 的拉力**
+
+**问题 B — 连续小 shrink 累积超 0.05m 但未触发恢复窗口**：
+- 日志证据：frame 298→299→300，连续 pivot-shrink（1.2→1.17→1.149→1.134），累积缩 6.6cm，但每次只缩 2-3cm，未超 0.05m 单次阈值 → `_shrinkRecoveryWindow` 未设置
+- 日志证据：frame 305 contact-end 后 effLen 仅 3 帧从 1.154 恢复到 1.2（lerp 0.15）
+- 修复：新增 `_cumulativeShrink` 追踪（5 帧内累积），总缩量 > 0.05m 也触发恢复窗口
+- 修复：`_shrinkRecoveryWindow` 30→60 帧，恢复速率 0.15→0.06（无碰撞），0.02→0.01（窗口内）
+
+**修复 C — contact-resume-shrink 也加入累积追踪**：
+- tip/shaft 两处 contact-resume-shrink 也使用累积 shrink 追踪机制，确保连续 resume-shrink 后也触发恢复窗口
+
+#### v5.16 (2026-06-17) — 跳动+穿模修复（日志驱动分析）
+**问题 A — 抵墙方向跳动**：
+- 日志证据：frame 410~540 区域，每 10 帧一次 spring-deflect，deflectAngle 0.10~0.12 反复振荡，deflectCount 从 3 增长到 30
+- 根因：shrink → 方向偏转 → 弹簧拉回 → 恢复长度 → 再次碰撞 → 再次 shrink，形成正反馈循环
+- 修复（Step 3.5）：振荡状态下进一步降低有效刚度（0.5× → 0.25×），减少弹簧拉回的力度
+- 修复（Step 6）：无碰撞时恢复 lerp 从 0.3→0.15，减少"弹回"速度
+
+**问题 B — 靠近矮物体穿模**：
+- 日志证据：frame 1485~1770，金属管B（localY=0.6），penDepth=0.0458~0.0495，effLen 从 1.2 骤降到 0.6
+- 根因：penDepth>0.01 时 `penDepth*0.8` 策略不足。例如 effLen=1.2, localY=0.6, penDepth=0.046 → shrinkTo=1.163，但盲杖已穿过物体主体（80cm 穿透）
+- 修复（Step 6）：当 localY 远小于 effLen（差值>0.2m 且 > penDepth*3）时直接缩到 localY
+
+**修复 C — shrink→恢复循环**：
+- 根因：大幅 shrink 后 effLen 快速恢复，下一帧又穿透 → 形成"shrink→恢复→shrink"的剧烈循环
+- 修复：新增 `_shrinkRecoveryWindow`（30帧），发生 > 0.05m 的 shrink 后在窗口内限制恢复速度为 lerp 0.02
+
+**修复 D — contact-resume-shrink 公式修正**：
+- shrinkTarget 基于 `_effectiveLength` 而非 `_length`，确保当 effLen 已经小于 baseLen 时仍能有效缩短
+- contact-resume 大幅 shrink 时也设置恢复阻尼窗口
+
+
+
+
+
+
 
 
 
@@ -854,13 +928,23 @@ class UISystem {
 **公共接口**：
 ```javascript
 // 全局对象 DiagLogger，无需 new
+// === v1.0 基础 API ===
 DiagLogger.init(options)          // 初始化，配置服务器地址、最大日志数等
-DiagLogger.log(node, params)      // 记录一条日志（node=来源标识, params=键值对）
+DiagLogger.log(node, params)      // 记录一条 info 等级日志（node=来源标识, params=键值对）
 DiagLogger.export(options)        // 导出日志（优先服务器保存，降级浏览器下载）
 DiagLogger.clear()                // 清空所有日志
 DiagLogger.getLogs()              // 获取全部日志条目数组
 DiagLogger.getCount()             // 获取当前日志条数
 DiagLogger.removeButton()         // 移除自动创建的导出按钮
+// === v2.0 新增 API ===
+DiagLogger.debug(node, params)    // 记录 debug 等级日志
+DiagLogger.warn(node, params)     // 记录 warn 等级日志
+DiagLogger.error(node, params)    // 记录 error 等级日志
+DiagLogger.setLevel(level)        // 设置最低日志等级（'debug'|'info'|'warn'|'error'），低于此等级的日志不记录
+DiagLogger.query({node,tag,level,lastN})  // 按条件查询日志，返回匹配条目数组
+DiagLogger.detectOscillation(node, key, windowFrames)  // 趋势分析：检测指定 key 在滑动窗口内的振荡/突变
+DiagLogger.showHUD(show)          // 显示/隐藏实时日志 HUD 覆盖层（仅开发环境，不影响页面布局）
+DiagLogger.toggleHUD()            // 切换 HUD 显示状态
 ```
 
 **使用方式**：
@@ -904,6 +988,22 @@ DiagLogger.export({ prefix: 'my-module' });  // → logs/my-module-{时间戳}.t
 - `POST /save-log` — 接收 `{ filename, content }`，写入 `logs/` 目录
 - `GET /ping` — 健康检查
 - 启动命令：`node server-log.js`
+
+### M10 修改记录
+
+#### v2.0 (2026-06-17) — 日志等级 + HUD + 趋势分析
+- **日志等级系统**：新增 `debug`/`warn`/`error` 方法和 `setLevel(level)` 过滤
+  - 每条日志自动附加等级标记（`[D]`/`[I]`/`[W]`/`[E]`）
+  - `setLevel('warn')` 后只记录 warn 和 error，过滤 debug 和 info
+- **HUD 实时覆盖层**：`showHUD(show)` / `toggleHUD()`
+  - 右上角半透明面板显示最近 20 条日志，带等级颜色标记
+  - 仅开发环境使用，不影响页面原有布局
+- **趋势分析**：`detectOscillation(node, key, windowFrames)`
+  - 滑动窗口方差分析，检测数值振荡/突变
+  - 返回 `{ oscillating: boolean, variance: number, mean: number, range: number }`
+- **条件查询**：`query({node, tag, level, lastN})` 按条件过滤日志
+- **导出增强**：导出文件头部添加日志等级分布统计
+- **API 文档更新**：公共接口增加 v2.0 新增方法文档
 
 ---
 

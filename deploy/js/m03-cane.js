@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.14 修复穿模+摆动+黏手感三重问题
+ * M03 导盲杖系统 (CaneSystem) — v5.18 振荡冻住+恢复竞赛修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -47,6 +47,33 @@
  *    - 1 次 sphere sweep（杖尖）
  *    - N 次线段检测（杖身采样点，N≈8）
  *    - Raycaster 够用，不需要物理引擎
+ *
+ * v5.18 振荡冻住+恢复竞赛修复（日志驱动分析 v5.17 遗留问题）:
+ *    A. 振荡冻住：oscillating 时 stiffness=0 导致方向永久偏转22-26°，deflectCount 无限增长
+ *       修复：振荡时用 deflectedDir 作 springTarget + 10%刚度，允许沿表面滑动而非冻住
+ *       新增振荡退出机制：30帧无 deflect 自动清除 _deflectHistory
+ *    B. pivot-shrink 绕过恢复窗口：迭代投影的 shrink 独立于 Step 6，无视 _shrinkRecoveryWindow
+ *       修复：_shrinkRecoveryWindow>0 时，迭代投影不缩 effLen（只做方向投影）
+ *    C. 恢复竞赛：contact-end 后无碰撞分支 lerp 恢复 effLen 与 pivot-shrink 竞赛
+ *       修复：无碰撞分支也检查 _contactHysteresis 和 _shrinkRecoveryWindow，最近脱离时限制恢复
+ *
+ * v5.17 根因修复（日志驱动分析 v5.16 遗留问题）:
+ *    - 振荡时切断弹簧拉力：oscillating=true → springTarget=_currentDir（不拉向 lookDir）
+ *    - 累积 shrink 恢复阻尼：连续多帧 pivot-shrink 总缩量 > 0.05m 时也触发 _shrinkRecoveryWindow
+ *    - 缩短恢复窗口：contact-end 后至少 60 帧限制恢复速度
+ *    - 恢复速率进一步降低：无碰撞时恢复 lerp 0.15→0.06
+ *
+ * v5.16 跳动+穿模修复:
+ *    - Step 6 shrink: penDepth>0.01 且 localY<<effLen 时直接缩到 localY（消除穿模）
+ *    - Step 6 恢复: 发生 deep-shrink 后增加恢复阻尼窗口（减少shrink→恢复→碰撞循环）
+ *    - contact-resume-shrink: 基于 _effectiveLength 而非 _length 计算 shrinkTarget
+ *    - Step 3.5 振荡检测: 振荡状态下进一步降低有效刚度（减少跳动）
+ *
+ * v5.15 日志增强:
+ *    - m03-direction-trace: 每帧方向变化追踪
+ *    - m03-length-trace: 每帧有效长度变化追踪
+ *    - m03-oscillation-report: 每300帧自动检测振荡并汇总报告
+ *    - 方向突变检测: 单帧方向变化 > 5° 时自动告警
  */
 class CaneSystem {
   constructor(camera, scene, options = {}) {
@@ -170,7 +197,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v4.9 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v5.15 (physics-driven + enhanced diag) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -375,20 +402,31 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.9 弹簧恢复碰撞预检测（偏转+阻尼消除振荡）
+    // Step 3.5: v5.18 弹簧恢复碰撞预检测（沿表面滑动替代冻住）
     // ═══════════════════════════════════════════
     //
-    // v5.8 问题：偏转角增大后抽搐消除，但出现新问题 — 地面弹起振荡
-    //   日志证据：帧 3170~3840，每 10-30 帧重复 deflect→collide→end 循环
-    //   根因：偏转只改方向，不降恢复速度 → 弹簧快速弹回碰撞面 →
-    //   再次偏转 → 再次弹回 → 形成"弹跳"振荡
+    // v5.17 遗留问题（日志 frame 250~440, 660~740, 930~1310）：
+    //   oscillating 时 stiffness=0 + springTarget=_currentDir 导致方向永久偏转
+    //   22-26°，cur2lookDeg 不恢复，_deflectHistory 无限增长（deflectCount 达 30）。
+    //   根因：完全切断弹簧力 = 冻住方向 = 盲杖"黏"在偏转位置。
     //
-    // v5.9 修复：每次 deflect 时对 recoveryT 施加阻尼回退
-    //   - 回退量 = deflectAngle * 2（偏转越大，阻尼越大）
-    //   - 下限 0.05：确保 recoveryT 不会降到 0
-    //   - 效果：弹簧恢复被"刹车"，不会快速弹回碰撞面
-    //   - 同时保留 v5.8 的偏转方向 + 降低刚度机制
-    //   - 物理类比：手被障碍物弹开，不会立刻原路弹回去
+    // v5.18 修复：
+    //   - 振荡时：springTarget = deflectedDir（沿表面滑开），stiffness = 10%（非 0）
+    //     → 盲杖沿表面缓慢滑动而非冻住，逐步离开穿透区
+    //   - 新增振荡退出：30 帧无 spring-deflect 时自动清除 _deflectHistory
+    //     → 方向偏转稳定后自动恢复正常弹簧
+    //   - 非振荡时：springTarget = deflectedDir，stiffness = 50%（不变）
+    //
+    // v5.17 振荡退出检测（每帧执行，在 Step 3.5 判断前）：
+    if (this._deflectHistory && this._deflectHistory.count > 0) {
+      const framesSinceLastDeflect = this._diagFrameCount - this._deflectHistory.firstFrame;
+      // 如果 deflectHistory 记录的 firstFrame 距今 > 30 帧且 count=0（已重置过）
+      // 或者 count>0 但自上次重置以来 > 60 帧 → 清除历史
+      if (framesSinceLastDeflect > 60) {
+        this._deflectHistory = { count: 0, firstFrame: this._diagFrameCount };
+      }
+    }
+
     if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
       // 弹簧正在恢复中，用 springDir 做预检测
       const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
@@ -401,16 +439,7 @@ class CaneSystem {
 
         if (hitNormal && penDepth > 0.001) {
           // v5.14: 摆动检测 — 如果短时间内连续多次 spring-deflect，
-          //   说明处于"偏转-恢复-偏转"振荡状态，此时不应再回退 recoveryT
-          //
-          //   日志证据（v5.13）：frame 2490~3030 抵住后墙，
-          //   每 10-30 帧一次 spring-deflect，deflectAngle 在 0.10~0.12 反复振荡。
-          //   recoveryT 每次被回退到 0.05 下限，然后恢复→又撞→又回退→循环。
-          //
-          //   v5.14 修复：记录最近 deflect 的帧号和次数
-          //   - 如果 60 帧内 deflect >= 3 次 → 振荡状态
-          //   - 振荡时：不降低 recoveryT，让方向稳定在偏转位置
-          //   - 非振荡时：正常阻尼回退
+          //   说明处于"偏转-恢复-偏转"振荡状态
           if (!this._deflectHistory) {
             this._deflectHistory = { count: 0, firstFrame: 0 };
           }
@@ -421,15 +450,7 @@ class CaneSystem {
           }
           const isOscillating = this._deflectHistory.count >= 3;
 
-          let deflectAngle;
-          if (isOscillating) {
-            deflectAngle = Math.min(0.5, Math.atan2(penDepth, this._length) * 5 + 0.1);
-          } else {
-            deflectAngle = Math.min(
-              0.5,
-              Math.atan2(penDepth, this._length) * 5 + 0.1
-            );
-          }
+          const deflectAngle = Math.min(0.5, Math.atan2(penDepth, this._length) * 5 + 0.1);
 
           // 旋转轴 = springDir × hitNormal（法线方向推出）
           const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
@@ -437,8 +458,16 @@ class CaneSystem {
             const deflectQ = new THREE.Quaternion().setFromAxisAngle(axis, deflectAngle);
             const deflectedDir = springDir.clone().applyQuaternion(deflectQ).normalize();
 
-            springTarget = deflectedDir;
-            effectiveStiffness *= 0.5;
+            // v5.18 修复：振荡时用 deflectedDir + 10% 刚度（沿表面滑动）
+            //   而非 v5.17 的 _currentDir + 0% 刚度（冻住）
+            //   deflectedDir 沿法线偏转，弹簧力将它拉向表面外侧而非冻在原位
+            if (isOscillating) {
+              springTarget = deflectedDir;
+              effectiveStiffness *= 0.1;  // v5.18: 10% 刚度（非 0），允许沿表面缓慢滑动
+            } else {
+              springTarget = deflectedDir;
+              effectiveStiffness *= 0.5;
+            }
 
             if (!isOscillating) {
               const dampingAmount = deflectAngle * 2;
@@ -458,6 +487,8 @@ class CaneSystem {
             }
 
             if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
+              const curToSpringAngle = this._currentDir.angleTo(springDir) * 57.3;
+              const springToLookAngle = springDir.angleTo(lookDir) * 57.3;
               DiagLogger.log('m03-spring-deflect', {
                 frame: this._diagFrameCount,
                 recoveryT: +this._stiffnessRecoveryT.toFixed(3),
@@ -466,6 +497,12 @@ class CaneSystem {
                 deflectAngle: +deflectAngle.toFixed(4),
                 damping: isOscillating ? 0 : +(deflectAngle * 2).toFixed(4),
                 oscillating: isOscillating,
+                deflectCount: this._deflectHistory ? this._deflectHistory.count : 0,
+                stiffness: +(effectiveStiffness).toFixed(2),
+                cur2springDeg: +curToSpringAngle.toFixed(2),
+                spring2lookDeg: +springToLookAngle.toFixed(2),
+                effLen: +this._effectiveLength.toFixed(3),
+                obj: preCheckShaft?.hitObject?.name || preCheckTip?.hitObject?.name || '(unknown)',
               });
             }
           }
@@ -528,6 +565,15 @@ class CaneSystem {
         const MIN_EFFECTIVE_DIR_DELTA = 0.002;
 
         if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
+          // v5.18: 恢复窗口保护 — 当 _shrinkRecoveryWindow > 0 时，
+          //   迭代投影不做长度缩减（只做方向投影），避免与 Step 6 的恢复阻尼竞赛。
+          //   日志证据：frame 936 recoveryWindow=60，但 frame 940~1000 仍每帧 pivot-shrink，
+          //   迭代投影的 shrink 完全绕过了恢复窗口机制。
+          if (this._shrinkRecoveryWindow > 0) {
+            // 不缩 effLen，跳出迭代（dirDelta 虽小但恢复窗口保护中）
+            break;
+          }
+
           // v5.11: 迭代投影缩短策略
           //
           // v5.7~v5.10 问题：每帧只缩 3cm（MARGIN），当 penDepth > 3cm 时
@@ -564,7 +610,9 @@ class CaneSystem {
           this._effectiveLength = shrinkTo;
 
           // v5.13: 只在 effLen 实际变化时记录日志（减少无用日志）
+          // v5.15: 增加方向上下文，帮助分析 shrink 与跳动的关系
           if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEff) > 0.001) {
+            const curToPostPivotDeg = this._currentDir.angleTo(postPivotDir) * 57.3;
             DiagLogger.log('m03-pivot-shrink', {
               frame: this._diagFrameCount,
               iter: iter + 1,
@@ -579,6 +627,8 @@ class CaneSystem {
               pivotLocalY: +shaftPivot.localY.toFixed(3),
               effLenBefore: +prevEff.toFixed(3),
               effLenAfter: +shrinkTo.toFixed(3),
+              cur2postPivotDeg: +curToPostPivotDeg.toFixed(2),
+              obj: shaftPivot.hitObject?.name || '(unknown)',
             });
           }
 
@@ -614,91 +664,121 @@ class CaneSystem {
     //
     // v5.10: 支点穿透缩短 + contact-resume 快速截断
     //
-    // v4.4~v5.9 问题：有杖身支点（shaftPivot）时完全不缩短 effectiveLength，
-    //   支点穿透 2~5cm 时 effectiveLength 仍为 1.2m，投影约束仅靠方向旋转
-    //   无法消除深穿透 → 穿模。日志证据：frame 4590, penDepth=0.0199,
-    //   localY=1.05, effectiveLength=1.2 — 支点穿透 2cm 未缩短。
-    //
-    // v5.10 修复策略：
-    //   1. 纯杖尖碰撞（tipCollision && !shaftPivot）：沿用射线截断逻辑
-    //   2. 有杖身支点且穿透深（penDepth > 0.01）：将 effectiveLength
-    //      缩短到支点位置（localY），消除穿模
-    //   3. 有杖身支点但穿透浅：慢速恢复（lerp 0.15），保持"卡住"效果
-    //   4. 无任何碰撞：快速恢复（lerp 0.3）
+    // v5.17 修复：
+    //   1. 累积 shrink 恢复阻尼：连续多帧 pivot-shrink 总缩量 > 0.05m 时也触发 _shrinkRecoveryWindow
+    //   2. 恢复速率进一步降低：无碰撞时 lerp 0.15→0.06，防止快速弹回
+    //   3. 恢复窗口延长：30→60 帧，给足够时间让物理稳定
     if (!this._isAnimating && tipCollision && !shaftPivot) {
       this._updateEffectiveLength(physicsDir, handPos);
     } else if (!this._isAnimating && !tipCollision && !shaftPivot) {
       // 无任何碰撞时，将有效长度平滑恢复到基础长度
+      // v5.18: 恢复窗口内或刚脱离接触（hysteresis < 20 帧）时限制恢复，
+      //   防止"contact-end → 恢复 → pivot-shrink → contact-end"的竞赛循环。
+      //   日志证据：frame 925 contact-end → frame 930 effLen 恢复 +3cm →
+      //   frame 932 deep-shrink 又缩回去 → 循环。
       const prevEffective = this._effectiveLength;
-      this._effectiveLength += (this._length - this._effectiveLength) * 0.3;
+      const recentlyInContact = this._contactHysteresis < 20;
+      let lerpRate;
+
+      if (this._shrinkRecoveryWindow > 0) {
+        lerpRate = 0.01;  // 恢复窗口内几乎不恢复
+        this._shrinkRecoveryWindow--;
+      } else if (recentlyInContact) {
+        // v5.18: 刚脱离接触（20帧内），限制恢复速度
+        //   hysteresis 越小（越接近刚脱离），恢复越慢
+        const proximityFactor = Math.min(1, this._contactHysteresis / 20);
+        lerpRate = 0.02 * proximityFactor;  // 0 → 0.02，随脱离时间增长
+      } else {
+        lerpRate = 0.06;  // v5.17: 正常恢复速率
+      }
+
+      this._effectiveLength += (this._length - this._effectiveLength) * lerpRate;
       if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
         this._effectiveLength = this._length;
+        this._shrinkRecoveryWindow = 0;
       }
       // [诊断]
       if (this._diagEnabled && this._diagVerbose && Math.abs(this._effectiveLength - prevEffective) > 0.01) {
         console.log(
           `[M03-DIAG] _updateEffectiveLength: RECOVER ` +
           `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
-          `(target=${this._length.toFixed(3)}m)`
+          `(target=${this._length.toFixed(3)}m, window=${this._shrinkRecoveryWindow||0}, hysteresis=${this._contactHysteresis})`
         );
       }
     } else if (!this._isAnimating && shaftPivot) {
       // v5.14: 有杖身支点时，根据穿透深度决定策略
-      //
-      // v5.13 问题 A（黏手感）：penDepth > 0.01 但 localY >= effectiveLength 时
-      //   走 else 分支 lerp 0.03 恢复 → 用户推墙时 effLen 不缩小反而恢复。
-      //   日志证据：frame 3570~3620，penDepth 0.025→0.0499，effLen 从 2.348 恢复到 2.707。
-      //
-      // v5.13 问题 B（穿模）：deep-shrink 条件 localY < effectiveLength 不完整。
-      //   当支点已在杖尖外（localY >= effLen）但 penDepth 仍 > 0.01 时，
-      //   shrink 无法再往内缩，杖尖持续穿透。
-      //
-      // v5.14 修复：重写分层逻辑
-      //   1. penDepth > 0.01（深穿透）：始终缩小 effLen，用 penDepth 直接计算
-      //      shrinkTo = effLen - penDepth * 0.8（不依赖 localY）
-      //      当 localY < effLen 时优先缩到 localY
-      //   2. penDepth 0.003~0.01：不恢复也不缩小，保持当前长度（"卡住"）
-      //   3. penDepth 0.001~0.003：慢速恢复 lerp 0.08
-      //   4. penDepth ≤ 0.001：正常恢复 lerp 0.15
-      //
-      //   核心改变：
-      //   - 深穿透时始终缩小，不再依赖 localY < effectiveLength
-      //   - 中等穿透时"卡住"不恢复，避免用户手不动时 effLen 偷偷增长
-      //   - 浅穿透时允许恢复，保证跟手性
+      // v5.17: 累积 shrink 量追踪 — 连续多帧小 shrink 累积超 0.05m 时触发恢复窗口
       const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
 
       if (penDepth > 0.01) {
         let shrinkTo;
-        if (shaftPivot.localY < this._effectiveLength) {
+        // v5.16: 当 localY 远小于 effLen（差值 > 0.2m 且 > penDepth*3）
+        //   说明盲杖已穿过物体主体，直接缩到 localY 彻底消除穿模
+        const gapToLocalY = this._effectiveLength - shaftPivot.localY;
+        if (shaftPivot.localY < this._effectiveLength && gapToLocalY > 0.2 && gapToLocalY > penDepth * 3) {
+          shrinkTo = Math.max(this.minLength, shaftPivot.localY);
+        } else if (shaftPivot.localY < this._effectiveLength) {
           shrinkTo = Math.max(this.minLength, shaftPivot.localY);
         } else {
           shrinkTo = Math.max(this.minLength, this._effectiveLength - penDepth * 0.8);
         }
         this._effectiveLength = shrinkTo;
 
+        // v5.17: 累积 shrink 追踪 — 大幅单次 shrink 或连续小 shrink 累积
+        const shrinkAmount = prevEffective - shrinkTo;
+        if (!this._cumulativeShrink) {
+          this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
+        }
+        // 如果与上次 shrink 在同一连续区间内（5 帧内），累积
+        if (this._diagFrameCount - this._cumulativeShrink.firstFrame <= 5) {
+          this._cumulativeShrink.total += shrinkAmount;
+        } else {
+          this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
+        }
+        // 单次 > 0.05m 或累积 > 0.05m 都触发恢复窗口
+        if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
+          this._shrinkRecoveryWindow = 60;  // v5.17: 30→60 帧
+          this._cumulativeShrink.total = 0; // 重置累积
+        }
+
         if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEffective) > 0.005) {
-          DiagLogger.log('m03-pivot-deep-shrink', {
+          const curToPhysicsDeg = this._currentDir && physicsDir
+            ? (this._currentDir.angleTo(physicsDir) * 57.3) : 0;
+          DiagLogger.warn('m03-pivot-deep-shrink', {
             frame: this._diagFrameCount,
             penDepth: +penDepth.toFixed(4),
             localY: +shaftPivot.localY.toFixed(3),
             effLenBefore: +prevEffective.toFixed(3),
             effLenAfter: +shrinkTo.toFixed(3),
+            shrinkAmount: +shrinkAmount.toFixed(4),
+            cumulativeShrink: +(this._cumulativeShrink?.total || 0).toFixed(4),
+            cur2physicsDeg: +curToPhysicsDeg.toFixed(2),
+            contactHysteresis: this._contactHysteresis,
+            recoveryWindow: this._shrinkRecoveryWindow || 0,
             obj: shaftPivot.hitObject?.name || '(unknown)',
           });
         }
       } else if (penDepth > 0.003) {
         // 中等穿透（0.3cm~1cm）：保持当前长度，不恢复也不缩小
+        // v5.17: 大幅 shrink 恢复窗口内也保持卡住
       } else {
+        // 浅穿透：恢复
         let lerpRate;
         if (penDepth > 0.001) {
-          lerpRate = 0.08;
+          lerpRate = 0.04;  // v5.17: 0.08→0.04
         } else {
-          lerpRate = 0.15;
+          lerpRate = 0.06;  // v5.17: 0.15→0.06
+        }
+        // v5.17: 大幅 shrink 恢复窗口内限制恢复速度
+        if (this._shrinkRecoveryWindow > 0) {
+          lerpRate = Math.min(lerpRate, 0.01);  // v5.17: 0.02→0.01
+          this._shrinkRecoveryWindow--;
         }
         this._effectiveLength += (this._length - this._effectiveLength) * lerpRate;
         if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
           this._effectiveLength = this._length;
+          this._shrinkRecoveryWindow = 0;
         }
       }
     }
@@ -771,30 +851,180 @@ class CaneSystem {
       hasAnyCollision,
       slerpSmooth: this.slerpSmooth,
     });
+
+    // ═══════════════════════════════════════════
+    // v5.15: 时间线快照 — 每120帧记录完整状态（用于长时间趋势分析）
+    // ═══════════════════════════════════════════
+    if (this._diagFrameCount % 120 === 0 && this._diagEnabled && window.DiagLogger) {
+      const curDirArr = this._currentDir ? [this._currentDir.x, this._currentDir.y, this._currentDir.z] : [0,0,0];
+      const lookDirArr = [lookDir.x, lookDir.y, lookDir.z];
+      const handPosArr = [handPos.x, handPos.y, handPos.z];
+
+      DiagLogger.log('m03-timeline', {
+        frame: this._diagFrameCount,
+        tag: 'snapshot',
+        effLen: +this._effectiveLength.toFixed(4),
+        baseLen: +this._length.toFixed(3),
+        curDir: `(${curDirArr.map(v=>v.toFixed(4)).join(',')})`,
+        lookDir: `(${lookDirArr.map(v=>v.toFixed(4)).join(',')})`,
+        handPos: `(${handPosArr.map(v=>v.toFixed(2)).join(',')})`,
+        cur2lookDeg: +((this._currentDir ? this._currentDir.angleTo(lookDir) : 0) * 57.3).toFixed(2),
+        contactForce: +this.contactForce.toFixed(4),
+        isAgainstWall: this._isAgainstWall,
+        hasCollision: hasAnyCollision,
+        springStiffness: this.springStiffness,
+        recoveryT: +((this._stiffnessRecoveryT || 0).toFixed(3)),
+        contactHysteresis: this._contactHysteresis,
+        isInContact: this._contactHysteresis < this._contactHysteresisThreshold,
+      });
+    }
   }
 
   // ==================== 诊断日志 ====================
 
   /**
-   * 诊断日志输出 — v4.2 改用 DiagLogger 结构化日志
+   * 诊断日志输出 — v5.15 增强版
    *
-   * 保留关键诊断信息：
-   *   - 接触状态摘要（碰撞类型、力度、滞回状态）
-   *   - 弹簧力偏差（仅在 verbose 模式）
-   *
-   * 已删除的冗余日志（不再通过 console.log 输出）：
-   *   - 方向追踪链条（lookDir→springDir→postTipDir→postPivotDir→physicsDir→smoothedDir）
-   *   - 平滑参数细节
-   *   - 逐帧详细碰撞参数
+   * 新增诊断维度：
+   *   - 方向追踪链条（每5帧记录完整方向变化）
+   *   - 长度变化追踪（每5帧记录 effLen 变化）
+   *   - 方向突变检测（单帧 > 5° 自动告警）
+   *   - 周期性振荡检测（每300帧自动汇总）
    */
   _logDiagnostics(dt, ctx) {
     if (!this._diagEnabled) return;
 
     const hasCollision = !!(ctx.tipCollision || ctx.shaftPivot);
+    const diagAvailable = !!(window.DiagLogger);
+
+    // ══════════════════════════════════════════════
+    // v5.15: 方向追踪链条（每 5 帧记录完整方向变化）
+    // ══════════════════════════════════════════════
+    if (this._diagFrameCount % 5 === 0 && diagAvailable) {
+      // 缓存上一次的方向（用于突变检测）
+      if (!this._diagPrevDir) {
+        this._diagPrevDir = this._currentDir ? this._currentDir.clone() : null;
+      }
+
+      const prevDir = this._diagPrevDir;
+
+      // 计算各阶段方向之间的角度差
+      const lookToSpring = ctx.lookDir && ctx.springDir
+        ? (ctx.lookDir.angleTo(ctx.springDir) * 57.3) : 0;
+      const springToPostTip = ctx.springDir && ctx.postTipDir
+        ? (ctx.springDir.angleTo(ctx.postTipDir) * 57.3) : 0;
+      const postTipToPostPivot = ctx.postTipDir && ctx.postPivotDir
+        ? (ctx.postTipDir.angleTo(ctx.postPivotDir) * 57.3) : 0;
+      const postPivotToPhysics = ctx.postPivotDir && ctx.physicsDir
+        ? (ctx.postPivotDir.angleTo(ctx.physicsDir) * 57.3) : 0;
+      const physicsToSmoothed = ctx.physicsDir && ctx.smoothedDir
+        ? (ctx.physicsDir.angleTo(ctx.smoothedDir) * 57.3) : 0;
+      const curToLook = this._currentDir && ctx.lookDir
+        ? (this._currentDir.angleTo(ctx.lookDir) * 57.3) : 0;
+
+      // 当前方向与前5帧方向的变化（用于检测跳动）
+      const frameToFrameDelta = prevDir && this._currentDir
+        ? (prevDir.angleTo(this._currentDir) * 57.3) : 0;
+
+      DiagLogger.debug('m03-direction-trace', {
+        frame: this._diagFrameCount,
+        tag: 'direction-chain',
+        look2spring: +lookToSpring.toFixed(2),
+        spring2postTip: +springToPostTip.toFixed(2),
+        postTip2postPivot: +postTipToPostPivot.toFixed(2),
+        postPivot2physics: +postPivotToPhysics.toFixed(2),
+        physics2smoothed: +physicsToSmoothed.toFixed(2),
+        cur2look: +curToLook.toFixed(2),
+        frameDeltaDeg: +frameToFrameDelta.toFixed(2),
+        hasCollision,
+        hysteresis: this._contactHysteresis,
+      });
+
+      // v5.15: 方向突变检测 — 单帧方向变化 > 5° 时告警
+      if (frameToFrameDelta > 5.0 && !this._diagPrevWarnedFrame) {
+        DiagLogger.warn('m03-direction-jump', {
+          frame: this._diagFrameCount,
+          deltaDeg: +frameToFrameDelta.toFixed(2),
+          prevDir: prevDir ? `(${prevDir.x.toFixed(3)},${prevDir.y.toFixed(3)},${prevDir.z.toFixed(3)})` : 'null',
+          curDir: this._currentDir ? `(${this._currentDir.x.toFixed(3)},${this._currentDir.y.toFixed(3)},${this._currentDir.z.toFixed(3)})` : 'null',
+          hasCollision,
+          isAgainstWall: this._isAgainstWall,
+          effectiveLength: +this._effectiveLength.toFixed(3),
+        });
+        this._diagPrevWarnedFrame = this._diagFrameCount;
+      }
+      // 连续3帧无跳跃后重置告警标记
+      if (frameToFrameDelta <= 5.0 && this._diagPrevWarnedFrame) {
+        if (this._diagFrameCount - this._diagPrevWarnedFrame > 3) {
+          this._diagPrevWarnedFrame = null;
+        }
+      }
+
+      // 更新缓存
+      if (this._currentDir) {
+        this._diagPrevDir = this._currentDir.clone();
+      }
+    }
+
+    // ══════════════════════════════════════════════
+    // v5.15: 长度变化追踪（每 5 帧记录 effLen 变化）
+    // ══════════════════════════════════════════════
+    if (this._diagFrameCount % 5 === 0 && diagAvailable) {
+      if (!this._diagPrevEffLen) this._diagPrevEffLen = this._effectiveLength;
+
+      const lenDelta = Math.abs(this._effectiveLength - this._diagPrevEffLen);
+
+      if (lenDelta > 0.0005) {
+        DiagLogger.debug('m03-length-trace', {
+          frame: this._diagFrameCount,
+          tag: 'length-change',
+          prevEffLen: +this._diagPrevEffLen.toFixed(4),
+          curEffLen: +this._effectiveLength.toFixed(4),
+          delta: +(this._effectiveLength - this._diagPrevEffLen).toFixed(4),
+          baseLen: +this._length.toFixed(3),
+          hasCollision,
+          contactForce: +this.contactForce.toFixed(4),
+        });
+      }
+
+      this._diagPrevEffLen = this._effectiveLength;
+    }
+
+    // ══════════════════════════════════════════════
+    // v5.15: 周期性振荡检测报告（每 300 帧）
+    // ══════════════════════════════════════════════
+    if (this._diagFrameCount % 300 === 0 && diagAvailable) {
+      // 检测 deflectAngle 振荡
+      const deflectOsc = DiagLogger.detectOscillation('m03-spring-deflect', 'deflectAngle', 60);
+      // 检测 effLen 振荡
+      const effLenOsc = DiagLogger.detectOscillation('m03-length-trace', 'curEffLen', 60);
+      // 检测方向振荡
+      const dirOsc = DiagLogger.detectOscillation('m03-direction-trace', 'frameDeltaDeg', 60);
+
+      if (deflectOsc.isOscillating || effLenOsc.isOscillating || dirOsc.isOscillating) {
+        DiagLogger.warn('m03-oscillation-report', {
+          frame: this._diagFrameCount,
+          tag: 'oscillation-summary',
+          deflectOscillating: deflectOsc.isOscillating,
+          deflectRange: deflectOsc.range,
+          deflectChanges: deflectOsc.directionChanges,
+          effLenOscillating: effLenOsc.isOscillating,
+          effLenRange: effLenOsc.range,
+          effLenChanges: effLenOsc.directionChanges,
+          dirOscillating: dirOsc.isOscillating,
+          dirRange: dirOsc.range,
+          dirChanges: dirOsc.directionChanges,
+          effectiveLength: +this._effectiveLength.toFixed(3),
+          springStiffness: this.springStiffness,
+          recoveryT: +((this._stiffnessRecoveryT || 0).toFixed(3)),
+          contactHysteresis: this._contactHysteresis,
+        });
+      }
+    }
 
     // ── 核心：接触状态日志（碰撞时每 5 帧记录一次到 DiagLogger）──
     if (hasCollision && this._diagFrameCount % 5 === 0) {
-      if (window.DiagLogger) {
+      if (diagAvailable) {
         const params = {
           frame: this._diagFrameCount,
           dt: +(dt * 1000).toFixed(1),
@@ -820,7 +1050,7 @@ class CaneSystem {
 
     // ── 无碰撞时的定期日志（每 diagInterval 帧）──
     const shouldLog = this._diagVerbose || (this._diagFrameCount % this._diagInterval === 0);
-    if (shouldLog && !hasCollision && window.DiagLogger) {
+    if (shouldLog && !hasCollision && diagAvailable) {
       DiagLogger.log('m03-idle', {
         frame: this._diagFrameCount,
         dt: +(dt * 1000).toFixed(1),
@@ -1446,17 +1676,42 @@ class CaneSystem {
 
         // v5.11: contact-resume 时直接截断 effectiveLength
         //   v5.10 lerp 0.5 不够快，改为直接赋值
+        // v5.16: shrinkTarget 基于 _effectiveLength 而非 _length，
+        //   确保实际缩短（当 _effectiveLength 已经小于 _length 时仍有效）
         const pen = tipCollision.penetration || 0;
         if (pen > 0.005 && !this._isAnimating) {
-          const shrinkTarget = Math.max(this.minLength, this._length - pen - this.tipCollisionRadius - 0.01);
+          const shrinkTarget = Math.max(this.minLength, this._effectiveLength - pen - this.tipCollisionRadius - 0.01);
           if (shrinkTarget < this._effectiveLength) {
+            const prevEff = this._effectiveLength;
             this._effectiveLength = shrinkTarget;
+            // v5.17: 累积 shrink 追踪 + 延长恢复窗口（30→60 帧）
+            const shrinkAmount = prevEff - shrinkTarget;
+            if (!this._cumulativeShrink) {
+              this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
+            }
+            if (this._diagFrameCount - this._cumulativeShrink.firstFrame <= 5) {
+              this._cumulativeShrink.total += shrinkAmount;
+            } else {
+              this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
+            }
+            if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
+              this._shrinkRecoveryWindow = 60;
+              this._cumulativeShrink.total = 0;
+            }
             if (this._diagEnabled && window.DiagLogger) {
+              const curToLookDeg = this._currentDir && this._getLookDir()
+                ? (this._currentDir.angleTo(this._getLookDir()) * 57.3) : 0;
               DiagLogger.log('m03-contact-resume-shrink', {
                 frame: this._diagFrameCount,
                 penetration: +pen.toFixed(4),
                 shrinkTarget: +shrinkTarget.toFixed(3),
+                effLenBefore: +prevEff.toFixed(3),
                 effLenAfter: +this._effectiveLength.toFixed(3),
+                shrinkAmount: +(prevEff - shrinkTarget).toFixed(4),
+                cur2lookDeg: +curToLookDeg.toFixed(2),
+                hysteresisFrames: this._contactHysteresis,
+                recoveryWindow: this._shrinkRecoveryWindow || 0,
+                obj: tipCollision.hitObject?.name || '(unknown)',
               });
             }
           }
@@ -1528,14 +1783,37 @@ class CaneSystem {
         if (pen > 0.005 && shaftPivot.localY < this._effectiveLength && !this._isAnimating) {
           const shrinkTarget = Math.max(this.minLength, shaftPivot.localY);
           if (shrinkTarget < this._effectiveLength) {
+            const prevEff = this._effectiveLength;
             this._effectiveLength = shrinkTarget;
+            // v5.17: 累积 shrink 追踪 + 延长恢复窗口（30→60 帧）
+            const shrinkAmount = prevEff - shrinkTarget;
+            if (!this._cumulativeShrink) {
+              this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
+            }
+            if (this._diagFrameCount - this._cumulativeShrink.firstFrame <= 5) {
+              this._cumulativeShrink.total += shrinkAmount;
+            } else {
+              this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
+            }
+            if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
+              this._shrinkRecoveryWindow = 60;
+              this._cumulativeShrink.total = 0;
+            }
             if (this._diagEnabled && window.DiagLogger) {
+              const curToLookDeg = this._currentDir && this._getLookDir()
+                ? (this._currentDir.angleTo(this._getLookDir()) * 57.3) : 0;
               DiagLogger.log('m03-contact-resume-shrink', {
                 frame: this._diagFrameCount,
                 type: 'shaft',
                 penDepth: +pen.toFixed(4),
                 localY: +shaftPivot.localY.toFixed(3),
+                effLenBefore: +prevEff.toFixed(3),
                 effLenAfter: +this._effectiveLength.toFixed(3),
+                shrinkAmount: +(prevEff - shrinkTarget).toFixed(4),
+                cur2lookDeg: +curToLookDeg.toFixed(2),
+                hysteresisFrames: this._contactHysteresis,
+                recoveryWindow: this._shrinkRecoveryWindow || 0,
+                obj: shaftPivot.hitObject?.name || '(unknown)',
               });
             }
           }

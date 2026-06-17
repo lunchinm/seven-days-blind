@@ -97,6 +97,9 @@
       tapReach: 0.3,
       tapDuration: 0.3,
       colliders: collisionObjects,
+      diagnostics: true,     // 启用诊断日志
+      diagInterval: 60,      // 每60帧打印一次 idle 状态
+      diagVerbose: false,    // 详细模式关闭（需要时用 cane.enableDiagnostics(10, true) 开启）
     });
 
     // 注册碰撞回调 → 供 M04/M06/M08 使用

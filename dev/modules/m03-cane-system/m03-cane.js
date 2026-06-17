@@ -329,24 +329,19 @@ class CaneSystem {
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
 
-    // v4.6: 碰撞期间动态调整弹簧刚度，避免碰撞响应被弹簧力抵消
-    // 导致盲杖反复弹起（碰撞推出→弹簧拉回→再次碰撞的震荡循环）
-    // 判断依据：_contactHysteresis < threshold 表示当前处于接触或滞回窗口内
-    //
-    // 改进：滞回期间刚度逐渐恢复（而非立即恢复 100%），避免弹簧力突然拉回
-    //   - 碰撞中: 15% 刚度
-    //   - 滞回第1帧: 15% → 滞回最后一帧: ~50% 刚度
-    //   - 完全脱离: 100% 刚度
+    // v5.0: 碰撞期间动态调整弹簧刚度，解决"碰撞→推出→弹簧拉回→再碰撞"震荡
+    // 核心修复：滞回期间弹簧刚度为 0，等滞回结束后一次性恢复
+    //   旧算法问题：滞回期间刚度逐步恢复（15%→50%），弹簧力会把盲杖拉回穿透位置
+    //   新算法：碰撞中 15%，滞回中 0%，滞回结束后直接恢复 100%
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
     let effectiveStiffness;
     if (isInContact) {
       if (this._contactHysteresis === 0) {
-        // 正在碰撞中 — v4.9-fix: 恢复刚度 0.15，0.1 太软导致响应迟钝
+        // 正在碰撞中：保留 15% 刚度用于平滑响应
         effectiveStiffness = this.springStiffness * 0.15;
       } else {
-        // 滞回中，逐步恢复：15% → 50%
-        const recoveryT = this._contactHysteresis / this._contactHysteresisThreshold;
-        effectiveStiffness = this.springStiffness * (0.15 + recoveryT * 0.35);
+        // v5.0: 滞回中：刚度为 0，不拉回，避免重新穿透
+        effectiveStiffness = 0;
       }
     } else {
       effectiveStiffness = this.springStiffness;
@@ -911,20 +906,21 @@ class CaneSystem {
     if (Math.abs(rotSign) < 0.001) rotSign = 1;
     rotSign = rotSign > 0 ? 1 : -1;
 
-    // v4.6: 旋转角度计算进一步增强，解决穿模问题
-    // 根因分析：v4.5 的 rotAngle 即使有 5x 放大，在 penDepth 持续增长时仍不够
-    // 因为 slerp 平滑 + maxAngularVelocity 上限限制了实际旋转速度，
-    // 而用户持续推动导致 penDepth 累积超过旋转能抵消的速率。
+    // v5.0: 旋转角度计算重写 — 解决穿模根因
     //
-    // 新算法改进：
-    //   1. pivotPushMultiplier: 5→10，加倍推出力度
-    //   2. minPushAngle: 0.008→0.015 (~0.5°→~0.86°)，增强基础防穿透
-    //   3. 增加非线性分量：penDepth² 项，深度越大时反应越强
+    // 根因分析：
+    //   旋转围绕 pivotPoint，杖尖移动弧长 ≈ rotAngle * pivotToTipLen
+    //   需要消除的穿透 = penDepth，所以 rotAngle ≈ penDepth / pivotToTipLen
+    //   当 pivotToTipLen 大（如 0.45m）且 penDepth 小（如 0.002m）时，
+    //   rotAngle 只有 0.0044rad（0.25°），需要大量放大
+    //
+    // 新算法：自适应放大系数
+    //   pivotToTipLen 越大 → 放大系数越大（因为同样的 penDepth 需要更大旋转来消除穿透）
+    //   pivotToTipLen 越小 → 放大系数越小（防止角度爆炸）
+    //   公式：multiplier = clamp(15 / pivotToTipLen, 5, 40)
     const pivotToTipLen = pivotToTip.length();
-    // v4.9: 当支点太靠近杖尖时（pivotToTipLen < 0.05），
-    // 任何微小穿透都会导致极大旋转角度，这时应该缩短 _effectiveLength 而不是继续旋转
+    // v4.9: 当支点太靠近杖尖时（pivotToTipLen < 0.05），缩短 _effectiveLength
     if (pivotToTipLen < 0.05) {
-      // 直接返回原方向，让调用处通过 dirDelta 检测到需要缩短 _effectiveLength
       if (this._diagEnabled && this._diagVerbose) {
         console.log(
           `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, ` +
@@ -934,20 +930,17 @@ class CaneSystem {
       return caneDir.clone();
     }
 
-    // 基础角度：penDepth 映射到合理的推出角度范围
+    // 自适应放大系数：pivotToTipLen 越大，需要越多放大
+    // pivotToTipLen=0.1 → 25, pivotToTipLen=0.3 → 25, pivotToTipLen=0.5 → 16, pivotToTipLen=1.0 → 8
+    const adaptiveMultiplier = Math.min(Math.max(8.0 / pivotToTipLen, 5.0), 25.0);
+    // 基础角度
     const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
-    // v4.6: 放大系数从 5→10，加倍推出力度
-    const pivotPushMultiplier = 10.0;
-    // v4.6: 最小推出角度从 0.008→0.015 (~0.86°)
+    // 最小推出角度
     const minPushAngle = 0.015;
-    // v4.6 新增：penDepth 二次项，在深度大时提供额外推力
-    // penDepth=0.01→+0.01rad, penDepth=0.04→+0.16rad
-    const quadraticPush = penDepth * penDepth * 100;
-    // v4.9-fix: 移除三次项（导致大深度时旋转过度），恢复 rotAngle 上限为 π/3（60°）
-    // 避免旋转过度导致的跳动问题
+    // 上限：π/3 (60°)
     const rotAngle = Math.min(
-      Math.max(rawAngle * pivotPushMultiplier + quadraticPush, minPushAngle),
-      Math.PI / 3  // 上限 60°，避免旋转过度
+      Math.max(rawAngle * adaptiveMultiplier, minPushAngle),
+      Math.PI / 3
     );
 
     // 应用旋转
@@ -973,7 +966,6 @@ class CaneSystem {
           rawAngle: +rawAngle.toFixed(5),
           rotAngle: +rotAngle.toFixed(5),
           rotAngleDeg: +(rotAngle * 57.3).toFixed(2),
-          multiplier: pivotPushMultiplier,
           rotSign: rotSign,
           dirDelta: +caneDir.angleTo(newDir).toFixed(5),
         });

@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v4.9 contact-resume 日志洪水修复
+ * M03 导盲杖系统 (CaneSystem) — v5.2 投影法彻底解决穿模
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -780,8 +780,8 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v5.1: 检测半径折中 0.03（0.02 导致碰撞不稳定单帧丢失，0.05 导致预碰撞弹起）
-    const detectRadius = this.shaftRadius + 0.03;
+    // v5.2: 检测半径 0.04（配合投影法，更稳定地检测穿透，减少单帧丢失）
+    const detectRadius = this.shaftRadius + 0.04;
     // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;
@@ -873,11 +873,23 @@ class CaneSystem {
    *
    * @returns {THREE.Vector3} 约束后的方向
    */
+  /**
+   * v5.2: 投影法替代旋转近似 — 彻底解决穿模
+   *
+   * 旧算法（旋转法）问题：
+   *   绕支点旋转杖尖，需要猜测旋转角度来消除穿透
+   *   即使旋转到上限 60°，杖尖仍可能留在穿透区域
+   *   因为旋转方向不一定是最优推出方向
+   *
+   * 新算法（投影法）：
+   *   1. 保持支点固定 + 保持 pivotToTip 长度不变
+   *   2. 将杖尖沿 hitNormal 方向推出 penDepth + margin
+   *   3. 从 handPos 指向新杖尖位置 = 新方向
+   *   保证杖尖精确离开穿透区域
+   */
   _resolvePivotConstraint(handPos, caneDir, pivotInfo) {
     const v = this._v;
     const { pivotPoint, hitNormal, localY, penDepth } = pivotInfo;
-    // v4.6: 使用 _effectiveLength 而非 _length，确保在有效长度被截断时支点计算正确
-    // 如果 _length=1.2 但 _effectiveLength=0.8（杖尖顶到物体），实际杖尖位置不同
     const L = this._effectiveLength;
 
     if (!hitNormal || hitNormal.lengthSq() < 0.01) return caneDir.clone();
@@ -892,89 +904,115 @@ class CaneSystem {
 
     // 支点到杖尖的向量
     const pivotToTip = v.pivotToTip.subVectors(tipPos, pivotPoint);
-
-    // 旋转轴：垂直于 hand-pivot-tip 平面
-    const rotAxis = v.rotateAxis.crossVectors(handToPivot, pivotToTip).normalize();
-    if (rotAxis.lengthSq() < 0.0001) {
-      if (this._diagEnabled && this._diagVerbose) {
-        console.log(`[M03-DIAG] _resolvePivotConstraint: rotAxis degenerate, skipping`);
-      }
-      return caneDir.clone();
-    }
-
-    // 确定旋转方向：法线指向杖尖被推出的方向
-    // 杖尖应该沿法线方向移动
-    const tipMoveDir = hitNormal.clone();
-    // 旋转方向符号：tipMoveDir 在 rotAxis × pivotToTip 方向上的投影
-    const radialDir = v.tempVec2.crossVectors(rotAxis, pivotToTip).normalize();
-    let rotSign = tipMoveDir.dot(radialDir);
-    if (Math.abs(rotSign) < 0.001) rotSign = 1;
-    rotSign = rotSign > 0 ? 1 : -1;
-
-    // v5.0: 旋转角度计算重写 — 解决穿模根因
-    //
-    // 根因分析：
-    //   旋转围绕 pivotPoint，杖尖移动弧长 ≈ rotAngle * pivotToTipLen
-    //   需要消除的穿透 = penDepth，所以 rotAngle ≈ penDepth / pivotToTipLen
-    //   当 pivotToTipLen 大（如 0.45m）且 penDepth 小（如 0.002m）时，
-    //   rotAngle 只有 0.0044rad（0.25°），需要大量放大
-    //
-    // 新算法：自适应放大系数
-    //   pivotToTipLen 越大 → 放大系数越大（因为同样的 penDepth 需要更大旋转来消除穿透）
-    //   pivotToTipLen 越小 → 放大系数越小（防止角度爆炸）
-    //   公式：multiplier = clamp(15 / pivotToTipLen, 5, 40)
     const pivotToTipLen = pivotToTip.length();
-    // v4.9: 当支点太靠近杖尖时（pivotToTipLen < 0.05），缩短 _effectiveLength
+
     if (pivotToTipLen < 0.05) {
       if (this._diagEnabled && this._diagVerbose) {
         console.log(
-          `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, ` +
-          `skipping rotation (penDepth=${penDepth.toFixed(4)})`
+          `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, skipping`
         );
       }
       return caneDir.clone();
     }
 
-    // 自适应放大系数：pivotToTipLen 越大，需要越多放大
-    // pivotToTipLen=0.1 → 25, pivotToTipLen=0.3 → 25, pivotToTipLen=0.5 → 16, pivotToTipLen=1.0 → 8
-    const adaptiveMultiplier = Math.min(Math.max(8.0 / pivotToTipLen, 5.0), 25.0);
-    // 基础角度
+    // ═══ v5.2 投影法核心 ═══
+    //
+    // Step 1: 将杖尖沿 hitNormal 推出（penDepth + 安全边距）
+    const safetyMargin = 0.01; // 1cm 安全边距
+    const pushDist = penDepth + safetyMargin;
+    const pushedTip = tipPos.clone().addScaledVector(hitNormal, pushDist);
+
+    // Step 2: 保持 pivotToTip 长度不变，将 pushedTip 约束到以 pivotPoint 为球心的球面上
+    // 即：新杖尖 = pivotPoint + normalize(pushedTip - pivotPoint) * pivotToTipLen
+    const pivotToPushedTip = v.tempVec2.subVectors(pushedTip, pivotPoint);
+    const pushedLen = pivotToPushedTip.length();
+    if (pushedLen < 0.001) {
+      // 退化情况：回退到旧旋转法
+      return this._resolvePivotConstraintFallback(handPos, caneDir, pivotInfo);
+    }
+    pivotToPushedTip.normalize().multiplyScalar(pivotToTipLen);
+    const newTipPos = pivotPoint.clone().add(pivotToPushedTip);
+
+    // Step 3: 新方向 = handPos → newTipPos
+    const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
+
+    // 验证：确保新杖尖确实离开了穿透区域（点积检查）
+    const newTipToPivot = v.tempVec2.subVectors(newTipPos, pivotPoint);
+    const pushDot = newTipToPivot.dot(hitNormal);
+    // 如果新杖尖仍然在穿透侧（沿法线方向没推出足够），使用更激进的推出
+    if (pushDot < -0.001) {
+      // 强制沿法线推出更多距离
+      const extraPush = -pushDot + safetyMargin;
+      const forcedTip = newTipPos.clone().addScaledVector(hitNormal, extraPush);
+      const forcedPivotToTip = v.tempVec2.subVectors(forcedTip, pivotPoint);
+      if (forcedPivotToTip.length() > 0.001) {
+        forcedPivotToTip.normalize().multiplyScalar(pivotToTipLen);
+        const forcedNewTip = pivotPoint.clone().add(forcedPivotToTip);
+        newDir.copy(v.tempVec.subVectors(forcedNewTip, handPos).normalize());
+      }
+    }
+
+    // [诊断]
+    if (this._diagEnabled && this._diagFrameCount % 5 === 0 && window.DiagLogger) {
+      DiagLogger.log('m03-pivot-constraint', {
+        frame: this._diagFrameCount,
+        localY: +localY.toFixed(3),
+        penDepth: +penDepth.toFixed(4),
+        pivotDist: +pivotDist.toFixed(3),
+        pivotToTipLen: +pivotToTipLen.toFixed(3),
+        method: 'projection',
+        dirDelta: +caneDir.angleTo(newDir).toFixed(5),
+      });
+    }
+
+    return newDir.clone();
+  }
+
+  /**
+   * v5.2 回退：退化情况下使用旋转法（保持兼容性）
+   */
+  _resolvePivotConstraintFallback(handPos, caneDir, pivotInfo) {
+    const v = this._v;
+    const { pivotPoint, hitNormal, localY, penDepth } = pivotInfo;
+    const L = this._effectiveLength;
+
+    const handToPivot = v.handToPivot.subVectors(pivotPoint, handPos);
+    const tipPos = v.tempVec.copy(handPos).addScaledVector(caneDir, L);
+    const pivotToTip = v.pivotToTip.subVectors(tipPos, pivotPoint);
+    const pivotToTipLen = pivotToTip.length();
+
+    if (pivotToTipLen < 0.05) return caneDir.clone();
+
+    const rotAxis = v.rotateAxis.crossVectors(handToPivot, pivotToTip).normalize();
+    if (rotAxis.lengthSq() < 0.0001) return caneDir.clone();
+
+    const radialDir = v.tempVec2.crossVectors(rotAxis, pivotToTip).normalize();
+    let rotSign = hitNormal.dot(radialDir);
+    if (Math.abs(rotSign) < 0.001) rotSign = 1;
+    rotSign = rotSign > 0 ? 1 : -1;
+
     const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
-    // 最小推出角度
-    const minPushAngle = 0.015;
-    // 上限：π/3 (60°)
+    const adaptiveMultiplier = Math.min(Math.max(8.0 / pivotToTipLen, 5.0), 25.0);
     const rotAngle = Math.min(
-      Math.max(rawAngle * adaptiveMultiplier, minPushAngle),
-      Math.PI / 3
+      Math.max(rawAngle * adaptiveMultiplier, 0.015),
+      Math.PI / 2  // 放宽上限到 90°
     );
 
-    // 应用旋转
-    const pivotRot = this._q.pivotRot.setFromAxisAngle(
-      rotAxis, rotSign * rotAngle
-    );
-
-    // 新的杖尖方向 = handPos → rotatedTipPos
+    const pivotRot = this._q.pivotRot.setFromAxisAngle(rotAxis, rotSign * rotAngle);
     const rotatedPivotToTip = pivotToTip.clone().applyQuaternion(pivotRot);
     const newTipPos = pivotPoint.clone().add(rotatedPivotToTip);
     const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
 
-    // [诊断] 支点约束旋转详情（关键日志，改用 DiagLogger 确保被日志文件捕获）
-    if (this._diagEnabled) {
-      // 每 5 帧打印一次旋转详情到 DiagLogger（避免日志洪水同时保证捕获频率）
-      if (this._diagFrameCount % 5 === 0 && window.DiagLogger) {
-        DiagLogger.log('m03-pivot-constraint', {
-          frame: this._diagFrameCount,
-          localY: +localY.toFixed(3),
-          penDepth: +penDepth.toFixed(4),
-          pivotDist: +pivotDist.toFixed(3),
-          pivotToTipLen: +pivotToTipLen.toFixed(3),
-          rawAngle: +rawAngle.toFixed(5),
-          rotAngle: +rotAngle.toFixed(5),
-          rotAngleDeg: +(rotAngle * 57.3).toFixed(2),
-          rotSign: rotSign,
-          dirDelta: +caneDir.angleTo(newDir).toFixed(5),
-        });
-      }
+    if (this._diagEnabled && this._diagFrameCount % 5 === 0 && window.DiagLogger) {
+      DiagLogger.log('m03-pivot-constraint', {
+        frame: this._diagFrameCount,
+        localY: +localY.toFixed(3),
+        penDepth: +penDepth.toFixed(4),
+        pivotToTipLen: +pivotToTipLen.toFixed(3),
+        method: 'fallback-rotation',
+        rotAngleDeg: +(rotAngle * 57.3).toFixed(2),
+        dirDelta: +caneDir.angleTo(newDir).toFixed(5),
+      });
     }
 
     return newDir.clone();

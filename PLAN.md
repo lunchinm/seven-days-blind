@@ -565,6 +565,40 @@ frame 3570~3620 期间 penDepth 持续 ~5cm 穿透，但 effLen 从 2.348 恢复
 - 修复：
   - shrinkRecoveryWindow 60→40 帧
   - contact-end 后 hysteresis<20 时恢复速率 0.02→0.05
+
+#### v5.20 (2026-06-18) — 细管穿模根因修复（用户反馈 + 日志分析）
+
+**问题 A — 金属管穿模（无碰撞提示）**：
+- 用户反馈：盲杖已经伸进金属管内部，但没有碰撞提示信息（截图证据）
+- 日志证据：frame 3160~3260（约0.6秒），金属管B区域，`_detectShaftPivot` 返回 null，
+  `_sphereSweepTip` 也返回 null，effLen 保持 2.917~3.0 满长，cur2lookDeg 从 39.79° 持续恢复到 3.6°
+  → 检测系统完全未发现金属管的存在
+- 根因1：金属管B是薄壁 CylinderGeometry（半径 0.06m，16 个面段），8 个径向方向 × 8 个采样点
+  的射线中有很多穿过面段间隙直接到达对面墙
+- 根因2：`_sphereSweepTip` 只发射单条中心线射线，杖尖球体可能在两个管面之间穿过
+- 根因3：检测半径 shaftRadius+0.04=0.055m，对于半径 0.06m 的管子检测窗口仅 -0.005~+0.055m
+- 修复A — 径向方向 8→16（角度间隙 45°→22.5°）：
+  - 16 个均匀分布的径向方向（cos/sin 采样），更好地覆盖管壁曲面
+- 修复B — 检测半径 +0.04→+0.06（检测窗口扩大到 0.075m）：
+  - 增大射线远端点，让更多射线有机会碰到管壁
+- 修复C — `_sphereSweepTip` 三重平行射线：
+  - 中心线 + 偏左 + 偏右（偏移量 = tipCollisionRadius × 0.6）
+  - 覆盖杖尖球体的整个截面，而非仅中心点
+- 修复D — 新增安全网检测（Safety Net）：
+  - 当主检测系统（pivot + tip）都返回 null 且 effLen 接近 baseLen（差值 < 0.15m）时触发
+  - 用高灵敏度参数（16 径向 × 12 采样点）重新扫描
+  - 命中后强制触发 pivot-shrink 处理
+
+**问题 B — 振荡永不退出（跳动根源）**：
+- 日志证据：frame 300~5400，`deflectOscillating` 始终为 true，deflectCount 固定 31 不减少
+- 根因：振荡退出条件用 `_deflectHistory.firstFrame` 计算 `framesSinceLastDeflect`，
+  但 `firstFrame` 在每次新 deflect 时被重置为当前帧 → 永远达不到退出阈值
+- 修复：新增 `_lastDeflectFrame` 独立追踪最后一次 deflect 帧号，退出窗口缩短到 30 帧
+
+**问题 C — 中等穿透（0.3cm~1cm）处理不足**：
+- 根因：penDepth 在 0.003~0.01 时只"保持不恢复"，安全网检测到的穿模可能在这个区间
+- 修复：中等穿透时也微缩 effLen（缩到 localY 或 penDepth*0.5）
+
 **问题 A — 振荡时弹簧仍在拉向 lookDir（v5.16 未根除）**：
 - 日志证据：frame 410~580，每 10 帧一次 spring-deflect，oscillating=true，deflectCount 3→12→4→14→30
 - 根因：v5.16 只降低刚度到 0.25×，但弹簧仍每帧拉向 lookDir。拉力虽小，累积 10 帧后方向仍偏回穿透区

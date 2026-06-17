@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.11 迭代投影深穿透直接截断 + contact-resume 直接赋值消除双缩循环
+ * M03 导盲杖系统 (CaneSystem) — v5.12 禁止支点存在时恢复effLen + 消除重复shaft-pivot日志
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -295,6 +295,7 @@ class CaneSystem {
     const dtClamped = Math.min(dt || 1 / 60, 0.1);
 
     this._diagFrameCount++;
+    this._diagShaftLoggedThisFrame = false;  // v5.12: 每帧重置重复日志标志
 
     const camQ = this._getCameraQuat();
     const camPos = this._getCamPos();
@@ -619,14 +620,21 @@ class CaneSystem {
         );
       }
     } else if (!this._isAnimating && shaftPivot) {
-      // v5.10: 有杖身支点时，根据穿透深度决定策略
+      // v5.12: 有杖身支点时，根据穿透深度决定策略
+      //
+      // v5.10~v5.11 问题：浅穿透（≤1cm）时 lerp 0.15 恢复 effectiveLength，
+      //   但下一帧 pivot-shrink 又把它缩回去，形成"恢复-缩短-恢复-缩短"竞赛。
+      //   日志证据：frame 2457~2523，effLen 在 2.742~2.784 之间反复振荡，
+      //   每 2-3 帧一个 pivot-shrink，中间 lerp 0.15 恢复又被下一次 shrink 抵消。
+      //
+      // v5.12 修复：只要 shaftPivot 存在且 penDepth > 0.001，
+      //   完全禁止 effectiveLength 恢复，保持当前缩短状态。
+      //   只有 shaftPivot 消失后才开始 lerp 恢复。
       const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
 
       if (penDepth > 0.01 && shaftPivot.localY < this._effectiveLength) {
         // 深穿透（>1cm）：一次性将 effectiveLength 缩短到支点位置
-        //   防止投影约束仅靠方向旋转无法消除深穿透 → 穿模
-        //   localY 是支点沿杖杆的距离，缩短后盲杖在该处"卡住"
         const shrinkTo = Math.max(this.minLength, shaftPivot.localY);
         this._effectiveLength = shrinkTo;
 
@@ -640,8 +648,11 @@ class CaneSystem {
             obj: shaftPivot.hitObject?.name || '(unknown)',
           });
         }
+      } else if (penDepth > 0.001) {
+        // 浅穿透但确实有接触：禁止恢复，保持当前长度"卡住"
+        // v5.12: 不做 lerp 恢复，避免与 pivot-shrink 竞赛
       } else {
-        // 浅穿透：慢速恢复（lerp 0.15），保持"卡住"效果
+        // penDepth ≤ 0.001（几乎无穿透）：可以慢速恢复
         this._effectiveLength += (this._length - this._effectiveLength) * 0.15;
         if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
           this._effectiveLength = this._length;
@@ -1022,8 +1033,12 @@ class CaneSystem {
         `hits=[${diagHits.map(h=>`y:${h.localY}m pen:${h.pen}m`).join(', ')}]`);
     }
 
-    // v4.6: 每30帧打印支点检测摘要到 DiagLogger（确保被日志文件捕获）
-    if (this._diagEnabled && !this._diagVerbose && this._diagFrameCount % 30 === 0 && bestPivot && window.DiagLogger) {
+    // v5.12: 每30帧打印支点检测摘要到 DiagLogger（防止同帧重复日志）
+    //   _detectShaftPivot 可能在同一帧被调用多次（spring-deflect + pivot loop），
+    //   用 _diagShaftLoggedThisFrame 标志防止重复日志
+    if (this._diagEnabled && !this._diagVerbose && this._diagFrameCount % 30 === 0
+        && bestPivot && window.DiagLogger && !this._diagShaftLoggedThisFrame) {
+      this._diagShaftLoggedThisFrame = true;
       DiagLogger.log('m03-shaft-pivot-detected', {
         frame: this._diagFrameCount,
         localY: +bestPivot.localY.toFixed(3),

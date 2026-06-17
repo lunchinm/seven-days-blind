@@ -412,6 +412,36 @@ resume 时 penDepth=2.97cm，但 lerp 0.5 只缩了 1.7cm（effLen 1.582→1.599
 2. 浅穿透改进：增加 TINY_MARGIN=1.5cm 分支，替代固定的 3cm margin
 3. contact-resume-shrink（tip/shaft 两处）：lerp 0.5 → 直接赋值，彻底消除阶梯式跳动
 
+#### v5.12 (2026-06-17) — 禁止支点存在时恢复effectiveLength + 消除重复shaft-pivot日志
+**v5.11 遗留问题**（日志驱动分析）：
+
+**问题 A — pivot-shrink 与 effectiveLength 恢复的竞赛循环**：
+地面 2.8m 场景下，penDepth 始终在 0.001~0.013 之间（低于 DEEP_THRESHOLD 0.015），
+走浅穿透分支只缩 1.5-3cm。但 Step 6 中 shaftPivot 存在时 lerp 0.15 恢复
+effectiveLength，导致"缩→恢复→下帧又缩→又恢复"的竞赛循环。
+日志证据：frame 2457~2523，effLen 在 2.742~2.784 之间反复振荡，
+每 2-3 帧一个 pivot-shrink，中间 lerp 0.15 恢复又被下一次 shrink 抵消。
+
+**问题 B — shaft-pivot-detected 同帧重复日志**：
+`_detectShaftPivot` 在同一帧被调用两次（spring-deflect Step 3.5 + pivot loop Step 5），
+每次都在 `frameCount % 30 === 0` 时记录日志，导致日志中连续出现两条相同帧的
+shaft-pivot-detected。第二次往往 penDepth=0（因为第一次已处理）。
+
+**问题 C — spring-deflect recoveryT=0.05 振荡仍存在**：
+多次出现 recoveryT=0.05 下限循环（日志行 12-13, 20, 23, 25 等），
+表明弹簧恢复和 deflect 阻尼之间还有低频振荡。
+
+**v5.12 修复**：
+1. shaftPivot 存在时禁止恢复：penDepth > 0.001 → 完全禁止 effectiveLength lerp 恢复，
+   保持当前缩短状态"卡住"。只有 penDepth ≤ 0.001（几乎脱离）时才允许慢速恢复。
+2. 重复日志消除：`_diagShaftLoggedThisFrame` 标志，每帧只记录一条 shaft-pivot-detected。
+3. 问题 C（spring-deflect 振荡）暂不修复，因为 penDepth 很小（<0.008），
+   且 recoveryT=0.05 的地板效应主要影响的是轻微抖动而非功能性穿模，
+   修复风险高于收益。
+
+
+
+
 
 
 

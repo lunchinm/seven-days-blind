@@ -23,7 +23,7 @@
 
 ---
 
-## 二、模块架构（10个顺序模块）
+## 二、模块架构（11个顺序模块）
 
 每个模块独立可运行、独立调试，通过 `demo.html` 验证。模块间通过明确公共接口交互。
 
@@ -48,7 +48,9 @@ M08 Narrative System
     ↓
 M09 UI System
     ↓
-M10 Integration & Deploy
+M10 Diag Logger  ←── 通用日志模块，任意模块可调用
+    ↓
+M11 Integration & Deploy
 ```
 
 ---
@@ -178,9 +180,35 @@ class CaneSystem {
 - 碰撞到不同物体时，控制台输出物体名和材质
 - 右下角显示当前盲杖长度
 
+### M03 修改记录
+
+#### v4.4 (2026-06-17) — 圆管卡住效果优化
+- **支点检测阈值**：`penDepth >= 0.003` → `0.001`，使杖身更容易触发支点检测
+- **有效长度截断优先级**：当检测到 `shaftPivot` 时，即使有 `tipCollision` 也不截断有效长度，优先走支点约束路径（卡住效果）
+- **滞回帧数**：`_contactHysteresisThreshold` 3 → 5，减少帧间状态切换抖动
+- **推出角度上限**：`tipPushMaxAngle` 0.25 → 0.15 rad，减少碰撞→弹簧→碰撞震荡循环
+
+#### v4.5 (2026-06-17) — 支点约束旋转力度增强
+- **问题**：日志显示 `penDepth` 持续增长（0.001→0.037m），支点约束旋转角度过小无法阻止穿透
+- **根因**：`atan2(penDepth / pivotToTipLen)` 因 pivotToTipLen 很大（~2m）导致角度被极度稀释，乘以 damping(0.7) 后旋转量微乎其微
+- **修复**：
+  - 新增 `pivotPushMultiplier = 5.0`（放大系数，5倍原始角度）
+  - 新增 `minPushAngle = 0.008 rad`（最小推出角度，确保即使微小穿透也有足够旋转）
+  - 取消 `pivotDamping` 对推出角度的削弱
+- **诊断日志增强**：
+  - `_resolvePivotConstraint` 每30帧输出旋转详情（非verbose也打印）
+  - `_detectShaftPivot` 每60帧输出支点检测摘要
+  - DiagLogger contact 日志新增 `effectiveLength` 和 `isAgainstWall`
+
+#### 开发规则（每次修改后必须执行）
+1. 在 `dev/modules/m03-cane-system/m03-cane.js` 修改并验证
+2. 同步到 `deploy/js/m03-cane.js`：`copy dev\modules\m03-cane-system\m03-cane.js deploy\js\m03-cane.js`
+3. 更新 PLAN.md 修改记录
+4. 提交 git：`git add -A && git commit -m "描述"`
+
 ---
 
-### M04：波纹效果（Ripple Effect） 🔄 开发中
+### M04：波纹效果（Ripple Effect） ✅ 已完成
 
 **目标**：使用 ShaderMaterial 实现碰撞点波纹扩散，支持沿表面和全方向两种模式。
 
@@ -454,11 +482,79 @@ class UISystem {
 
 ---
 
-### M10：整合与部署（Integration & Deploy）
+### M10：诊断日志模块（Diag Logger） ✅ 已完成
 
-**目标**：串联 M01~M09 所有模块，实现完整游戏主流程、存档、性能优化、部署。
+**目标**：提供通用诊断日志 API，支持浏览器下载和本地服务器保存，任意模块可直接调用记录结构化日志。
 
-**依赖**：M01~M09 全部模块
+**依赖**：无（独立模块，不依赖任何其他模块）
+
+**输出文件**：
+- `dev/modules/m10-diag-logger/m10-diag.js` — 日志模块（开发版）
+- `deploy/js/m10-diag.js` — 日志模块（部署版）
+- `server-log.js` — 本地日志接收服务器（Node.js）
+- `logs/` — 日志文件保存目录（服务器自动创建）
+
+**公共接口**：
+```javascript
+// 全局对象 DiagLogger，无需 new
+DiagLogger.init(options)          // 初始化，配置服务器地址、最大日志数等
+DiagLogger.log(node, params)      // 记录一条日志（node=来源标识, params=键值对）
+DiagLogger.export(options)        // 导出日志（优先服务器保存，降级浏览器下载）
+DiagLogger.clear()                // 清空所有日志
+DiagLogger.getLogs()              // 获取全部日志条目数组
+DiagLogger.getCount()             // 获取当前日志条数
+DiagLogger.removeButton()         // 移除自动创建的导出按钮
+```
+
+**使用方式**：
+```javascript
+// 1. 在 HTML 中引入 <script src="m10-diag.js"></script>
+// 2. 初始化（autoCreateButton 默认 true，自动在页面左下角创建导出按钮）
+DiagLogger.init({
+  serverUrl: 'http://localhost:3001',
+  maxLogs: 10000,
+  exportPrefix: 'my-module',        // 导出文件名前缀
+  // autoCreateButton: false,       // 如果不需要按钮可设为 false
+});
+
+// 3. 记录日志（任意模块直接调用）
+DiagLogger.log('trigger', { mode: 1, force: 0.85 });
+DiagLogger.log('update', { age: 0.25, alpha: 0.9 });
+
+// 4. 无需手动绑定按钮 —— M10 init() 已自动创建并绑定
+//    按钮 ID: 'btn-diag-export'，位于页面左下角
+
+// 5. 手动导出
+DiagLogger.export({ prefix: 'my-module' });  // → logs/my-module-{时间戳}.txt
+```
+
+**自动导出按钮**：
+- M10 在 `init()` 时默认自动创建导出按钮（`autoCreateButton: true`），无需各模块手动编写按钮代码
+- 按钮自动注入到 `document.body`，ID 为 `btn-diag-export`，位于左下角（`fixed; bottom:16px; left:16px; z-index:9999`）
+- 按钮样式内联：黄色文字（`#FFD93D`），黑色半透明背景，圆角边框，monospace 字体，hover 高亮
+- 点击自动调用 `DiagLogger.export({ prefix: config.exportPrefix })`
+- 重复调用 `init()` 不会重复创建按钮（已检测 DOM 去重）
+- 如需移除按钮，调用 `DiagLogger.removeButton()`
+- **仅开发时使用**：线上部署时设置 `autoCreateButton: false` 或直接不加载 M10 脚本
+
+**导出策略**：
+- 优先尝试 POST 到本地日志服务器 (`server-log.js`)，写入 `logs/` 目录
+- 如果服务器不可达（3 秒超时），自动降级为浏览器 `<a download>` 下载
+- 纯文本格式默认输出：`[seq] node名    | t=时间ms | key=value | ...`
+
+**日志服务器** (`server-log.js`)：
+- 监听端口 3001（可通过 `LOG_PORT` 环境变量修改）
+- `POST /save-log` — 接收 `{ filename, content }`，写入 `logs/` 目录
+- `GET /ping` — 健康检查
+- 启动命令：`node server-log.js`
+
+---
+
+### M11：整合与部署（Integration & Deploy）
+
+**目标**：串联 M01~M10 所有模块，实现完整游戏主流程、存档、性能优化、部署。
+
+**依赖**：M01~M10 全部模块
 
 **输出文件**：
 - `index.html` — 主入口
@@ -523,11 +619,15 @@ project-root/
 │   │   ├── m02-fps.js
 │   │   ├── m03-cane.js
 │   │   ├── m04-ripple.js
+│   │   ├── m04-demo.js               # M04 波纹 Demo 集成脚本
 │   │   ├── m05-difficulty.js
 │   │   ├── m06-audio.js
 │   │   ├── m07-scene.js
 │   │   ├── m08-narrative.js
-│   │   └── m09-ui.js
+│   │   ├── m09-ui.js
+│   │   ├── m10-diag.js               # M10 诊断日志模块
+│   │   ├── module-registry.js
+│   │   └── three.min.js
 │   ├── config/                      # 场景配置文件
 │   │   ├── day1-home.json
 │   │   ├── day2-hospital.json
@@ -575,9 +675,13 @@ project-root/
 │   │   └── m09-ui-system/
 │   │       ├── demo.html
 │   │       └── demo.js
+│   │   └── m10-diag-logger/
+│   │       └── m10-diag.js           # 日志模块源码（开发版）
 │   └── css/
 │       └── demo.css                 # demo 页面通用样式
 │
+├── server-log.js                    # 本地日志接收服务器（M10 配套）
+├── logs/                             # 日志文件保存目录（运行时自动创建）
 ├── PLAN.md                          # 本规划文档
 └── README.md                        # 项目说明（后续补充）
 ```
@@ -587,7 +691,7 @@ project-root/
 | 文件夹 | 用途 | 部署时 |
 |--------|------|--------|
 | `deploy/` | 最终上线文件，包含所有运行必需代码 | ✅ 必须上传 |
-| `deploy/js/` | 10个模块的源码文件 | ✅ 包含在 deploy/ 中 |
+| `deploy/js/` | 12个模块/脚本文件（含 m04-demo、m10-diag、module-registry、three.min） | ✅ 包含在 deploy/ 中 |
 | `deploy/config/` | 7天场景 JSON 配置 | ✅ 包含在 deploy/ 中 |
 | `deploy/assets/` | 纹理、音频、着色器等素材 | ✅ 包含在 deploy/ 中 |
 | `dev/` | 开发调试文件，含各模块 demo | ❌ 不部署 |
@@ -611,6 +715,13 @@ project-root/
 2. **同步到 deploy**：确认 `dev/` 中的修改稳定后，必须将相同修改同步到 `deploy/js/` 中的对应文件（如 `deploy/js/m03-cane.js`）。
 3. **两个目录的文件必须保持一致**：`dev/` 中的模块源码修改后，必须同步更新 `deploy/js/` 中的对应文件。
 4. **禁止只修改其中一个**：无论是开发还是修复，两个目录中的对应源文件需同步更新。
+
+**M10 诊断日志开发规范**：
+- M10 是通用日志模块，仅供开发调试使用，**上线部署时不加载**（`deploy/index.html` 不应引入 M10 脚本）
+- 各模块 demo 页面在 HTML 中引入 `<script src="m10-diag.js"></script>`，然后在 demo.js 中调用 `DiagLogger.init()`
+- `DiagLogger.init()` 默认自动创建导出按钮（`autoCreateButton: true`），**各模块无需手动写按钮 HTML/CSS/JS**
+- 导出文件名通过 `exportPrefix` 参数区分：如 M03 用 `'cane-diag'`，M04 用 `'ripple-diag'`
+- 不需要按钮时设置 `autoCreateButton: false`（如上线环境或不需要 UI 的场景）
 
 ---
 

@@ -151,7 +151,24 @@ class RippleSystem {
     const initScale = initRadius * this._maxRadius;
     ripple.mesh.scale.setScalar(initScale);
 
+    // Mode 1: 初始化世界半径 uniform，避免首帧 shader 中除以 0.001 导致不可见
+    if (useMode === 1) {
+      ripple.material.uniforms.uWorldRadius.value = initScale;
+    }
+
     ripple.mesh.visible = true;
+
+    // [RIPPLE-DIAG] 记录 trigger 调用
+    if (window.DiagLogger) {
+      window.DiagLogger.log('trigger', {
+        mode: useMode,
+        force: clampedForce.toFixed(4),
+        initRadius: initRadius.toFixed(4),
+        initScale: initScale.toFixed(4),
+        uWorldRadius: useMode === 1 ? initScale.toFixed(4) : 'N/A',
+        uAlpha: '1.0',
+      });
+    }
 
     this._active.push(ripple);
   }
@@ -173,8 +190,8 @@ class RippleSystem {
 
       // Alpha：前 20% 淡入，后 40% 淡出
       let alpha;
-      if (progress < 0.2) {
-        alpha = progress / 0.2;
+      if (progress < 0.05) {
+        alpha = progress / 0.05;
       } else if (progress > 0.6) {
         alpha = 1.0 - (progress - 0.6) / 0.4;
       } else {
@@ -192,6 +209,22 @@ class RippleSystem {
       // Mode 1: 更新世界半径 uniform
       if (ripple.mode === 1) {
         ripple.material.uniforms.uWorldRadius.value = worldRadius;
+      }
+
+      // [RIPPLE-DIAG] 波纹首帧日志（每波纹只记录一次）
+      if (!ripple._diagLogged && progress < 0.02) {
+        ripple._diagLogged = true;
+        if (window.DiagLogger) {
+          window.DiagLogger.log('update', {
+            age: age.toFixed(4),
+            progress: progress.toFixed(4),
+            alpha: alpha.toFixed(4),
+            uRadius: radius.toFixed(4),
+            uWorldRadius: ripple.mode === 1 ? worldRadius.toFixed(4) : 'N/A',
+            born: ripple.born.toFixed(4),
+            now: now.toFixed(4),
+          });
+        }
       }
 
       // 回收已完成的波纹

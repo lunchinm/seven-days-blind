@@ -23,6 +23,16 @@ const elModeIcon = document.getElementById('mode-icon');
 const elModeName = document.getElementById('mode-name');
 const elCollisionHint = document.getElementById('collision-hint');
 
+// ==================== 诊断日志 ====================
+
+// 使用 M10 DiagLogger 模块（全局 DiagLogger 由 m10-diag.js 提供）
+// M10 init 默认 autoCreateButton=true，自动在左下角创建导出按钮
+DiagLogger.init({
+  serverUrl: 'http://localhost:3001',
+  maxLogs: 10000,
+  exportPrefix: 'ripple-diag',
+});
+
 // ==================== M01 初始化 ====================
 
 const engine = new CoreEngine('canvas-container');
@@ -324,16 +334,25 @@ engine.startLoop((dt) => {
     const normal = cane.contactNormal;
 
     if (!wasContacting) {
+      // [RIPPLE-DIAG] 记录首次接触
+      DiagLogger.log('demo', {
+        force: force.toFixed(4),
+        px: pos.x.toFixed(3), py: pos.y.toFixed(3), pz: pos.z.toFixed(3),
+        nx: normal.x.toFixed(3), ny: normal.y.toFixed(3), nz: normal.z.toFixed(3),
+        mode: currentMode,
+      });
+
       // 刚接触 → 触发初始波纹
       ripple.trigger(pos.clone(), normal, force, currentMode);
       sustainedContactTimer = 0;
-    } else if (currentMode === 0) {
-      // 沿表面模式：持续接触时定期产生小波纹
+    } else {
+      // 持续接触：两种模式都定期产生小波纹
       sustainedContactTimer += dt;
       if (sustainedContactTimer >= SUSTAINED_INTERVAL) {
         sustainedContactTimer -= SUSTAINED_INTERVAL;
-        // 持续接触波纹更小（force 取 40%）
-        ripple.trigger(pos.clone(), normal, force * 0.4, currentMode);
+        // 持续接触波纹更小但保证最小可见力度（force 取 40%，最低 0.15）
+        const sustainedForce = Math.max(force * 0.4, 0.15);
+        ripple.trigger(pos.clone(), normal, sustainedForce, currentMode);
       }
     }
   } else {

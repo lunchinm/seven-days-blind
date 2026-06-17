@@ -25,6 +25,16 @@ const elCollisionLog = document.getElementById('collision-log');
 const elObjName = elCollisionLog.querySelector('.obj-name');
 const elMatName = elCollisionLog.querySelector('.mat-name');
 
+// ==================== 诊断日志 ====================
+
+// 使用 M10 DiagLogger 模块（全局 DiagLogger 由 m10-diag.js 提供）
+// M10 init 默认 autoCreateButton=true，自动在左下角创建导出按钮
+DiagLogger.init({
+  serverUrl: 'http://localhost:3001',
+  maxLogs: 10000,
+  exportPrefix: 'cane-diag',
+});
+
 // ==================== M01 初始化 ====================
 
 const engine = new CoreEngine('canvas-container');

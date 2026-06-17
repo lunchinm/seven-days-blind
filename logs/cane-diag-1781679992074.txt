@@ -1,0 +1,455 @@
+[1] m03-idle | t=937.6ms | frame=60 | dt=6.1 | hysteresis=60 | contactForce=0
+[2] m03-idle | t=1313.0ms | frame=120 | dt=6.1 | hysteresis=120 | contactForce=0
+[3] m03-collision | t=1587.0ms | obj=前墙 | material=wall | distance=0.15 | cause=slide
+[4] m03-contact-start | t=1587.2ms | type=shaft | force=0.2118 | penDepth=0.0032 | localY=0.15
+[5] m03-contact | t=1587.2ms | frame=165 | dt=6 | contactForce=0.2118 | smoothedForce=0.1271 | hysteresis=0 | collisionType=shaft | penDepth=0.0032 | localY=0.15
+[6] m03-contact-hysteresis | t=1600.2ms | forceBeforeDecay=0.2118 | threshold=5
+[7] m03-contact-end | t=1628.6ms | forceAtEnd=0.0132 | smoothedForce=0.0079 | hysteresisFrames=5
+[8] m03-idle | t=1688.8ms | frame=180 | dt=6 | hysteresis=15 | contactForce=0
+[9] m03-contact-start | t=1816.5ms | type=shaft | force=1 | penDepth=0.0378 | localY=0.15
+[10] m03-contact-hysteresis | t=1822.0ms | forceBeforeDecay=1 | threshold=5
+[11] m03-contact-end | t=1846.3ms | forceAtEnd=0.0625 | smoothedForce=0.0375 | hysteresisFrames=5
+[12] m03-idle | t=2052.4ms | frame=240 | dt=6.1 | hysteresis=39 | contactForce=0
+[13] m03-idle | t=2416.2ms | frame=300 | dt=6.1 | hysteresis=99 | contactForce=0
+[14] m03-idle | t=2779.5ms | frame=360 | dt=6.1 | hysteresis=159 | contactForce=0
+[15] m03-idle | t=3143.2ms | frame=420 | dt=5.9 | hysteresis=219 | contactForce=0
+[16] m03-collision | t=3452.7ms | obj=浅色木桌_桌面 | material=default | distance=1.2 | cause=slide
+[17] m03-contact-start | t=3452.8ms | type=shaft | force=0.1486 | penDepth=0.0022 | localY=1.2
+[18] m03-contact-hysteresis | t=3458.4ms | forceBeforeDecay=0.1486 | threshold=5
+[19] m03-contact-resume | t=3470.5ms | type=shaft | hysteresisFrames=2 | force=0.0871
+[20] m03-contact | t=3476.6ms | frame=475 | dt=6 | contactForce=0.1146 | smoothedForce=0.0932 | hysteresis=0 | collisionType=shaft | penDepth=0.0017 | localY=1.2
+[21] m03-contact | t=3507.0ms | frame=480 | dt=5.9 | contactForce=0.2467 | smoothedForce=0.2282 | hysteresis=0 | collisionType=shaft | penDepth=0.0037 | localY=1.2
+[22] m03-contact | t=3537.3ms | frame=485 | dt=6.1 | contactForce=0.39 | smoothedForce=0.3676 | hysteresis=0 | collisionType=shaft | penDepth=0.0059 | localY=1.2
+[23] m03-contact | t=3567.5ms | frame=490 | dt=6 | contactForce=0.5473 | smoothedForce=0.5252 | hysteresis=0 | collisionType=shaft | penDepth=0.0082 | localY=1.2
+[24] m03-contact | t=3598.1ms | frame=495 | dt=6.1 | contactForce=0.7822 | smoothedForce=0.7514 | hysteresis=0 | collisionType=shaft | penDepth=0.0117 | localY=1.2
+[25] m03-collision | t=3622.3ms | obj=浅色木桌_桌面 | material=default | distance=1.24 | cause=tip
+[26] m03-contact-hysteresis | t=3628.0ms | forceBeforeDecay=0.0072 | threshold=5
+[27] m03-contact-end | t=3652.4ms | forceAtEnd=0.0004 | smoothedForce=0.024 | hysteresisFrames=5
+[28] m03-contact-start | t=3701.0ms | type=shaft | force=0.3777 | penDepth=0.0057 | localY=1.2
+[29] m03-contact | t=3719.0ms | frame=515 | dt=5.8 | contactForce=0.2367 | smoothedForce=0.2212 | hysteresis=0 | collisionType=shaft | penDepth=0.0036 | localY=1.2
+[30] m03-contact | t=3749.5ms | frame=520 | dt=6 | contactForce=0.4681 | smoothedForce=0.4337 | hysteresis=0 | collisionType=shaft | penDepth=0.007 | localY=1.2
+[31] m03-collision | t=3755.5ms | obj=浅色木桌_桌面 | material=default | distance=1.2 | cause=slide
+[32] m03-contact | t=3779.6ms | frame=525 | dt=6.1 | contactForce=0.7798 | smoothedForce=0.7279 | hysteresis=0 | collisionType=shaft | penDepth=0.0117 | localY=1.2
+[33] m03-contact-hysteresis | t=3809.9ms | forceBeforeDecay=0.0438 | threshold=5
+[34] m03-contact-end | t=3834.4ms | forceAtEnd=0.0027 | smoothedForce=0.0254 | hysteresisFrames=5
+[35] m03-contact-start | t=3864.6ms | type=shaft | force=0.2543 | penDepth=0.0038 | localY=1.2
+[36] m03-contact-hysteresis | t=3870.6ms | forceBeforeDecay=0.2543 | threshold=5
+[37] m03-idle | t=3870.6ms | frame=540 | dt=6.1 | hysteresis=1 | contactForce=0.1271
+[38] m03-contact-resume | t=3882.7ms | type=shaft | hysteresisFrames=2 | force=0.0726
+[39] m03-contact | t=3900.8ms | frame=545 | dt=6.1 | contactForce=0.2597 | smoothedForce=0.2212 | hysteresis=0 | collisionType=shaft | penDepth=0.0039 | localY=1.2
+[40] m03-contact | t=3931.0ms | frame=550 | dt=6 | contactForce=0.6275 | smoothedForce=0.5727 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=1.2
+[41] m03-collision | t=3961.3ms | obj=浅色木桌_桌面 | material=default | distance=1.24 | cause=tip
+[42] m03-contact | t=3961.4ms | frame=555 | dt=6.1 | contactForce=0.0681 | smoothedForce=0.4161 | hysteresis=0 | collisionType=tip | penetration=0.0031 | obj=浅色木桌_桌面
+[43] m03-contact-hysteresis | t=3967.4ms | forceBeforeDecay=0.0681 | threshold=5
+[44] m03-contact-end | t=3991.6ms | forceAtEnd=0.0043 | smoothedForce=0.026 | hysteresisFrames=5
+[45] m03-contact-start | t=4016.0ms | type=shaft | force=0.3778 | penDepth=0.0057 | localY=1.2
+[46] m03-contact-hysteresis | t=4022.0ms | forceBeforeDecay=0.3778 | threshold=5
+[47] m03-contact-resume | t=4028.0ms | type=shaft | hysteresisFrames=1 | force=0.1489
+[48] m03-contact | t=4052.3ms | frame=570 | dt=6.1 | contactForce=0.4977 | smoothedForce=0.4385 | hysteresis=0 | collisionType=shaft | penDepth=0.0075 | localY=1.2
+[49] m03-collision | t=4058.5ms | obj=浅色木桌_桌面 | material=default | distance=1.2 | cause=slide
+[50] m03-contact | t=4082.6ms | frame=575 | dt=6 | contactForce=1 | smoothedForce=0.9335 | hysteresis=0 | collisionType=shaft | penDepth=0.0156 | localY=1.2
+[51] m03-contact-hysteresis | t=4094.8ms | forceBeforeDecay=0.0922 | threshold=5
+[52] m03-contact-end | t=4118.9ms | forceAtEnd=0.0058 | smoothedForce=0.0268 | hysteresisFrames=5
+[53] m03-contact-start | t=4143.1ms | type=shaft | force=0.5324 | penDepth=0.008 | localY=1.2
+[54] m03-contact | t=4143.1ms | frame=585 | dt=6 | contactForce=0.5324 | smoothedForce=0.3195 | hysteresis=0 | collisionType=shaft | penDepth=0.008 | localY=1.2
+[55] m03-contact | t=4174.0ms | frame=590 | dt=6.2 | contactForce=0.5977 | smoothedForce=0.5359 | hysteresis=0 | collisionType=shaft | penDepth=0.009 | localY=1.2
+[56] m03-contact-hysteresis | t=4203.8ms | forceBeforeDecay=0.0279 | threshold=5
+[57] m03-contact-end | t=4228.3ms | forceAtEnd=0.0017 | smoothedForce=0.0226 | hysteresisFrames=5
+[58] m03-idle | t=4234.1ms | frame=600 | dt=6 | hysteresis=6 | contactForce=0
+[59] m03-contact-start | t=4252.4ms | type=shaft | force=0.1797 | penDepth=0.0027 | localY=1.2
+[60] m03-contact | t=4264.4ms | frame=605 | dt=5.9 | contactForce=0.3732 | smoothedForce=0.2774 | hysteresis=0 | collisionType=shaft | penDepth=0.0056 | localY=1.2
+[61] m03-contact | t=4294.7ms | frame=610 | dt=6 | contactForce=1 | smoothedForce=0.938 | hysteresis=0 | collisionType=shaft | penDepth=0.015 | localY=1.2
+[62] m03-contact | t=4325.2ms | frame=615 | dt=6.2 | contactForce=0.6469 | smoothedForce=0.737 | hysteresis=0 | collisionType=shaft | penDepth=0.0097 | localY=1.2
+[63] m03-contact-hysteresis | t=4343.3ms | forceBeforeDecay=0.2692 | threshold=5
+[64] m03-contact-end | t=4367.3ms | forceAtEnd=0.0168 | smoothedForce=0.0246 | hysteresisFrames=5
+[65] m03-idle | t=4597.6ms | frame=660 | dt=6.1 | hysteresis=43 | contactForce=0
+[66] m03-collision | t=4870.5ms | obj=前墙 | material=wall | distance=1.24 | cause=tip
+[67] m03-contact-start | t=4870.5ms | type=tip | force=0.0011 | pen=0.0001 | obj=前墙
+[68] m03-contact | t=4870.5ms | frame=705 | dt=6.1 | contactForce=0.0011 | smoothedForce=0.0007 | hysteresis=0 | collisionType=tip | penetration=0.0001 | obj=前墙
+[69] m03-contact-hysteresis | t=4876.4ms | forceBeforeDecay=0.0011 | threshold=5
+[70] m03-contact-end | t=4900.6ms | forceAtEnd=0.0001 | smoothedForce=0 | hysteresisFrames=5
+[71] m03-idle | t=4961.3ms | frame=720 | dt=6 | hysteresis=15 | contactForce=0
+[72] m03-contact-start | t=4997.7ms | type=tip | force=0.019 | pen=0.0009 | obj=前墙
+[73] m03-contact-hysteresis | t=5004.0ms | forceBeforeDecay=0.019 | threshold=5
+[74] m03-contact-end | t=5027.9ms | forceAtEnd=0.0012 | smoothedForce=0.0007 | hysteresisFrames=5
+[75] m03-contact-start | t=5070.6ms | type=tip | force=0.249 | pen=0.0112 | obj=前墙
+[76] m03-contact-hysteresis | t=5076.5ms | forceBeforeDecay=0.249 | threshold=5
+[77] m03-contact-resume | t=5082.6ms | type=tip | hysteresisFrames=1 | force=0.5106
+[78] m03-contact | t=5082.6ms | frame=740 | dt=6.1 | contactForce=0.5106 | smoothedForce=0.3362 | hysteresis=0 | collisionType=tip | penetration=0.023 | obj=前墙
+[79] m03-contact-hysteresis | t=5088.6ms | forceBeforeDecay=0.5106 | threshold=5
+[80] m03-contact-resume | t=5094.6ms | type=tip | hysteresisFrames=1 | force=0.9061
+[81] m03-contact-hysteresis | t=5106.6ms | forceBeforeDecay=0.3181 | threshold=5
+[82] m03-contact-resume | t=5112.8ms | type=tip | hysteresisFrames=1 | force=0.6263
+[83] m03-contact | t=5112.8ms | frame=745 | dt=6.2 | contactForce=0.6263 | smoothedForce=0.4628 | hysteresis=0 | collisionType=tip | penetration=0.0282 | obj=前墙
+[84] m03-contact-hysteresis | t=5119.0ms | forceBeforeDecay=0.6263 | threshold=5
+[85] m03-collision | t=5124.9ms | obj=前墙 | material=wall | distance=1.2 | cause=tip
+[86] m03-contact-resume | t=5125.0ms | type=tip | hysteresisFrames=1 | force=0.9234
+[87] m03-collision | t=5131.3ms | obj=前墙 | material=wall | distance=1.2 | cause=slide
+[88] m03-contact | t=5143.0ms | frame=750 | dt=6 | contactForce=0.2178 | smoothedForce=0.4145 | hysteresis=0 | collisionType=tip | penetration=0.0098 | obj=前墙
+[89] m03-contact-hysteresis | t=5149.3ms | forceBeforeDecay=0.2178 | threshold=5
+[90] m03-contact-resume | t=5155.2ms | type=tip | hysteresisFrames=1 | force=0.5723
+[91] m03-contact | t=5173.4ms | frame=755 | dt=6.1 | contactForce=0.5497 | smoothedForce=0.5722 | hysteresis=0 | collisionType=shaft | penDepth=0.0082 | localY=1.2
+[92] m03-contact-hysteresis | t=5185.7ms | forceBeforeDecay=0.7113 | threshold=5
+[93] m03-contact-end | t=5209.8ms | forceAtEnd=0.0445 | smoothedForce=0.041 | hysteresisFrames=5
+[94] m03-contact-start | t=5215.8ms | type=tip | force=0.358 | pen=0.0161 | obj=前墙
+[95] m03-contact-hysteresis | t=5221.9ms | forceBeforeDecay=0.358 | threshold=5
+[96] m03-contact-end | t=5246.1ms | forceAtEnd=0.0224 | smoothedForce=0.0137 | hysteresisFrames=5
+[97] m03-contact-start | t=5252.3ms | type=shaft | force=1 | penDepth=0.0169 | localY=1.2
+[98] m03-contact-hysteresis | t=5258.3ms | forceBeforeDecay=1 | threshold=5
+[99] m03-contact-resume | t=5264.2ms | type=shaft | hysteresisFrames=1 | force=0.2458
+[100] m03-contact | t=5264.2ms | frame=770 | dt=6 | contactForce=0.2458 | smoothedForce=0.2678 | hysteresis=0 | collisionType=shaft | penDepth=0.0037 | localY=1.2
+[101] m03-contact | t=5294.5ms | frame=775 | dt=6 | contactForce=0.3267 | smoothedForce=0.576 | hysteresis=0 | collisionType=tip | penetration=0.0147 | obj=前墙
+[102] m03-contact-hysteresis | t=5300.9ms | forceBeforeDecay=0.3267 | threshold=5
+[103] m03-contact-end | t=5324.9ms | forceAtEnd=0.0204 | smoothedForce=0.036 | hysteresisFrames=5
+[104] m03-idle | t=5324.9ms | frame=780 | dt=6.1 | hysteresis=5 | contactForce=0
+[105] m03-contact-start | t=5330.9ms | type=tip | force=0.8592 | pen=0.0387 | obj=前墙
+[106] m03-contact-hysteresis | t=5337.0ms | forceBeforeDecay=0.8592 | threshold=5
+[107] m03-contact-end | t=5361.3ms | forceAtEnd=0.0537 | smoothedForce=0.0325 | hysteresisFrames=5
+[108] m03-contact-start | t=5367.5ms | type=shaft | force=0.1576 | penDepth=0.0024 | localY=1.2
+[109] m03-contact-hysteresis | t=5373.4ms | forceBeforeDecay=0.1576 | threshold=5
+[110] m03-contact-end | t=5397.7ms | forceAtEnd=0.0098 | smoothedForce=0.0062 | hysteresisFrames=5
+[111] m03-collision | t=5403.7ms | obj=前墙 | material=wall | distance=1.19 | cause=tip
+[112] m03-contact-start | t=5403.7ms | type=tip | force=0.6674 | pen=0.03 | obj=前墙
+[113] m03-contact-hysteresis | t=5410.0ms | forceBeforeDecay=0.6674 | threshold=5
+[114] m03-contact-end | t=5434.0ms | forceAtEnd=0.0417 | smoothedForce=0.0251 | hysteresisFrames=5
+[115] m03-collision | t=5440.3ms | obj=前墙 | material=wall | distance=1.2 | cause=slide
+[116] m03-contact-start | t=5440.3ms | type=shaft | force=0.2022 | penDepth=0.003 | localY=1.2
+[117] m03-contact-hysteresis | t=5446.3ms | forceBeforeDecay=0.2022 | threshold=5
+[118] m03-contact-end | t=5470.6ms | forceAtEnd=0.0126 | smoothedForce=0.0078 | hysteresisFrames=5
+[119] m03-idle | t=5688.5ms | frame=840 | dt=6 | hysteresis=41 | contactForce=0
+[120] m03-idle | t=6052.2ms | frame=900 | dt=6.1 | hysteresis=101 | contactForce=0
+[121] m03-idle | t=6415.8ms | frame=960 | dt=6 | hysteresis=161 | contactForce=0
+[122] m03-idle | t=6779.4ms | frame=1020 | dt=6 | hysteresis=221 | contactForce=0
+[123] m03-collision | t=7037.0ms | obj=地面 | material=default | distance=1.7 | cause=extend
+[124] m03-collision | t=7088.4ms | obj=地面 | material=default | distance=1.71 | cause=extend
+[125] m03-idle | t=7164.2ms | frame=1080 | dt=7.1 | hysteresis=281 | contactForce=0
+[126] m03-idle | t=7527.9ms | frame=1140 | dt=6.2 | hysteresis=341 | contactForce=0
+[127] m03-collision | t=7724.9ms | obj=地面 | material=default | distance=1.75 | cause=slide
+[128] m03-contact-start | t=7724.9ms | type=shaft | force=1 | penDepth=0.0396 | localY=1.75
+[129] m03-contact | t=7736.9ms | frame=1175 | dt=6 | contactForce=1 | smoothedForce=0.936 | hysteresis=0 | collisionType=shaft | penDepth=0.0197 | localY=1.75
+[130] m03-contact | t=7767.4ms | frame=1180 | dt=6 | contactForce=0.2405 | smoothedForce=0.3245 | hysteresis=0 | collisionType=shaft | penDepth=0.0036 | localY=1.75
+[131] m03-contact | t=7797.7ms | frame=1185 | dt=6.1 | contactForce=0.1086 | smoothedForce=0.1156 | hysteresis=0 | collisionType=shaft | penDepth=0.0016 | localY=1.75
+[132] m03-contact-hysteresis | t=7803.6ms | forceBeforeDecay=0.1086 | threshold=5
+[133] m03-contact-resume | t=7809.7ms | type=shaft | hysteresisFrames=1 | force=0.0885
+[134] m03-contact | t=7828.2ms | frame=1190 | dt=6.2 | contactForce=0.1147 | smoothedForce=0.1141 | hysteresis=0 | collisionType=shaft | penDepth=0.0017 | localY=1.75
+[135] m03-contact-hysteresis | t=7846.1ms | forceBeforeDecay=0.0955 | threshold=5
+[136] m03-contact-end | t=7870.3ms | forceAtEnd=0.006 | smoothedForce=0.0063 | hysteresisFrames=5
+[137] m03-idle | t=7888.5ms | frame=1200 | dt=6.1 | hysteresis=8 | contactForce=0
+[138] m03-idle | t=8252.1ms | frame=1260 | dt=6.1 | hysteresis=68 | contactForce=0
+[139] m03-collision | t=8403.7ms | obj=地面 | material=default | distance=1.75 | cause=slide
+[140] m03-contact-start | t=8403.7ms | type=shaft | force=0.2563 | penDepth=0.0038 | localY=1.75
+[141] m03-contact | t=8403.7ms | frame=1285 | dt=6.2 | contactForce=0.2563 | smoothedForce=0.1538 | hysteresis=0 | collisionType=shaft | penDepth=0.0038 | localY=1.75
+[142] m03-contact-hysteresis | t=8409.7ms | forceBeforeDecay=0.2563 | threshold=5
+[143] m03-contact-end | t=8434.0ms | forceAtEnd=0.016 | smoothedForce=0.0096 | hysteresisFrames=5
+[144] m03-contact-start | t=8440.1ms | type=shaft | force=0.425 | penDepth=0.0064 | localY=1.75
+[145] m03-contact-hysteresis | t=8446.0ms | forceBeforeDecay=0.425 | threshold=5
+[146] m03-contact-end | t=8470.3ms | forceAtEnd=0.0266 | smoothedForce=0.016 | hysteresisFrames=5
+[147] m03-contact-start | t=8476.6ms | type=shaft | force=1 | penDepth=0.0165 | localY=1.75
+[148] m03-contact | t=8494.8ms | frame=1300 | dt=6.2 | contactForce=0.2307 | smoothedForce=0.2783 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=1.75
+[149] m03-contact | t=8524.9ms | frame=1305 | dt=6.1 | contactForce=0.232 | smoothedForce=0.251 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=1.75
+[150] m03-contact | t=8555.1ms | frame=1310 | dt=6.1 | contactForce=0.1232 | smoothedForce=0.1508 | hysteresis=0 | collisionType=shaft | penDepth=0.0018 | localY=1.75
+[151] m03-contact-hysteresis | t=8573.2ms | forceBeforeDecay=0.1304 | threshold=5
+[152] m03-contact-end | t=8597.5ms | forceAtEnd=0.0081 | smoothedForce=0.0083 | hysteresisFrames=5
+[153] m03-contact-start | t=8603.6ms | type=shaft | force=1 | penDepth=0.0163 | localY=1.75
+[154] m03-contact-hysteresis | t=8615.7ms | forceBeforeDecay=0.2568 | threshold=5
+[155] m03-idle | t=8615.7ms | frame=1320 | dt=6.2 | hysteresis=1 | contactForce=0.1284
+[156] m03-contact-end | t=8640.2ms | forceAtEnd=0.0161 | smoothedForce=0.0247 | hysteresisFrames=5
+[157] m03-contact-start | t=8646.0ms | type=shaft | force=1 | penDepth=0.017 | localY=1.75
+[158] m03-contact | t=8646.0ms | frame=1325 | dt=5.8 | contactForce=1 | smoothedForce=0.603 | hysteresis=0 | collisionType=shaft | penDepth=0.017 | localY=1.75
+[159] m03-contact-hysteresis | t=8658.1ms | forceBeforeDecay=0.0672 | threshold=5
+[160] m03-contact-end | t=8682.3ms | forceAtEnd=0.0042 | smoothedForce=0.0176 | hysteresisFrames=5
+[161] m03-contact-start | t=8688.5ms | type=shaft | force=1 | penDepth=0.0231 | localY=1.75
+[162] m03-contact-hysteresis | t=8706.6ms | forceBeforeDecay=0.1179 | threshold=5
+[163] m03-contact-end | t=8730.7ms | forceAtEnd=0.0074 | smoothedForce=0.0125 | hysteresisFrames=5
+[164] m03-collision | t=8736.9ms | obj=地面 | material=default | distance=1.75 | cause=slide
+[165] m03-contact-start | t=8736.9ms | type=shaft | force=1 | penDepth=0.0254 | localY=1.75
+[166] m03-contact | t=8736.9ms | frame=1340 | dt=6.1 | contactForce=1 | smoothedForce=0.6015 | hysteresis=0 | collisionType=shaft | penDepth=0.0254 | localY=1.75
+[167] m03-contact | t=8767.4ms | frame=1345 | dt=5.9 | contactForce=0.1443 | smoothedForce=0.1626 | hysteresis=0 | collisionType=shaft | penDepth=0.0022 | localY=1.75
+[168] m03-contact | t=8797.4ms | frame=1350 | dt=5.8 | contactForce=0.4699 | smoothedForce=0.4385 | hysteresis=0 | collisionType=shaft | penDepth=0.007 | localY=1.75
+[169] m03-contact | t=8827.7ms | frame=1355 | dt=6 | contactForce=0.5641 | smoothedForce=0.5589 | hysteresis=0 | collisionType=shaft | penDepth=0.0085 | localY=1.75
+[170] m03-contact | t=8858.1ms | frame=1360 | dt=6.1 | contactForce=0.5827 | smoothedForce=0.5816 | hysteresis=0 | collisionType=shaft | penDepth=0.0087 | localY=1.75
+[171] m03-contact | t=8888.7ms | frame=1365 | dt=6.1 | contactForce=0.9015 | smoothedForce=0.8485 | hysteresis=0 | collisionType=shaft | penDepth=0.0135 | localY=1.75
+[172] m03-contact | t=8918.7ms | frame=1370 | dt=6 | contactForce=1 | smoothedForce=0.9984 | hysteresis=0 | collisionType=shaft | penDepth=0.0205 | localY=1.75
+[173] m03-contact | t=8949.1ms | frame=1375 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0261 | localY=1.75
+[174] m03-contact | t=8979.4ms | frame=1380 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0246 | localY=1.75
+[175] m03-contact | t=9009.7ms | frame=1385 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.021 | localY=1.75
+[176] m03-collision | t=9039.9ms | obj=地面 | material=default | distance=1.75 | cause=slide
+[177] m03-contact | t=9039.9ms | frame=1390 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0173 | localY=1.75
+[178] m03-contact | t=9070.5ms | frame=1395 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0175 | localY=1.75
+[179] m03-contact | t=9100.5ms | frame=1400 | dt=6 | contactForce=0.9693 | smoothedForce=0.9797 | hysteresis=0 | collisionType=shaft | penDepth=0.0145 | localY=1.75
+[180] m03-contact | t=9130.8ms | frame=1405 | dt=6 | contactForce=0.6788 | smoothedForce=0.6817 | hysteresis=0 | collisionType=shaft | penDepth=0.0102 | localY=1.75
+[181] m03-contact | t=9161.3ms | frame=1410 | dt=6.1 | contactForce=0.3548 | smoothedForce=0.4169 | hysteresis=0 | collisionType=shaft | penDepth=0.0053 | localY=1.75
+[182] m03-contact | t=9191.6ms | frame=1415 | dt=6.1 | contactForce=0.2325 | smoothedForce=0.2137 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=1.75
+[183] m03-contact-hysteresis | t=9209.7ms | forceBeforeDecay=0.1424 | threshold=5
+[184] m03-contact-end | t=9233.8ms | forceAtEnd=0.0089 | smoothedForce=0.0097 | hysteresisFrames=5
+[185] m03-collision | t=9294.6ms | obj=地面 | material=default | distance=1.96 | cause=tip
+[186] m03-contact-start | t=9294.6ms | type=tip | force=0.0784 | pen=0.0035 | obj=地面
+[187] m03-contact-hysteresis | t=9306.6ms | forceBeforeDecay=0.1853 | threshold=5
+[188] m03-contact-end | t=9330.7ms | forceAtEnd=0.0116 | smoothedForce=0.0081 | hysteresisFrames=5
+[189] m03-collision | t=9345.2ms | obj=地面 | material=default | distance=2.18 | cause=extend
+[190] m03-contact-start | t=9345.7ms | type=tip | force=0.4223 | pen=0.019 | obj=地面
+[191] m03-contact | t=9345.7ms | frame=1440 | dt=8.9 | contactForce=0.4223 | smoothedForce=0.2537 | hysteresis=0 | collisionType=tip | penetration=0.019 | obj=地面
+[192] m03-contact-hysteresis | t=9351.1ms | forceBeforeDecay=0.4223 | threshold=5
+[193] m03-contact-resume | t=9367.4ms | type=tip | hysteresisFrames=3 | force=0.6729
+[194] m03-contact-hysteresis | t=9377.0ms | forceBeforeDecay=0.6729 | threshold=5
+[195] m03-collision | t=9385.0ms | obj=地面 | material=default | distance=2.52 | cause=extend
+[196] m03-contact-end | t=9399.6ms | forceAtEnd=0.0421 | smoothedForce=0.026 | hysteresisFrames=5
+[197] m03-contact-start | t=9407.3ms | type=tip | force=-0.2037 | pen=-0.0092 | obj=地面
+[198] m03-contact | t=9407.3ms | frame=1450 | dt=7.5 | contactForce=-0.2037 | smoothedForce=-0.1191 | hysteresis=0 | collisionType=tip | penetration=-0.0092 | obj=地面
+[199] m03-contact-hysteresis | t=9418.4ms | forceBeforeDecay=0.9885 | threshold=5
+[200] m03-collision | t=9439.8ms | obj=地面 | material=default | distance=2.92 | cause=extend
+[201] m03-contact-end | t=9440.4ms | forceAtEnd=0.0618 | smoothedForce=0.0341 | hysteresisFrames=5
+[202] m03-idle | t=9709.1ms | frame=1500 | dt=6.6 | hysteresis=49 | contactForce=0
+[203] m03-collision | t=9831.1ms | obj=地面 | material=default | distance=2.63 | cause=slide
+[204] m03-contact-start | t=9831.1ms | type=shaft | force=0.5085 | penDepth=0.0076 | localY=2.625
+[205] m03-contact | t=9831.1ms | frame=1520 | dt=6.4 | contactForce=0.5085 | smoothedForce=0.3051 | hysteresis=0 | collisionType=shaft | penDepth=0.0076 | localY=2.625
+[206] m03-contact-hysteresis | t=9836.0ms | forceBeforeDecay=0.5085 | threshold=5
+[207] m03-contact-end | t=9860.7ms | forceAtEnd=0.0318 | smoothedForce=0.0191 | hysteresisFrames=5
+[208] m03-contact-start | t=9866.5ms | type=shaft | force=1 | penDepth=0.0295 | localY=2.625
+[209] m03-contact | t=9890.7ms | frame=1530 | dt=6.1 | contactForce=0.2874 | smoothedForce=0.2983 | hysteresis=0 | collisionType=shaft | penDepth=0.0043 | localY=2.625
+[210] m03-contact | t=9921.1ms | frame=1535 | dt=6.2 | contactForce=0.3376 | smoothedForce=0.2706 | hysteresis=0 | collisionType=shaft | penDepth=0.0051 | localY=2.625
+[211] m03-contact | t=9951.5ms | frame=1540 | dt=6.5 | contactForce=0.5133 | smoothedForce=0.4541 | hysteresis=0 | collisionType=shaft | penDepth=0.0077 | localY=2.625
+[212] m03-contact | t=9982.8ms | frame=1545 | dt=7 | contactForce=0.8032 | smoothedForce=0.7187 | hysteresis=0 | collisionType=shaft | penDepth=0.012 | localY=2.625
+[213] m03-contact | t=10010.1ms | frame=1550 | dt=4.3 | contactForce=0.6273 | smoothedForce=0.6864 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=2.625
+[214] m03-contact | t=10040.1ms | frame=1555 | dt=6.2 | contactForce=1 | smoothedForce=0.9711 | hysteresis=0 | collisionType=shaft | penDepth=0.016 | localY=2.625
+[215] m03-contact | t=10070.2ms | frame=1560 | dt=6.1 | contactForce=1 | smoothedForce=0.9997 | hysteresis=0 | collisionType=shaft | penDepth=0.0185 | localY=2.625
+[216] m03-contact | t=10100.4ms | frame=1565 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.02 | localY=2.625
+[217] m03-contact | t=10130.6ms | frame=1570 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0223 | localY=2.625
+[218] m03-collision | t=10136.8ms | obj=地面 | material=default | distance=2.63 | cause=slide
+[219] m03-contact | t=10161.1ms | frame=1575 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0226 | localY=2.625
+[220] m03-contact | t=10191.4ms | frame=1580 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0251 | localY=2.625
+[221] m03-contact | t=10221.6ms | frame=1585 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0272 | localY=2.625
+[222] m03-contact | t=10252.2ms | frame=1590 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0283 | localY=2.625
+[223] m03-contact | t=10282.3ms | frame=1595 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0344 | localY=2.625
+[224] m03-contact | t=10312.8ms | frame=1600 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0375 | localY=2.625
+[225] m03-contact | t=10343.0ms | frame=1605 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0384 | localY=2.625
+[226] m03-contact | t=10373.4ms | frame=1610 | dt=6.3 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0389 | localY=2.625
+[227] m03-contact | t=10403.7ms | frame=1615 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0375 | localY=2.625
+[228] m03-contact | t=10433.8ms | frame=1620 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0382 | localY=2.625
+[229] m03-collision | t=10440.0ms | obj=地面 | material=default | distance=2.63 | cause=slide
+[230] m03-contact | t=10464.1ms | frame=1625 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0375 | localY=2.625
+[231] m03-contact | t=10494.4ms | frame=1630 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0383 | localY=2.625
+[232] m03-contact-hysteresis | t=10518.9ms | forceBeforeDecay=1 | threshold=5
+[233] m03-contact-end | t=10542.9ms | forceAtEnd=0.0625 | smoothedForce=0.0625 | hysteresisFrames=5
+[234] m03-contact-start | t=10615.6ms | type=shaft | force=1 | penDepth=0.0252 | localY=1.875
+[235] m03-contact | t=10615.6ms | frame=1650 | dt=6.1 | contactForce=1 | smoothedForce=0.6 | hysteresis=0 | collisionType=shaft | penDepth=0.0252 | localY=1.875
+[236] m03-contact-hysteresis | t=10621.6ms | forceBeforeDecay=1 | threshold=5
+[237] m03-contact-resume | t=10627.9ms | type=shaft | hysteresisFrames=1 | force=0.2638
+[238] m03-contact | t=10645.9ms | frame=1655 | dt=5.9 | contactForce=0.9269 | smoothedForce=0.8119 | hysteresis=0 | collisionType=shaft | penDepth=0.0139 | localY=1.875
+[239] m03-contact | t=10676.5ms | frame=1660 | dt=6.2 | contactForce=1 | smoothedForce=0.9981 | hysteresis=0 | collisionType=shaft | penDepth=0.0205 | localY=1.875
+[240] m03-contact | t=10706.7ms | frame=1665 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0223 | localY=1.875
+[241] m03-contact | t=10736.8ms | frame=1670 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0226 | localY=1.875
+[242] m03-collision | t=10742.9ms | obj=地面 | material=default | distance=1.88 | cause=slide
+[243] m03-contact | t=10767.1ms | frame=1675 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0229 | localY=1.875
+[244] m03-contact | t=10797.4ms | frame=1680 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0233 | localY=1.875
+[245] m03-contact | t=10827.7ms | frame=1685 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0236 | localY=1.875
+[246] m03-contact | t=10858.2ms | frame=1690 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0241 | localY=1.875
+[247] m03-contact | t=10888.4ms | frame=1695 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0239 | localY=1.875
+[248] m03-contact | t=10918.7ms | frame=1700 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0238 | localY=1.875
+[249] m03-contact | t=10948.8ms | frame=1705 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0239 | localY=1.875
+[250] m03-contact | t=10979.1ms | frame=1710 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.024 | localY=1.875
+[251] m03-contact | t=11009.5ms | frame=1715 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0326 | localY=1.875
+[252] m03-contact-hysteresis | t=11021.5ms | forceBeforeDecay=1 | threshold=5
+[253] m03-contact-end | t=11045.9ms | forceAtEnd=0.0625 | smoothedForce=0.0625 | hysteresisFrames=5
+[254] m03-idle | t=11161.0ms | frame=1740 | dt=6.1 | hysteresis=24 | contactForce=0
+[255] m03-collision | t=11258.3ms | obj=地面 | material=default | distance=1.88 | cause=slide
+[256] m03-contact-start | t=11258.3ms | type=shaft | force=1 | penDepth=0.029 | localY=1.875
+[257] m03-contact | t=11282.3ms | frame=1760 | dt=6 | contactForce=0.7534 | smoothedForce=0.8418 | hysteresis=0 | collisionType=shaft | penDepth=0.0113 | localY=1.875
+[258] m03-contact-hysteresis | t=11300.4ms | forceBeforeDecay=0.0766 | threshold=5
+[259] m03-contact-end | t=11324.6ms | forceAtEnd=0.0048 | smoothedForce=0.0168 | hysteresisFrames=5
+[260] m03-contact-start | t=11379.2ms | type=shaft | force=0.7328 | penDepth=0.011 | localY=2.25
+[261] m03-contact-hysteresis | t=11403.4ms | forceBeforeDecay=0.3245 | threshold=5
+[262] m03-contact-end | t=11427.8ms | forceAtEnd=0.0203 | smoothedForce=0.0334 | hysteresisFrames=5
+[263] m03-contact-start | t=11458.1ms | type=shaft | force=1 | penDepth=0.0258 | localY=2.625
+[264] m03-contact | t=11464.1ms | frame=1790 | dt=6 | contactForce=1 | smoothedForce=0.84 | hysteresis=0 | collisionType=shaft | penDepth=0.0375 | localY=2.625
+[265] m03-contact-hysteresis | t=11482.2ms | forceBeforeDecay=0.5247 | threshold=5
+[266] m03-contact-end | t=11506.6ms | forceAtEnd=0.0328 | smoothedForce=0.0431 | hysteresisFrames=5
+[267] m03-collision | t=11524.6ms | obj=地面 | material=default | distance=2.99 | cause=tip
+[268] m03-contact-start | t=11524.7ms | type=tip | force=0.7751 | pen=0.0349 | obj=地面
+[269] m03-contact | t=11524.7ms | frame=1800 | dt=6 | contactForce=0.7751 | smoothedForce=0.4655 | hysteresis=0 | collisionType=tip | penetration=0.0349 | obj=地面
+[270] m03-contact-hysteresis | t=11530.6ms | forceBeforeDecay=0.7751 | threshold=5
+[271] m03-contact-end | t=11554.9ms | forceAtEnd=0.0484 | smoothedForce=0.0291 | hysteresisFrames=5
+[272] m03-idle | t=11888.2ms | frame=1860 | dt=6.1 | hysteresis=60 | contactForce=0
+[273] m03-collision | t=12215.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[274] m03-contact-start | t=12215.7ms | type=shaft | force=0.0794 | penDepth=0.0012 | localY=2.25
+[275] m03-contact-hysteresis | t=12221.5ms | forceBeforeDecay=0.0794 | threshold=5
+[276] m03-contact-resume | t=12239.9ms | type=shaft | hysteresisFrames=3 | force=0.0696
+[277] m03-contact | t=12251.9ms | frame=1920 | dt=6 | contactForce=0.1398 | smoothedForce=0.1172 | hysteresis=0 | collisionType=shaft | penDepth=0.0021 | localY=2.25
+[278] m03-contact | t=12282.2ms | frame=1925 | dt=6.1 | contactForce=0.2477 | smoothedForce=0.2316 | hysteresis=0 | collisionType=shaft | penDepth=0.0037 | localY=2.25
+[279] m03-contact | t=12312.5ms | frame=1930 | dt=6.1 | contactForce=0.2336 | smoothedForce=0.2341 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=2.25
+[280] m03-contact | t=12342.8ms | frame=1935 | dt=6.2 | contactForce=0.2331 | smoothedForce=0.232 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=2.25
+[281] m03-contact | t=12373.1ms | frame=1940 | dt=6.1 | contactForce=0.2307 | smoothedForce=0.2303 | hysteresis=0 | collisionType=shaft | penDepth=0.0035 | localY=2.25
+[282] m03-contact | t=12403.3ms | frame=1945 | dt=6 | contactForce=0.2292 | smoothedForce=0.23 | hysteresis=0 | collisionType=shaft | penDepth=0.0034 | localY=2.25
+[283] m03-contact | t=12433.7ms | frame=1950 | dt=6.1 | contactForce=0.2615 | smoothedForce=0.2484 | hysteresis=0 | collisionType=shaft | penDepth=0.0039 | localY=2.25
+[284] m03-contact | t=12464.0ms | frame=1955 | dt=5.8 | contactForce=0.3295 | smoothedForce=0.3189 | hysteresis=0 | collisionType=shaft | penDepth=0.0049 | localY=2.25
+[285] m03-contact | t=12494.3ms | frame=1960 | dt=6.1 | contactForce=0.3658 | smoothedForce=0.3566 | hysteresis=0 | collisionType=shaft | penDepth=0.0055 | localY=2.25
+[286] m03-collision | t=12518.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[287] m03-contact | t=12524.5ms | frame=1965 | dt=6.1 | contactForce=0.4128 | smoothedForce=0.4053 | hysteresis=0 | collisionType=shaft | penDepth=0.0062 | localY=2.25
+[288] m03-contact | t=12554.8ms | frame=1970 | dt=6.1 | contactForce=0.4675 | smoothedForce=0.4633 | hysteresis=0 | collisionType=shaft | penDepth=0.007 | localY=2.25
+[289] m03-contact | t=12585.1ms | frame=1975 | dt=6 | contactForce=0.4244 | smoothedForce=0.4267 | hysteresis=0 | collisionType=shaft | penDepth=0.0064 | localY=2.25
+[290] m03-contact | t=12615.7ms | frame=1980 | dt=5.9 | contactForce=0.427 | smoothedForce=0.4353 | hysteresis=0 | collisionType=shaft | penDepth=0.0064 | localY=2.25
+[291] m03-contact | t=12645.7ms | frame=1985 | dt=5.9 | contactForce=0.4437 | smoothedForce=0.4481 | hysteresis=0 | collisionType=shaft | penDepth=0.0067 | localY=2.25
+[292] m03-contact | t=12676.1ms | frame=1990 | dt=6.1 | contactForce=0.4843 | smoothedForce=0.4769 | hysteresis=0 | collisionType=shaft | penDepth=0.0073 | localY=2.25
+[293] m03-contact | t=12706.5ms | frame=1995 | dt=6.1 | contactForce=0.5 | smoothedForce=0.5037 | hysteresis=0 | collisionType=shaft | penDepth=0.0075 | localY=2.25
+[294] m03-contact | t=12736.9ms | frame=2000 | dt=6 | contactForce=0.5271 | smoothedForce=0.5212 | hysteresis=0 | collisionType=shaft | penDepth=0.0079 | localY=2.25
+[295] m03-contact | t=12767.0ms | frame=2005 | dt=6 | contactForce=0.5524 | smoothedForce=0.5461 | hysteresis=0 | collisionType=shaft | penDepth=0.0083 | localY=2.25
+[296] m03-contact | t=12797.4ms | frame=2010 | dt=6.1 | contactForce=0.5916 | smoothedForce=0.596 | hysteresis=0 | collisionType=shaft | penDepth=0.0089 | localY=2.25
+[297] m03-collision | t=12821.5ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[298] m03-contact | t=12827.6ms | frame=2015 | dt=6.2 | contactForce=0.5843 | smoothedForce=0.5873 | hysteresis=0 | collisionType=shaft | penDepth=0.0088 | localY=2.25
+[299] m03-contact | t=12857.9ms | frame=2020 | dt=6 | contactForce=0.5663 | smoothedForce=0.5684 | hysteresis=0 | collisionType=shaft | penDepth=0.0085 | localY=2.25
+[300] m03-contact | t=12888.4ms | frame=2025 | dt=6.2 | contactForce=0.6162 | smoothedForce=0.6039 | hysteresis=0 | collisionType=shaft | penDepth=0.0092 | localY=2.25
+[301] m03-contact | t=12918.7ms | frame=2030 | dt=6.3 | contactForce=0.6421 | smoothedForce=0.64 | hysteresis=0 | collisionType=shaft | penDepth=0.0096 | localY=2.25
+[302] m03-contact | t=12948.9ms | frame=2035 | dt=6 | contactForce=0.7377 | smoothedForce=0.7209 | hysteresis=0 | collisionType=shaft | penDepth=0.0111 | localY=2.25
+[303] m03-contact | t=12979.4ms | frame=2040 | dt=6 | contactForce=0.7068 | smoothedForce=0.7171 | hysteresis=0 | collisionType=shaft | penDepth=0.0106 | localY=2.25
+[304] m03-contact | t=13009.6ms | frame=2045 | dt=6.2 | contactForce=0.698 | smoothedForce=0.7 | hysteresis=0 | collisionType=shaft | penDepth=0.0105 | localY=2.25
+[305] m03-contact | t=13040.6ms | frame=2050 | dt=6.2 | contactForce=0.7272 | smoothedForce=0.7167 | hysteresis=0 | collisionType=shaft | penDepth=0.0109 | localY=2.25
+[306] m03-contact | t=13070.3ms | frame=2055 | dt=6.2 | contactForce=0.707 | smoothedForce=0.7065 | hysteresis=0 | collisionType=shaft | penDepth=0.0106 | localY=2.25
+[307] m03-contact | t=13100.5ms | frame=2060 | dt=6.1 | contactForce=0.7169 | smoothedForce=0.712 | hysteresis=0 | collisionType=shaft | penDepth=0.0108 | localY=2.25
+[308] m03-collision | t=13124.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[309] m03-contact | t=13130.6ms | frame=2065 | dt=5.9 | contactForce=0.7273 | smoothedForce=0.7333 | hysteresis=0 | collisionType=shaft | penDepth=0.0109 | localY=2.25
+[310] m03-contact | t=13161.1ms | frame=2070 | dt=6.2 | contactForce=0.7813 | smoothedForce=0.7695 | hysteresis=0 | collisionType=shaft | penDepth=0.0117 | localY=2.25
+[311] m03-contact | t=13191.2ms | frame=2075 | dt=5.9 | contactForce=0.7771 | smoothedForce=0.7758 | hysteresis=0 | collisionType=shaft | penDepth=0.0117 | localY=2.25
+[312] m03-contact | t=13221.4ms | frame=2080 | dt=6 | contactForce=0.7949 | smoothedForce=0.8002 | hysteresis=0 | collisionType=shaft | penDepth=0.0119 | localY=2.25
+[313] m03-contact | t=13251.8ms | frame=2085 | dt=6.1 | contactForce=0.8031 | smoothedForce=0.803 | hysteresis=0 | collisionType=shaft | penDepth=0.012 | localY=2.25
+[314] m03-contact | t=13282.1ms | frame=2090 | dt=6 | contactForce=0.8319 | smoothedForce=0.8251 | hysteresis=0 | collisionType=shaft | penDepth=0.0125 | localY=2.25
+[315] m03-contact | t=13312.4ms | frame=2095 | dt=5.8 | contactForce=0.8189 | smoothedForce=0.8293 | hysteresis=0 | collisionType=shaft | penDepth=0.0123 | localY=2.25
+[316] m03-contact | t=13342.7ms | frame=2100 | dt=6.1 | contactForce=0.8676 | smoothedForce=0.8577 | hysteresis=0 | collisionType=shaft | penDepth=0.013 | localY=2.25
+[317] m03-contact | t=13373.1ms | frame=2105 | dt=6 | contactForce=0.8739 | smoothedForce=0.8792 | hysteresis=0 | collisionType=shaft | penDepth=0.0131 | localY=2.25
+[318] m03-contact | t=13403.4ms | frame=2110 | dt=6.1 | contactForce=0.9217 | smoothedForce=0.9144 | hysteresis=0 | collisionType=shaft | penDepth=0.0138 | localY=2.25
+[319] m03-collision | t=13427.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[320] m03-contact | t=13433.6ms | frame=2115 | dt=6.1 | contactForce=0.9362 | smoothedForce=0.9278 | hysteresis=0 | collisionType=shaft | penDepth=0.014 | localY=2.25
+[321] m03-contact | t=13463.9ms | frame=2120 | dt=6.1 | contactForce=0.9626 | smoothedForce=0.9556 | hysteresis=0 | collisionType=shaft | penDepth=0.0144 | localY=2.25
+[322] m03-contact | t=13494.3ms | frame=2125 | dt=6.2 | contactForce=0.9731 | smoothedForce=0.9593 | hysteresis=0 | collisionType=shaft | penDepth=0.0146 | localY=2.25
+[323] m03-contact | t=13524.5ms | frame=2130 | dt=5.9 | contactForce=0.9919 | smoothedForce=0.9909 | hysteresis=0 | collisionType=shaft | penDepth=0.0149 | localY=2.25
+[324] m03-contact | t=13554.8ms | frame=2135 | dt=6.1 | contactForce=1 | smoothedForce=0.9999 | hysteresis=0 | collisionType=shaft | penDepth=0.0153 | localY=2.25
+[325] m03-contact | t=13585.1ms | frame=2140 | dt=6.1 | contactForce=0.9891 | smoothedForce=0.9905 | hysteresis=0 | collisionType=shaft | penDepth=0.0148 | localY=2.25
+[326] m03-contact | t=13615.5ms | frame=2145 | dt=6.1 | contactForce=0.9891 | smoothedForce=0.9882 | hysteresis=0 | collisionType=shaft | penDepth=0.0148 | localY=2.25
+[327] m03-contact | t=13645.7ms | frame=2150 | dt=6.1 | contactForce=0.981 | smoothedForce=0.9797 | hysteresis=0 | collisionType=shaft | penDepth=0.0147 | localY=2.25
+[328] m03-contact | t=13676.1ms | frame=2155 | dt=6.1 | contactForce=0.9982 | smoothedForce=0.9934 | hysteresis=0 | collisionType=shaft | penDepth=0.015 | localY=2.25
+[329] m03-contact | t=13706.4ms | frame=2160 | dt=6 | contactForce=1 | smoothedForce=0.9995 | hysteresis=0 | collisionType=shaft | penDepth=0.0153 | localY=2.25
+[330] m03-collision | t=13730.7ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[331] m03-contact | t=13736.6ms | frame=2165 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0161 | localY=2.25
+[332] m03-contact | t=13767.0ms | frame=2170 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0155 | localY=2.25
+[333] m03-contact | t=13797.4ms | frame=2175 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0159 | localY=2.25
+[334] m03-contact | t=13827.9ms | frame=2180 | dt=6.3 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0167 | localY=2.25
+[335] m03-contact | t=13858.0ms | frame=2185 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0165 | localY=2.25
+[336] m03-contact | t=13888.3ms | frame=2190 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0169 | localY=2.25
+[337] m03-contact | t=13918.4ms | frame=2195 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0181 | localY=2.25
+[338] m03-contact | t=13948.9ms | frame=2200 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0187 | localY=2.25
+[339] m03-contact | t=13979.1ms | frame=2205 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0191 | localY=2.25
+[340] m03-contact | t=14009.4ms | frame=2210 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.019 | localY=2.25
+[341] m03-collision | t=14033.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[342] m03-contact | t=14040.0ms | frame=2215 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0189 | localY=2.25
+[343] m03-contact | t=14069.9ms | frame=2220 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0192 | localY=2.25
+[344] m03-contact | t=14100.6ms | frame=2225 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0194 | localY=2.25
+[345] m03-contact | t=14130.6ms | frame=2230 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0193 | localY=2.25
+[346] m03-contact | t=14161.0ms | frame=2235 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0201 | localY=2.25
+[347] m03-contact | t=14191.4ms | frame=2240 | dt=6.3 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0207 | localY=2.25
+[348] m03-contact | t=14221.5ms | frame=2245 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0208 | localY=2.25
+[349] m03-contact | t=14251.8ms | frame=2250 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.021 | localY=2.25
+[350] m03-contact | t=14282.4ms | frame=2255 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0215 | localY=2.25
+[351] m03-contact | t=14312.4ms | frame=2260 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0217 | localY=2.25
+[352] m03-collision | t=14336.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[353] m03-contact | t=14342.6ms | frame=2265 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0224 | localY=2.25
+[354] m03-contact | t=14373.2ms | frame=2270 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0231 | localY=2.25
+[355] m03-contact | t=14403.3ms | frame=2275 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0239 | localY=2.25
+[356] m03-contact | t=14433.8ms | frame=2280 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0242 | localY=2.25
+[357] m03-contact | t=14463.9ms | frame=2285 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0236 | localY=2.25
+[358] m03-contact | t=14494.5ms | frame=2290 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0244 | localY=2.25
+[359] m03-contact | t=14524.8ms | frame=2295 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0248 | localY=2.25
+[360] m03-contact | t=14554.9ms | frame=2300 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0248 | localY=2.25
+[361] m03-contact | t=14585.1ms | frame=2305 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0254 | localY=2.25
+[362] m03-contact | t=14615.4ms | frame=2310 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0253 | localY=2.25
+[363] m03-collision | t=14639.8ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[364] m03-contact | t=14645.7ms | frame=2315 | dt=5.9 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0254 | localY=2.25
+[365] m03-contact | t=14676.1ms | frame=2320 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0261 | localY=2.25
+[366] m03-contact | t=14706.5ms | frame=2325 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0268 | localY=2.25
+[367] m03-contact | t=14736.7ms | frame=2330 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0282 | localY=2.25
+[368] m03-contact | t=14767.0ms | frame=2335 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0285 | localY=2.25
+[369] m03-contact | t=14797.2ms | frame=2340 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0292 | localY=2.25
+[370] m03-contact | t=14827.6ms | frame=2345 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0302 | localY=2.25
+[371] m03-contact | t=14858.1ms | frame=2350 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0309 | localY=2.25
+[372] m03-contact | t=14888.2ms | frame=2355 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0318 | localY=2.25
+[373] m03-contact | t=14918.4ms | frame=2360 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0325 | localY=2.25
+[374] m03-collision | t=14942.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[375] m03-contact | t=14948.7ms | frame=2365 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0328 | localY=2.25
+[376] m03-contact | t=14979.1ms | frame=2370 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0331 | localY=2.25
+[377] m03-contact | t=15009.4ms | frame=2375 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0333 | localY=2.25
+[378] m03-contact | t=15039.9ms | frame=2380 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0331 | localY=2.25
+[379] m03-contact | t=15069.8ms | frame=2385 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0338 | localY=2.25
+[380] m03-contact | t=15100.3ms | frame=2390 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0348 | localY=2.25
+[381] m03-contact | t=15130.5ms | frame=2395 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0355 | localY=2.25
+[382] m03-contact | t=15161.0ms | frame=2400 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0376 | localY=2.25
+[383] m03-contact | t=15191.2ms | frame=2405 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0376 | localY=2.25
+[384] m03-contact | t=15221.4ms | frame=2410 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0371 | localY=2.25
+[385] m03-collision | t=15245.6ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[386] m03-contact | t=15251.9ms | frame=2415 | dt=6.3 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0372 | localY=2.25
+[387] m03-contact | t=15282.1ms | frame=2420 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0365 | localY=2.25
+[388] m03-contact | t=15312.4ms | frame=2425 | dt=6 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0356 | localY=2.25
+[389] m03-contact | t=15342.7ms | frame=2430 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0308 | localY=2.25
+[390] m03-contact | t=15373.0ms | frame=2435 | dt=6.1 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0238 | localY=2.25
+[391] m03-contact | t=15403.5ms | frame=2440 | dt=6.2 | contactForce=1 | smoothedForce=1 | hysteresis=0 | collisionType=shaft | penDepth=0.0193 | localY=2.25
+[392] m03-contact | t=15433.6ms | frame=2445 | dt=5.6 | contactForce=0.8223 | smoothedForce=0.8934 | hysteresis=0 | collisionType=shaft | penDepth=0.0123 | localY=2.25
+[393] m03-contact | t=15464.0ms | frame=2450 | dt=6.1 | contactForce=0.8955 | smoothedForce=0.8507 | hysteresis=0 | collisionType=shaft | penDepth=0.0134 | localY=2.25
+[394] m03-contact | t=15494.3ms | frame=2455 | dt=6.2 | contactForce=0.59 | smoothedForce=0.5931 | hysteresis=0 | collisionType=shaft | penDepth=0.0089 | localY=2.25
+[395] m03-contact | t=15524.6ms | frame=2460 | dt=6.1 | contactForce=0.6255 | smoothedForce=0.6099 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=2.25
+[396] m03-collision | t=15548.7ms | obj=金属管B | material=metal | distance=2.25 | cause=slide
+[397] m03-contact | t=15554.7ms | frame=2465 | dt=6.1 | contactForce=0.656 | smoothedForce=0.6413 | hysteresis=0 | collisionType=shaft | penDepth=0.0098 | localY=2.25
+[398] m03-contact-hysteresis | t=15567.0ms | forceBeforeDecay=0.678 | threshold=5
+[399] m03-contact-resume | t=15585.2ms | type=shaft | hysteresisFrames=3 | force=0.5579
+[400] m03-contact | t=15585.2ms | frame=2470 | dt=6.1 | contactForce=0.5579 | smoothedForce=0.3679 | hysteresis=0 | collisionType=shaft | penDepth=0.0084 | localY=2.25
+[401] m03-contact-hysteresis | t=15591.3ms | forceBeforeDecay=0.5579 | threshold=5
+[402] m03-contact-end | t=15615.4ms | forceAtEnd=0.0349 | smoothedForce=0.023 | hysteresisFrames=5
+[403] m03-idle | t=15888.5ms | frame=2520 | dt=6.1 | hysteresis=50 | contactForce=0
+[404] m03-collision | t=16130.4ms | obj=金属管B | material=metal | distance=2.63 | cause=slide
+[405] m03-contact-start | t=16130.5ms | type=shaft | force=0.6988 | penDepth=0.0105 | localY=2.625
+[406] m03-contact | t=16130.5ms | frame=2560 | dt=6 | contactForce=0.6988 | smoothedForce=0.4193 | hysteresis=0 | collisionType=shaft | penDepth=0.0105 | localY=2.625
+[407] m03-contact-hysteresis | t=16136.6ms | forceBeforeDecay=0.6988 | threshold=5
+[408] m03-contact-resume | t=16142.7ms | type=shaft | hysteresisFrames=1 | force=0.1025
+[409] m03-contact | t=16160.8ms | frame=2565 | dt=6 | contactForce=0.4837 | smoothedForce=0.4218 | hysteresis=0 | collisionType=shaft | penDepth=0.0073 | localY=2.625
+[410] m03-contact | t=16191.3ms | frame=2570 | dt=6 | contactForce=0.6472 | smoothedForce=0.6295 | hysteresis=0 | collisionType=shaft | penDepth=0.0097 | localY=2.625
+[411] m03-contact | t=16221.4ms | frame=2575 | dt=6 | contactForce=0.6356 | smoothedForce=0.6431 | hysteresis=0 | collisionType=shaft | penDepth=0.0095 | localY=2.625
+[412] m03-contact | t=16251.7ms | frame=2580 | dt=6.1 | contactForce=0.6243 | smoothedForce=0.6249 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=2.625
+[413] m03-contact | t=16282.0ms | frame=2585 | dt=6.1 | contactForce=0.6217 | smoothedForce=0.6208 | hysteresis=0 | collisionType=shaft | penDepth=0.0093 | localY=2.625
+[414] m03-contact | t=16312.3ms | frame=2590 | dt=6.2 | contactForce=0.626 | smoothedForce=0.6211 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=2.625
+[415] m03-contact | t=16342.7ms | frame=2595 | dt=6.1 | contactForce=0.6218 | smoothedForce=0.6211 | hysteresis=0 | collisionType=shaft | penDepth=0.0093 | localY=2.625
+[416] m03-contact | t=16372.8ms | frame=2600 | dt=6.1 | contactForce=0.6212 | smoothedForce=0.62 | hysteresis=0 | collisionType=shaft | penDepth=0.0093 | localY=2.625
+[417] m03-contact | t=16403.2ms | frame=2605 | dt=6.1 | contactForce=0.6212 | smoothedForce=0.6199 | hysteresis=0 | collisionType=shaft | penDepth=0.0093 | localY=2.625
+[418] m03-collision | t=16433.5ms | obj=金属管B | material=metal | distance=2.63 | cause=slide
+[419] m03-contact | t=16433.5ms | frame=2610 | dt=6.1 | contactForce=0.6217 | smoothedForce=0.6208 | hysteresis=0 | collisionType=shaft | penDepth=0.0093 | localY=2.625
+[420] m03-contact | t=16463.8ms | frame=2615 | dt=6.2 | contactForce=0.6263 | smoothedForce=0.6215 | hysteresis=0 | collisionType=shaft | penDepth=0.0094 | localY=2.625
+[421] m03-contact | t=16494.0ms | frame=2620 | dt=6 | contactForce=0.655 | smoothedForce=0.6566 | hysteresis=0 | collisionType=shaft | penDepth=0.0098 | localY=2.625
+[422] m03-contact-hysteresis | t=16524.6ms | forceBeforeDecay=0.6666 | threshold=5
+[423] m03-contact-resume | t=16542.5ms | type=shaft | hysteresisFrames=3 | force=1
+[424] m03-contact-hysteresis | t=16548.5ms | forceBeforeDecay=1 | threshold=5
+[425] m03-contact-end | t=16572.9ms | forceAtEnd=0.0625 | smoothedForce=0.0396 | hysteresisFrames=5
+[426] m03-idle | t=16615.2ms | frame=2640 | dt=6.1 | hysteresis=12 | contactForce=0
+[427] m03-idle | t=16978.7ms | frame=2700 | dt=6 | hysteresis=72 | contactForce=0
+[428] m03-idle | t=17342.5ms | frame=2760 | dt=6 | hysteresis=132 | contactForce=0
+[429] m03-idle | t=17706.1ms | frame=2820 | dt=6.1 | hysteresis=192 | contactForce=0
+[430] m03-idle | t=18069.8ms | frame=2880 | dt=6.2 | hysteresis=252 | contactForce=0
+[431] m03-idle | t=18433.5ms | frame=2940 | dt=6.2 | hysteresis=312 | contactForce=0
+[432] m03-idle | t=18797.0ms | frame=3000 | dt=6.2 | hysteresis=372 | contactForce=0
+[433] m03-idle | t=19160.7ms | frame=3060 | dt=6 | hysteresis=432 | contactForce=0
+[434] m03-idle | t=19524.6ms | frame=3120 | dt=6.2 | hysteresis=492 | contactForce=0
+[435] m03-idle | t=19887.9ms | frame=3180 | dt=6.1 | hysteresis=552 | contactForce=0
+[436] m03-idle | t=20251.5ms | frame=3240 | dt=6.1 | hysteresis=612 | contactForce=0
+[437] m03-idle | t=20615.0ms | frame=3300 | dt=5.9 | hysteresis=672 | contactForce=0
+[438] m03-idle | t=20978.7ms | frame=3360 | dt=6.3 | hysteresis=732 | contactForce=0
+[439] m03-idle | t=21342.3ms | frame=3420 | dt=6.1 | hysteresis=792 | contactForce=0
+[440] m03-idle | t=21706.1ms | frame=3480 | dt=6 | hysteresis=852 | contactForce=0
+[441] m03-idle | t=22069.5ms | frame=3540 | dt=5.9 | hysteresis=912 | contactForce=0
+[442] m03-idle | t=22433.3ms | frame=3600 | dt=5.9 | hysteresis=972 | contactForce=0
+[443] m03-idle | t=22797.2ms | frame=3660 | dt=6.1 | hysteresis=1032 | contactForce=0
+[444] m03-idle | t=23160.5ms | frame=3720 | dt=6 | hysteresis=1092 | contactForce=0
+[445] m03-idle | t=23542.4ms | frame=3780 | dt=6.1 | hysteresis=1152 | contactForce=0
+[446] m03-idle | t=23906.3ms | frame=3840 | dt=6.1 | hysteresis=1212 | contactForce=0
+[447] m03-idle | t=24269.4ms | frame=3900 | dt=6.2 | hysteresis=1272 | contactForce=0
+[448] m03-idle | t=24633.3ms | frame=3960 | dt=6.1 | hysteresis=1332 | contactForce=0
+[449] m03-idle | t=24996.6ms | frame=4020 | dt=6.1 | hysteresis=1392 | contactForce=0
+[450] m03-idle | t=25470.6ms | frame=4080 | dt=7.8 | hysteresis=1452 | contactForce=0
+[451] m03-idle | t=25969.7ms | frame=4140 | dt=7.8 | hysteresis=1512 | contactForce=0
+[452] m03-idle | t=26474.4ms | frame=4200 | dt=8.7 | hysteresis=1572 | contactForce=0
+[453] m03-idle | t=27062.9ms | frame=4260 | dt=12 | hysteresis=1632 | contactForce=0
+[454] m03-idle | t=27438.4ms | frame=4320 | dt=6.2 | hysteresis=1692 | contactForce=0
+[455] m03-idle | t=27801.9ms | frame=4380 | dt=6.3 | hysteresis=1752 | contactForce=0

@@ -71,7 +71,7 @@ class CaneSystem {
     this.maxAngularVelocity = options.maxAngularVelocity || 15.0; // 最大角速度 (rad/s) — v4.1: 8→15
     this.slerpSmooth = options.slerpSmooth || 0.55;            // slerp 平滑因子 — v4.1: 0.4→0.55
     this.pivotDamping = options.pivotDamping || 0.7;          // 支点旋转阻尼
-    this.tipPushMaxAngle = options.tipPushMaxAngle || 0.25;   // 单帧杖尖碰撞最大推出角度(rad) — v4.1 新增
+    this.tipPushMaxAngle = options.tipPushMaxAngle || 0.15;   // 单帧杖尖碰撞最大推出角度(rad) — v4.4: 0.25→0.15 减少震荡
 
     // ── 杖身采样点数 ──
     this.shaftSamples = options.shaftSamples || 8;
@@ -148,8 +148,9 @@ class CaneSystem {
     this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
 
     // ── 接触状态滞回（v4.2 新增，解决帧间抖动）──
+    // v4.4: 阈值 3→5，延长滞回窗口以进一步减少帧间状态振荡
     this._contactHysteresis = 0;       // 连续无碰撞帧数计数器
-    this._contactHysteresisThreshold = 3;  // 连续N帧无碰撞后才清空contactPoint
+    this._contactHysteresisThreshold = 5;  // 连续N帧无碰撞后才清空contactPoint
     this._smoothedContactForce = 0;    // 帧间平滑后的接触力度
 
     // ── 诊断日志配置 ──
@@ -164,7 +165,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v4.2 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v4.5 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -400,10 +401,11 @@ class CaneSystem {
     // Step 6: 有效长度更新
     // ═══════════════════════════════════════════
     //
-    // v4.3: 只在杖尖碰撞（tipCollision）时截断有效长度。
-    // 杖身支点碰撞（shaftPivot）是侧面接触，不应导致盲杖缩短——
-    // 否则杖身碰到圆管/桌边等侧面物体会出现不符合物理的缩短现象。
-    if (!this._isAnimating && tipCollision) {
+    // v4.4: 支点约束优先 — 当杖身碰到物体（shaftPivot）时，
+    // 即使同时有杖尖碰撞（tipCollision），也不截断有效长度。
+    // 杖身支点碰撞是侧面接触，应产生"卡住"效果而非"缩短"效果。
+    // 只有在纯杖尖碰撞（无支点）时才截断有效长度。
+    if (!this._isAnimating && tipCollision && !shaftPivot) {
       this._updateEffectiveLength(physicsDir, handPos);
     } else if (!this._isAnimating && !tipCollision) {
       // 无杖尖碰撞时，将有效长度平滑恢复到基础长度
@@ -418,6 +420,20 @@ class CaneSystem {
           `[M03-DIAG] _updateEffectiveLength: RECOVER ` +
           `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
           `(target=${this._length.toFixed(3)}m)`
+        );
+      }
+    } else if (!this._isAnimating && shaftPivot) {
+      // v4.4: 有杖身支点时，不截断有效长度，但允许从之前被截断的状态中恢复
+      const prevEffective = this._effectiveLength;
+      this._effectiveLength += (this._length - this._effectiveLength) * 0.15;  // 慢速恢复
+      if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
+        this._effectiveLength = this._length;
+      }
+      if (this._diagEnabled && this._diagVerbose && Math.abs(this._effectiveLength - prevEffective) > 0.005) {
+        console.log(
+          `[M03-DIAG] _updateEffectiveLength: PIVOT-RECOVER ` +
+          `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
+          `(shaftPivot at y=${shaftPivot.localY.toFixed(3)}m)`
         );
       }
     }
@@ -530,6 +546,9 @@ class CaneSystem {
           params.penDepth = +ctx.shaftPivot.penDepth.toFixed(4);
           params.localY = +ctx.shaftPivot.localY.toFixed(3);
         }
+        // v4.5: 新增有效长度状态（帮助诊断缩短/穿模问题）
+        params.effectiveLength = +this._effectiveLength.toFixed(3);
+        params.isAgainstWall = this._isAgainstWall;
         DiagLogger.log('m03-contact', params);
       }
     }
@@ -788,7 +807,19 @@ class CaneSystem {
         `hits=[${diagHits.map(h=>`y:${h.localY}m pen:${h.pen}m`).join(', ')}]`);
     }
 
-    if (!bestPivot || bestPenDepth < 0.003) return null;
+    // v4.5: 每60帧打印支点检测摘要（非verbose模式也打印关键信息）
+    if (this._diagEnabled && !this._diagVerbose && this._diagFrameCount % 60 === 0 && bestPivot) {
+      console.log(
+        `[M03-DIAG] ShaftPivot detected: localY=${bestPivot.localY.toFixed(3)}m ` +
+        `penDepth=${bestPenDepth.toFixed(4)}m ` +
+        `obj="${bestPivot.hitObject?.name || '(unnamed)'}" ` +
+        `totalRadialHits=${diagHits.length}`
+      );
+    }
+
+    // v4.4: 降低阈值从 0.003→0.001，使杖身更容易触发支点检测（卡住效果）
+    // 原阈值 0.003(3mm) 在某些角度下达不到，导致支点未被检测到
+    if (!bestPivot || bestPenDepth < 0.001) return null;
     return bestPivot;
   }
 
@@ -839,11 +870,19 @@ class CaneSystem {
     if (Math.abs(rotSign) < 0.001) rotSign = 1;
     rotSign = rotSign > 0 ? 1 : -1;
 
-    // 旋转角度：基于穿透深度计算
-    // angle = atan(penDepth / pivotToTipLen) * damping
+    // v4.5: 旋转角度计算增强，解决穿模问题
+    // 原算法 atan2(penDepth / pivotToTipLen) 因为 pivotToTipLen 很大(~2m)
+    // 导致角度被极度稀释，旋转不足以阻止穿透。
+    // 新算法：使用放大系数确保推出力度与穿透深度成正比
     const pivotToTipLen = pivotToTip.length();
+    // 基础角度：penDepth 映射到合理的推出角度范围
+    // penDepth=0.001m → ~0.005rad, penDepth=0.01m → ~0.05rad
     const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
-    const rotAngle = rawAngle * this.pivotDamping;
+    // v4.5: 放大系数，pivotPushMultiplier=5 意味着 5 倍原始角度的推出力度
+    const pivotPushMultiplier = 5.0;
+    // 最小推出角度：确保即使 penDepth 很小也有足够的旋转来阻止穿透
+    const minPushAngle = 0.008;  // ~0.5°，基础防穿透角度
+    const rotAngle = Math.max(rawAngle * pivotPushMultiplier, minPushAngle);
 
     // 应用旋转
     const pivotRot = this._q.pivotRot.setFromAxisAngle(
@@ -855,16 +894,20 @@ class CaneSystem {
     const newTipPos = pivotPoint.clone().add(rotatedPivotToTip);
     const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
 
-    // [诊断]
-    if (this._diagEnabled && this._diagVerbose) {
-      console.log(
-        `[M03-DIAG] _resolvePivotConstraint: localY=${localY.toFixed(3)}m penDepth=${penDepth.toFixed(4)}m ` +
-        `pivotDist=${pivotDist.toFixed(3)}m pivotToTipLen=${pivotToTipLen.toFixed(3)}m ` +
-        `rawAngle=${rawAngle.toFixed(4)}rad rotAngle=${rotAngle.toFixed(4)}rad(${(rotAngle*57.3).toFixed(2)}°) ` +
-        `rotSign=${rotSign} ` +
-        `rotAxis=(${rotAxis.x.toFixed(3)},${rotAxis.y.toFixed(3)},${rotAxis.z.toFixed(3)}) ` +
-        `caneDir→newDir angle=${caneDir.angleTo(newDir).toFixed(4)}rad(${(caneDir.angleTo(newDir)*57.3).toFixed(2)}°)`
-      );
+    // [诊断] 支点约束旋转详情（关键日志，非verbose也打印）
+    if (this._diagEnabled) {
+      // 每 30 帧打印一次旋转详情，避免日志洪水
+      if (this._diagFrameCount % 30 === 0) {
+        console.log(
+          `[M03-DIAG] _resolvePivotConstraint: localY=${localY.toFixed(3)}m penDepth=${penDepth.toFixed(4)}m ` +
+          `pivotDist=${pivotDist.toFixed(3)}m pivotToTipLen=${pivotToTipLen.toFixed(3)}m ` +
+          `rawAngle=${rawAngle.toFixed(5)}rad ` +
+          `rotAngle=${rotAngle.toFixed(5)}rad(${(rotAngle*57.3).toFixed(2)}°) ` +
+          `multiplier=${pivotPushMultiplier} ` +
+          `rotSign=${rotSign} ` +
+          `caneDir→newDir Δ=${caneDir.angleTo(newDir).toFixed(5)}rad`
+        );
+      }
     }
 
     return newDir.clone();

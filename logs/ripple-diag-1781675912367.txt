@@ -1,0 +1,395 @@
+[1] demo     | t=2997.9ms | force=0.3919 | px=1.788 | py=0.780 | pz=2.207 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[2] trigger  | t=2998.2ms | mode=1 | force=0.3919 | initRadius=0.0788 | initScale=0.1182 | uWorldRadius=0.1182 | uAlpha=1.0
+[3] update   | t=2998.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=2.9982 | now=2.9982
+[4] demo     | t=3033.8ms | force=0.2074 | px=1.763 | py=0.780 | pz=2.219 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[5] trigger  | t=3034.0ms | mode=1 | force=0.2074 | initRadius=0.0511 | initScale=0.0767 | uWorldRadius=0.0767 | uAlpha=1.0
+[6] update   | t=3034.0ms | age=0.0001 | progress=0.0001 | alpha=0.0013 | uRadius=0.0001 | uWorldRadius=0.0001 | born=3.0339 | now=3.0340
+[7] demo     | t=3058.0ms | force=0.7716 | px=1.751 | py=0.780 | pz=2.229 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[8] trigger  | t=3058.0ms | mode=1 | force=0.7716 | initRadius=0.1357 | initScale=0.2036 | uWorldRadius=0.2036 | uAlpha=1.0
+[9] update   | t=3058.0ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.0580 | now=3.0580
+[10] demo     | t=3082.2ms | force=0.2047 | px=1.787 | py=0.780 | pz=2.226 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[11] trigger  | t=3082.3ms | mode=1 | force=0.2047 | initRadius=0.0507 | initScale=0.0760 | uWorldRadius=0.0760 | uAlpha=1.0
+[12] update   | t=3082.3ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.0823 | now=3.0823
+[13] demo     | t=3100.3ms | force=0.9480 | px=1.746 | py=0.780 | pz=2.237 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[14] trigger  | t=3100.4ms | mode=1 | force=0.9480 | initRadius=0.1622 | initScale=0.2433 | uWorldRadius=0.2433 | uAlpha=1.0
+[15] update   | t=3100.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.1004 | now=3.1004
+[16] demo     | t=3118.5ms | force=0.3804 | px=1.744 | py=0.780 | pz=2.235 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[17] trigger  | t=3118.5ms | mode=1 | force=0.3804 | initRadius=0.0771 | initScale=0.1156 | uWorldRadius=0.1156 | uAlpha=1.0
+[18] update   | t=3118.5ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.1185 | now=3.1185
+[19] demo     | t=3142.7ms | force=0.2166 | px=1.785 | py=0.780 | pz=2.230 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[20] trigger  | t=3142.7ms | mode=1 | force=0.2166 | initRadius=0.0525 | initScale=0.0787 | uWorldRadius=0.0787 | uAlpha=1.0
+[21] update   | t=3142.7ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.1427 | now=3.1427
+[22] demo     | t=3160.8ms | force=0.9138 | px=1.745 | py=0.780 | pz=2.239 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[23] trigger  | t=3160.8ms | mode=1 | force=0.9138 | initRadius=0.1571 | initScale=0.2356 | uWorldRadius=0.2356 | uAlpha=1.0
+[24] update   | t=3160.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.1608 | now=3.1608
+[25] demo     | t=3179.2ms | force=0.3969 | px=1.744 | py=0.780 | pz=2.237 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[26] trigger  | t=3179.3ms | mode=1 | force=0.3969 | initRadius=0.0795 | initScale=0.1193 | uWorldRadius=0.1193 | uAlpha=1.0
+[27] update   | t=3179.3ms | age=0.0001 | progress=0.0001 | alpha=0.0013 | uRadius=0.0001 | uWorldRadius=0.0001 | born=3.1792 | now=3.1793
+[28] demo     | t=3203.3ms | force=0.3067 | px=1.781 | py=0.780 | pz=2.233 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[29] trigger  | t=3203.4ms | mode=1 | force=0.3067 | initRadius=0.0660 | initScale=0.0990 | uWorldRadius=0.0990 | uAlpha=1.0
+[30] update   | t=3203.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.2034 | now=3.2034
+[31] demo     | t=3221.3ms | force=0.9258 | px=1.746 | py=0.780 | pz=2.240 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[32] trigger  | t=3221.3ms | mode=1 | force=0.9258 | initRadius=0.1589 | initScale=0.2383 | uWorldRadius=0.2383 | uAlpha=1.0
+[33] update   | t=3221.3ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.2213 | now=3.2213
+[34] demo     | t=3239.6ms | force=0.2225 | px=1.744 | py=0.780 | pz=2.236 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[35] trigger  | t=3239.6ms | mode=1 | force=0.2225 | initRadius=0.0534 | initScale=0.0801 | uWorldRadius=0.0801 | uAlpha=1.0
+[36] update   | t=3239.6ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.2396 | now=3.2396
+[37] demo     | t=3263.9ms | force=0.1534 | px=1.789 | py=0.780 | pz=2.230 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[38] trigger  | t=3263.9ms | mode=1 | force=0.1534 | initRadius=0.0430 | initScale=0.0645 | uWorldRadius=0.0645 | uAlpha=1.0
+[39] update   | t=3263.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.2639 | now=3.2639
+[40] demo     | t=3282.1ms | force=0.8338 | px=1.746 | py=0.780 | pz=2.240 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[41] trigger  | t=3282.2ms | mode=1 | force=0.8338 | initRadius=0.1451 | initScale=0.2176 | uWorldRadius=0.2176 | uAlpha=1.0
+[42] update   | t=3282.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.2822 | now=3.2822
+[43] demo     | t=3300.4ms | force=0.2604 | px=1.745 | py=0.780 | pz=2.236 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[44] trigger  | t=3300.4ms | mode=1 | force=0.2604 | initRadius=0.0591 | initScale=0.0886 | uWorldRadius=0.0886 | uAlpha=1.0
+[45] update   | t=3300.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.3004 | now=3.3004
+[46] demo     | t=3324.3ms | force=0.2071 | px=1.787 | py=0.780 | pz=2.230 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[47] trigger  | t=3324.4ms | mode=1 | force=0.2071 | initRadius=0.0511 | initScale=0.0766 | uWorldRadius=0.0766 | uAlpha=1.0
+[48] update   | t=3324.5ms | age=0.0001 | progress=0.0001 | alpha=0.0013 | uRadius=0.0001 | uWorldRadius=0.0001 | born=3.3244 | now=3.3245
+[49] demo     | t=3342.7ms | force=0.9170 | px=1.750 | py=0.780 | pz=2.236 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[50] trigger  | t=3342.7ms | mode=1 | force=0.9170 | initRadius=0.1575 | initScale=0.2363 | uWorldRadius=0.2363 | uAlpha=1.0
+[51] update   | t=3342.7ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.3427 | now=3.3427
+[52] demo     | t=3366.9ms | force=0.0845 | px=1.810 | py=0.780 | pz=2.217 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[53] trigger  | t=3366.9ms | mode=1 | force=0.0845 | initRadius=0.0327 | initScale=0.0490 | uWorldRadius=0.0490 | uAlpha=1.0
+[54] update   | t=3366.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.3669 | now=3.3669
+[55] demo     | t=3391.2ms | force=0.4670 | px=1.788 | py=0.780 | pz=2.217 | nx=0.000 | ny=1.000 | nz=0.000 | mode=1
+[56] trigger  | t=3391.2ms | mode=1 | force=0.4670 | initRadius=0.0900 | initScale=0.1351 | uWorldRadius=0.1351 | uAlpha=1.0
+[57] update   | t=3391.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=3.3912 | now=3.3912
+[58] demo     | t=5106.0ms | force=0.2025 | px=-0.454 | py=1.330 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[59] trigger  | t=5106.0ms | mode=1 | force=0.2025 | initRadius=0.0504 | initScale=0.0756 | uWorldRadius=0.0756 | uAlpha=1.0
+[60] demo     | t=5118.2ms | force=0.4105 | px=-0.486 | py=1.328 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[61] trigger  | t=5118.2ms | mode=1 | force=0.4105 | initRadius=0.0816 | initScale=0.1224 | uWorldRadius=0.1224 | uAlpha=1.0
+[62] demo     | t=5136.3ms | force=0.3966 | px=-0.511 | py=1.325 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[63] trigger  | t=5136.4ms | mode=1 | force=0.3966 | initRadius=0.0795 | initScale=0.1192 | uWorldRadius=0.1192 | uAlpha=1.0
+[64] demo     | t=5154.5ms | force=0.2954 | px=-0.539 | py=1.323 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[65] trigger  | t=5154.5ms | mode=1 | force=0.2954 | initRadius=0.0643 | initScale=0.0965 | uWorldRadius=0.0965 | uAlpha=1.0
+[66] demo     | t=5166.6ms | force=0.6114 | px=-0.592 | py=1.322 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[67] trigger  | t=5166.7ms | mode=1 | force=0.6114 | initRadius=0.1117 | initScale=0.1676 | uWorldRadius=0.1676 | uAlpha=1.0
+[68] demo     | t=5184.8ms | force=0.5889 | px=-0.638 | py=1.320 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[69] trigger  | t=5184.8ms | mode=1 | force=0.5889 | initRadius=0.1083 | initScale=0.1625 | uWorldRadius=0.1625 | uAlpha=1.0
+[70] demo     | t=5196.9ms | force=0.9689 | px=-0.704 | py=1.320 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[71] trigger  | t=5196.9ms | mode=1 | force=0.9689 | initRadius=0.1653 | initScale=0.2480 | uWorldRadius=0.2480 | uAlpha=1.0
+[72] demo     | t=5215.2ms | force=0.9520 | px=-0.760 | py=1.318 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[73] trigger  | t=5215.2ms | mode=1 | force=0.9520 | initRadius=0.1628 | initScale=0.2442 | uWorldRadius=0.2442 | uAlpha=1.0
+[74] demo     | t=5233.2ms | force=0.9756 | px=-0.817 | py=1.317 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[75] trigger  | t=5233.2ms | mode=1 | force=0.9756 | initRadius=0.1663 | initScale=0.2495 | uWorldRadius=0.2495 | uAlpha=1.0
+[76] demo     | t=5251.5ms | force=0.8980 | px=-0.884 | py=1.315 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[77] trigger  | t=5251.5ms | mode=1 | force=0.8980 | initRadius=0.1547 | initScale=0.2320 | uWorldRadius=0.2320 | uAlpha=1.0
+[78] demo     | t=5269.7ms | force=0.7222 | px=-0.904 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[79] trigger  | t=5269.7ms | mode=1 | force=0.7222 | initRadius=0.1283 | initScale=0.1925 | uWorldRadius=0.1925 | uAlpha=1.0
+[80] demo     | t=5282.0ms | force=0.6981 | px=-0.903 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[81] trigger  | t=5282.0ms | mode=1 | force=0.6981 | initRadius=0.1247 | initScale=0.1871 | uWorldRadius=0.1871 | uAlpha=1.0
+[82] demo     | t=5294.0ms | force=0.7408 | px=-0.905 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[83] trigger  | t=5294.0ms | mode=1 | force=0.7408 | initRadius=0.1311 | initScale=0.1967 | uWorldRadius=0.1967 | uAlpha=1.0
+[84] demo     | t=5306.2ms | force=0.7383 | px=-0.904 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[85] trigger  | t=5306.2ms | mode=1 | force=0.7383 | initRadius=0.1307 | initScale=0.1961 | uWorldRadius=0.1961 | uAlpha=1.0
+[86] demo     | t=5318.3ms | force=0.8034 | px=-0.908 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[87] trigger  | t=5318.3ms | mode=1 | force=0.8034 | initRadius=0.1405 | initScale=0.2108 | uWorldRadius=0.2108 | uAlpha=1.0
+[88] demo     | t=5330.4ms | force=0.8210 | px=-0.908 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[89] trigger  | t=5330.5ms | mode=1 | force=0.8210 | initRadius=0.1432 | initScale=0.2147 | uWorldRadius=0.2147 | uAlpha=1.0
+[90] demo     | t=5342.4ms | force=0.7732 | px=-0.905 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[91] trigger  | t=5342.4ms | mode=1 | force=0.7732 | initRadius=0.1360 | initScale=0.2040 | uWorldRadius=0.2040 | uAlpha=1.0
+[92] demo     | t=5354.7ms | force=0.8575 | px=-0.909 | py=1.314 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[93] trigger  | t=5354.7ms | mode=1 | force=0.8575 | initRadius=0.1486 | initScale=0.2229 | uWorldRadius=0.2229 | uAlpha=1.0
+[94] demo     | t=5366.9ms | force=0.7592 | px=-0.902 | py=1.313 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[95] trigger  | t=5366.9ms | mode=1 | force=0.7592 | initRadius=0.1339 | initScale=0.2008 | uWorldRadius=0.2008 | uAlpha=1.0
+[96] demo     | t=5378.8ms | force=0.6855 | px=-0.898 | py=1.312 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[97] trigger  | t=5378.9ms | mode=1 | force=0.6855 | initRadius=0.1228 | initScale=0.1842 | uWorldRadius=0.1842 | uAlpha=1.0
+[98] update   | t=5378.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.3789 | now=5.3789
+[99] demo     | t=5390.9ms | force=0.5915 | px=-0.892 | py=1.312 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[100] trigger  | t=5391.0ms | mode=1 | force=0.5915 | initRadius=0.1087 | initScale=0.1631 | uWorldRadius=0.1631 | uAlpha=1.0
+[101] update   | t=5391.0ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.3910 | now=5.3910
+[102] demo     | t=5403.1ms | force=0.7131 | px=-0.900 | py=1.311 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[103] trigger  | t=5403.1ms | mode=1 | force=0.7131 | initRadius=0.1270 | initScale=0.1904 | uWorldRadius=0.1904 | uAlpha=1.0
+[104] update   | t=5403.1ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.4031 | now=5.4031
+[105] demo     | t=5415.1ms | force=0.6278 | px=-0.894 | py=1.310 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[106] trigger  | t=5415.2ms | mode=1 | force=0.6278 | initRadius=0.1142 | initScale=0.1713 | uWorldRadius=0.1713 | uAlpha=1.0
+[107] update   | t=5415.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.4152 | now=5.4152
+[108] demo     | t=5427.4ms | force=0.6359 | px=-0.895 | py=1.309 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[109] trigger  | t=5427.4ms | mode=1 | force=0.6359 | initRadius=0.1154 | initScale=0.1731 | uWorldRadius=0.1731 | uAlpha=1.0
+[110] update   | t=5427.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.4274 | now=5.4274
+[111] demo     | t=5439.5ms | force=0.6855 | px=-0.898 | py=1.308 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[112] trigger  | t=5439.5ms | mode=1 | force=0.6855 | initRadius=0.1228 | initScale=0.1842 | uWorldRadius=0.1842 | uAlpha=1.0
+[113] update   | t=5439.5ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=0.0000 | born=5.4395 | now=5.4395
+[114] demo     | t=5451.6ms | force=0.6174 | px=-0.894 | py=1.307 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[115] trigger  | t=5451.9ms | mode=1 | force=0.6174 | initRadius=0.1126 | initScale=0.1689 | uWorldRadius=0.1689 | uAlpha=1.0
+[116] demo     | t=5463.7ms | force=0.6211 | px=-0.894 | py=1.307 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[117] trigger  | t=5463.7ms | mode=1 | force=0.6211 | initRadius=0.1132 | initScale=0.1698 | uWorldRadius=0.1698 | uAlpha=1.0
+[118] demo     | t=5475.9ms | force=0.5320 | px=-0.888 | py=1.306 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[119] trigger  | t=5475.9ms | mode=1 | force=0.5320 | initRadius=0.0998 | initScale=0.1497 | uWorldRadius=0.1497 | uAlpha=1.0
+[120] demo     | t=5488.1ms | force=0.4544 | px=-0.882 | py=1.305 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[121] trigger  | t=5488.1ms | mode=1 | force=0.4544 | initRadius=0.0882 | initScale=0.1322 | uWorldRadius=0.1322 | uAlpha=1.0
+[122] demo     | t=5500.0ms | force=0.2160 | px=-0.866 | py=1.304 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[123] trigger  | t=5500.0ms | mode=1 | force=0.2160 | initRadius=0.0524 | initScale=0.0786 | uWorldRadius=0.0786 | uAlpha=1.0
+[124] demo     | t=5512.3ms | force=0.3052 | px=-0.867 | py=1.304 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[125] trigger  | t=5512.3ms | mode=1 | force=0.3052 | initRadius=0.0658 | initScale=0.0987 | uWorldRadius=0.0987 | uAlpha=1.0
+[126] demo     | t=5524.4ms | force=0.2368 | px=-0.901 | py=1.309 | pz=4.850 | nx=0.000 | ny=0.000 | nz=-1.000 | mode=1
+[127] trigger  | t=5524.5ms | mode=1 | force=0.2368 | initRadius=0.0555 | initScale=0.0833 | uWorldRadius=0.0833 | uAlpha=1.0
+[128] demo     | t=9057.7ms | force=0.3723 | px=0.958 | py=1.333 | pz=-3.043 | nx=-0.556 | ny=0.000 | nz=-0.831 | mode=0
+[129] trigger  | t=9057.8ms | mode=0 | force=0.3723 | initRadius=0.0759 | initScale=0.1138 | uWorldRadius=N/A | uAlpha=1.0
+[130] update   | t=9057.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.0578 | now=9.0578
+[131] demo     | t=9118.3ms | force=0.6802 | px=0.958 | py=1.338 | pz=-3.042 | nx=-0.556 | ny=0.000 | nz=-0.831 | mode=0
+[132] trigger  | t=9118.3ms | mode=0 | force=0.6802 | initRadius=0.1220 | initScale=0.1830 | uWorldRadius=N/A | uAlpha=1.0
+[133] update   | t=9118.3ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.1183 | now=9.1183
+[134] demo     | t=9160.9ms | force=0.3066 | px=0.956 | py=1.337 | pz=-3.040 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[135] trigger  | t=9160.9ms | mode=0 | force=0.3066 | initRadius=0.0660 | initScale=0.0990 | uWorldRadius=N/A | uAlpha=1.0
+[136] update   | t=9160.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.1609 | now=9.1609
+[137] demo     | t=9203.2ms | force=0.4985 | px=0.956 | py=1.339 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[138] trigger  | t=9203.2ms | mode=0 | force=0.4985 | initRadius=0.0948 | initScale=0.1422 | uWorldRadius=N/A | uAlpha=1.0
+[139] update   | t=9203.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.2032 | now=9.2032
+[140] demo     | t=9245.8ms | force=0.6395 | px=0.955 | py=1.340 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[141] trigger  | t=9245.8ms | mode=0 | force=0.6395 | initRadius=0.1159 | initScale=0.1739 | uWorldRadius=N/A | uAlpha=1.0
+[142] update   | t=9245.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.2458 | now=9.2458
+[143] demo     | t=9282.4ms | force=0.3605 | px=0.955 | py=1.339 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[144] trigger  | t=9282.5ms | mode=0 | force=0.3605 | initRadius=0.0741 | initScale=0.1111 | uWorldRadius=N/A | uAlpha=1.0
+[145] update   | t=9282.5ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.2825 | now=9.2825
+[146] demo     | t=9324.2ms | force=0.4874 | px=0.955 | py=1.339 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[147] trigger  | t=9324.3ms | mode=0 | force=0.4874 | initRadius=0.0931 | initScale=0.1397 | uWorldRadius=N/A | uAlpha=1.0
+[148] update   | t=9324.3ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.3243 | now=9.3243
+[149] demo     | t=9360.7ms | force=0.2725 | px=0.955 | py=1.339 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[150] trigger  | t=9360.8ms | mode=0 | force=0.2725 | initRadius=0.0609 | initScale=0.0913 | uWorldRadius=N/A | uAlpha=1.0
+[151] update   | t=9360.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.3608 | now=9.3608
+[152] demo     | t=9403.0ms | force=0.6484 | px=0.955 | py=1.341 | pz=-3.039 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[153] trigger  | t=9403.1ms | mode=0 | force=0.6484 | initRadius=0.1173 | initScale=0.1759 | uWorldRadius=N/A | uAlpha=1.0
+[154] update   | t=9403.1ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.4031 | now=9.4031
+[155] demo     | t=9439.5ms | force=1.0000 | px=0.952 | py=1.342 | pz=-3.035 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[156] trigger  | t=9439.5ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[157] update   | t=9439.5ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.4395 | now=9.4395
+[158] demo     | t=9463.8ms | force=0.3991 | px=0.950 | py=1.335 | pz=-3.031 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[159] trigger  | t=9463.9ms | mode=0 | force=0.3991 | initRadius=0.0799 | initScale=0.1198 | uWorldRadius=N/A | uAlpha=1.0
+[160] update   | t=9463.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.4639 | now=9.4639
+[161] demo     | t=9494.1ms | force=0.6991 | px=0.949 | py=1.333 | pz=-3.029 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[162] trigger  | t=9494.1ms | mode=0 | force=0.6991 | initRadius=0.1249 | initScale=0.1873 | uWorldRadius=N/A | uAlpha=1.0
+[163] update   | t=9494.1ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.4941 | now=9.4941
+[164] demo     | t=9518.1ms | force=0.3005 | px=0.947 | py=1.327 | pz=-3.027 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[165] trigger  | t=9518.3ms | mode=0 | force=0.3005 | initRadius=0.0651 | initScale=0.0976 | uWorldRadius=N/A | uAlpha=1.0
+[166] update   | t=9518.3ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.5183 | now=9.5183
+[167] demo     | t=9548.5ms | force=1.0000 | px=0.944 | py=1.322 | pz=-3.022 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[168] trigger  | t=9548.5ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[169] update   | t=9548.5ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.5485 | now=9.5485
+[170] demo     | t=9572.8ms | force=0.9255 | px=0.944 | py=1.314 | pz=-3.018 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[171] trigger  | t=9572.8ms | mode=0 | force=0.9255 | initRadius=0.1588 | initScale=0.2382 | uWorldRadius=N/A | uAlpha=1.0
+[172] update   | t=9572.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.5728 | now=9.5728
+[173] demo     | t=9596.9ms | force=0.7320 | px=0.943 | py=1.305 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[174] trigger  | t=9597.0ms | mode=0 | force=0.7320 | initRadius=0.1298 | initScale=0.1947 | uWorldRadius=N/A | uAlpha=1.0
+[175] update   | t=9597.0ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.5970 | now=9.5970
+[176] demo     | t=9621.2ms | force=0.5139 | px=0.943 | py=1.299 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[177] trigger  | t=9621.2ms | mode=0 | force=0.5139 | initRadius=0.0971 | initScale=0.1456 | uWorldRadius=N/A | uAlpha=1.0
+[178] update   | t=9621.2ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.6212 | now=9.6212
+[179] demo     | t=9645.6ms | force=0.6475 | px=0.943 | py=1.293 | pz=-3.013 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[180] trigger  | t=9645.6ms | mode=0 | force=0.6475 | initRadius=0.1171 | initScale=0.1757 | uWorldRadius=N/A | uAlpha=1.0
+[181] update   | t=9645.6ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.6456 | now=9.6456
+[182] demo     | t=9669.7ms | force=0.4597 | px=0.942 | py=1.284 | pz=-3.008 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[183] trigger  | t=9669.8ms | mode=0 | force=0.4597 | initRadius=0.0890 | initScale=0.1334 | uWorldRadius=N/A | uAlpha=1.0
+[184] update   | t=9669.8ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.6698 | now=9.6698
+[185] demo     | t=9694.0ms | force=0.3727 | px=0.941 | py=1.274 | pz=-3.005 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[186] trigger  | t=9694.0ms | mode=0 | force=0.3727 | initRadius=0.0759 | initScale=0.1139 | uWorldRadius=N/A | uAlpha=1.0
+[187] update   | t=9694.0ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.6940 | now=9.6940
+[188] demo     | t=9718.3ms | force=0.5394 | px=0.940 | py=1.265 | pz=-3.001 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[189] trigger  | t=9718.4ms | mode=0 | force=0.5394 | initRadius=0.1009 | initScale=0.1514 | uWorldRadius=N/A | uAlpha=1.0
+[190] update   | t=9718.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.7184 | now=9.7184
+[191] demo     | t=9742.4ms | force=0.5218 | px=0.940 | py=1.255 | pz=-2.998 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[192] trigger  | t=9742.4ms | mode=0 | force=0.5218 | initRadius=0.0983 | initScale=0.1474 | uWorldRadius=N/A | uAlpha=1.0
+[193] update   | t=9742.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.7424 | now=9.7424
+[194] demo     | t=9766.7ms | force=0.5933 | px=0.941 | py=1.248 | pz=-2.996 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[195] trigger  | t=9766.7ms | mode=0 | force=0.5933 | initRadius=0.1090 | initScale=0.1635 | uWorldRadius=N/A | uAlpha=1.0
+[196] update   | t=9766.7ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.7667 | now=9.7667
+[197] demo     | t=9790.9ms | force=0.6096 | px=0.941 | py=1.240 | pz=-2.993 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[198] trigger  | t=9790.9ms | mode=0 | force=0.6096 | initRadius=0.1114 | initScale=0.1672 | uWorldRadius=N/A | uAlpha=1.0
+[199] update   | t=9790.9ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.7909 | now=9.7909
+[200] demo     | t=9815.4ms | force=0.5852 | px=0.942 | py=1.234 | pz=-2.989 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[201] trigger  | t=9815.4ms | mode=0 | force=0.5852 | initRadius=0.1078 | initScale=0.1617 | uWorldRadius=N/A | uAlpha=1.0
+[202] update   | t=9815.4ms | age=0.0000 | progress=0.0000 | alpha=0.0000 | uRadius=0.0000 | uWorldRadius=N/A | born=9.8154 | now=9.8154
+[203] demo     | t=9839.3ms | force=0.6048 | px=0.943 | py=1.226 | pz=-2.984 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[204] trigger  | t=9839.4ms | mode=0 | force=0.6048 | initRadius=0.1107 | initScale=0.1661 | uWorldRadius=N/A | uAlpha=1.0
+[205] demo     | t=9863.6ms | force=0.9844 | px=0.943 | py=1.241 | pz=-2.983 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[206] trigger  | t=9863.7ms | mode=0 | force=0.9844 | initRadius=0.1677 | initScale=0.2515 | uWorldRadius=N/A | uAlpha=1.0
+[207] demo     | t=9887.9ms | force=1.0000 | px=0.944 | py=1.233 | pz=-2.982 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[208] trigger  | t=9887.9ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[209] demo     | t=9912.0ms | force=1.0000 | px=0.944 | py=1.227 | pz=-2.981 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[210] trigger  | t=9912.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[211] demo     | t=9930.2ms | force=0.5332 | px=0.944 | py=1.229 | pz=-2.982 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[212] trigger  | t=9930.2ms | mode=0 | force=0.5332 | initRadius=0.1000 | initScale=0.1500 | uWorldRadius=N/A | uAlpha=1.0
+[213] demo     | t=9954.6ms | force=1.0000 | px=0.944 | py=1.225 | pz=-2.981 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[214] trigger  | t=9954.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[215] demo     | t=9978.8ms | force=1.0000 | px=0.944 | py=1.221 | pz=-2.980 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[216] trigger  | t=9978.8ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[217] demo     | t=9997.0ms | force=0.4382 | px=0.944 | py=1.224 | pz=-2.980 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[218] trigger  | t=9997.0ms | mode=0 | force=0.4382 | initRadius=0.0857 | initScale=0.1286 | uWorldRadius=N/A | uAlpha=1.0
+[219] demo     | t=10021.1ms | force=1.0000 | px=0.944 | py=1.220 | pz=-2.978 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[220] trigger  | t=10021.2ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[221] demo     | t=10039.6ms | force=0.2230 | px=0.944 | py=1.223 | pz=-2.979 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[222] trigger  | t=10039.6ms | mode=0 | force=0.2230 | initRadius=0.0534 | initScale=0.0802 | uWorldRadius=N/A | uAlpha=1.0
+[223] demo     | t=10063.7ms | force=0.5915 | px=0.945 | py=1.214 | pz=-2.977 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[224] trigger  | t=10063.8ms | mode=0 | force=0.5915 | initRadius=0.1087 | initScale=0.1631 | uWorldRadius=N/A | uAlpha=1.0
+[225] demo     | t=10087.9ms | force=1.0000 | px=0.947 | py=1.209 | pz=-2.974 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[226] trigger  | t=10087.9ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[227] demo     | t=10106.1ms | force=0.6109 | px=0.947 | py=1.209 | pz=-2.974 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[228] trigger  | t=10106.1ms | mode=0 | force=0.6109 | initRadius=0.1116 | initScale=0.1674 | uWorldRadius=N/A | uAlpha=1.0
+[229] demo     | t=10124.3ms | force=0.2674 | px=0.946 | py=1.213 | pz=-2.975 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[230] trigger  | t=10124.3ms | mode=0 | force=0.2674 | initRadius=0.0601 | initScale=0.0902 | uWorldRadius=N/A | uAlpha=1.0
+[231] demo     | t=10148.8ms | force=0.5028 | px=0.940 | py=1.199 | pz=-2.999 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[232] trigger  | t=10148.8ms | mode=0 | force=0.5028 | initRadius=0.0954 | initScale=0.1431 | uWorldRadius=N/A | uAlpha=1.0
+[233] demo     | t=10166.8ms | force=0.3755 | px=0.941 | py=1.200 | pz=-3.005 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[234] trigger  | t=10166.8ms | mode=0 | force=0.3755 | initRadius=0.0763 | initScale=0.1145 | uWorldRadius=N/A | uAlpha=1.0
+[235] demo     | t=10185.0ms | force=0.4860 | px=0.940 | py=1.206 | pz=-3.000 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[236] trigger  | t=10185.0ms | mode=0 | force=0.4860 | initRadius=0.0929 | initScale=0.1393 | uWorldRadius=N/A | uAlpha=1.0
+[237] demo     | t=10202.9ms | force=0.3124 | px=0.942 | py=1.206 | pz=-3.008 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[238] trigger  | t=10203.0ms | mode=0 | force=0.3124 | initRadius=0.0669 | initScale=0.1003 | uWorldRadius=N/A | uAlpha=1.0
+[239] demo     | t=10221.1ms | force=0.2472 | px=0.942 | py=1.210 | pz=-3.012 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[240] trigger  | t=10221.2ms | mode=0 | force=0.2472 | initRadius=0.0571 | initScale=0.0856 | uWorldRadius=N/A | uAlpha=1.0
+[241] demo     | t=10239.4ms | force=0.5350 | px=0.940 | py=1.214 | pz=-2.999 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[242] trigger  | t=10239.4ms | mode=0 | force=0.5350 | initRadius=0.1003 | initScale=0.1504 | uWorldRadius=N/A | uAlpha=1.0
+[243] demo     | t=10257.5ms | force=0.5888 | px=0.941 | py=1.215 | pz=-2.997 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[244] trigger  | t=10257.5ms | mode=0 | force=0.5888 | initRadius=0.1083 | initScale=0.1625 | uWorldRadius=N/A | uAlpha=1.0
+[245] demo     | t=10269.9ms | force=0.2101 | px=0.945 | py=1.232 | pz=-2.977 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[246] trigger  | t=10269.9ms | mode=0 | force=0.2101 | initRadius=0.0515 | initScale=0.0773 | uWorldRadius=N/A | uAlpha=1.0
+[247] demo     | t=10288.0ms | force=0.3990 | px=0.944 | py=1.232 | pz=-2.978 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[248] trigger  | t=10288.0ms | mode=0 | force=0.3990 | initRadius=0.0798 | initScale=0.1198 | uWorldRadius=N/A | uAlpha=1.0
+[249] demo     | t=10306.0ms | force=0.4646 | px=0.944 | py=1.234 | pz=-2.978 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[250] trigger  | t=10306.0ms | mode=0 | force=0.4646 | initRadius=0.0897 | initScale=0.1345 | uWorldRadius=N/A | uAlpha=1.0
+[251] demo     | t=10324.2ms | force=0.5258 | px=0.944 | py=1.235 | pz=-2.978 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[252] trigger  | t=10324.2ms | mode=0 | force=0.5258 | initRadius=0.0989 | initScale=0.1483 | uWorldRadius=N/A | uAlpha=1.0
+[253] demo     | t=10342.4ms | force=0.8015 | px=0.944 | py=1.236 | pz=-2.979 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[254] trigger  | t=10342.4ms | mode=0 | force=0.8015 | initRadius=0.1402 | initScale=0.2103 | uWorldRadius=N/A | uAlpha=1.0
+[255] demo     | t=10360.8ms | force=1.0000 | px=0.944 | py=1.236 | pz=-2.978 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[256] trigger  | t=10360.8ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[257] demo     | t=10378.7ms | force=1.0000 | px=0.944 | py=1.233 | pz=-2.979 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[258] trigger  | t=10378.7ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[259] demo     | t=10397.0ms | force=0.5396 | px=0.940 | py=1.223 | pz=-3.002 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[260] trigger  | t=10397.0ms | mode=0 | force=0.5396 | initRadius=0.1009 | initScale=0.1514 | uWorldRadius=N/A | uAlpha=1.0
+[261] demo     | t=10409.0ms | force=0.3514 | px=0.944 | py=1.217 | pz=-2.979 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[262] trigger  | t=10409.1ms | mode=0 | force=0.3514 | initRadius=0.0727 | initScale=0.1091 | uWorldRadius=N/A | uAlpha=1.0
+[263] demo     | t=10427.1ms | force=0.7446 | px=0.944 | py=1.244 | pz=-2.981 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[264] trigger  | t=10427.2ms | mode=0 | force=0.7446 | initRadius=0.1317 | initScale=0.1975 | uWorldRadius=N/A | uAlpha=1.0
+[265] demo     | t=10445.5ms | force=1.0000 | px=0.944 | py=1.240 | pz=-2.981 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[266] trigger  | t=10445.5ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[267] demo     | t=10463.5ms | force=0.4096 | px=0.942 | py=1.231 | pz=-3.010 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[268] trigger  | t=10463.6ms | mode=0 | force=0.4096 | initRadius=0.0814 | initScale=0.1222 | uWorldRadius=N/A | uAlpha=1.0
+[269] demo     | t=10475.8ms | force=0.6387 | px=0.944 | py=1.227 | pz=-2.981 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[270] trigger  | t=10475.8ms | mode=0 | force=0.6387 | initRadius=0.1158 | initScale=0.1737 | uWorldRadius=N/A | uAlpha=1.0
+[271] demo     | t=10493.8ms | force=1.0000 | px=0.943 | py=1.247 | pz=-2.983 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[272] trigger  | t=10493.9ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[273] demo     | t=10512.4ms | force=0.6241 | px=0.940 | py=1.239 | pz=-3.002 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[274] trigger  | t=10512.5ms | mode=0 | force=0.6241 | initRadius=0.1136 | initScale=0.1704 | uWorldRadius=N/A | uAlpha=1.0
+[275] demo     | t=10524.2ms | force=0.5504 | px=0.943 | py=1.234 | pz=-2.983 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[276] trigger  | t=10524.2ms | mode=0 | force=0.5504 | initRadius=0.1026 | initScale=0.1538 | uWorldRadius=N/A | uAlpha=1.0
+[277] demo     | t=10542.6ms | force=1.0000 | px=0.943 | py=1.243 | pz=-2.984 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[278] trigger  | t=10542.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[279] demo     | t=10560.7ms | force=0.8178 | px=0.941 | py=1.248 | pz=-2.994 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[280] trigger  | t=10560.7ms | mode=0 | force=0.8178 | initRadius=0.1427 | initScale=0.2140 | uWorldRadius=N/A | uAlpha=1.0
+[281] demo     | t=10572.7ms | force=0.6602 | px=0.943 | py=1.240 | pz=-2.984 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[282] trigger  | t=10572.7ms | mode=0 | force=0.6602 | initRadius=0.1190 | initScale=0.1785 | uWorldRadius=N/A | uAlpha=1.0
+[283] demo     | t=10590.9ms | force=1.0000 | px=0.943 | py=1.247 | pz=-2.984 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[284] trigger  | t=10590.9ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[285] demo     | t=10609.1ms | force=0.7897 | px=0.941 | py=1.253 | pz=-2.996 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[286] trigger  | t=10609.1ms | mode=0 | force=0.7897 | initRadius=0.1385 | initScale=0.2077 | uWorldRadius=N/A | uAlpha=1.0
+[287] demo     | t=10621.2ms | force=1.0000 | px=0.943 | py=1.248 | pz=-2.986 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[288] trigger  | t=10621.3ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[289] demo     | t=10639.4ms | force=0.3625 | px=0.943 | py=1.256 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[290] trigger  | t=10639.4ms | mode=0 | force=0.3625 | initRadius=0.0744 | initScale=0.1116 | uWorldRadius=N/A | uAlpha=1.0
+[291] demo     | t=10651.5ms | force=0.9129 | px=0.943 | py=1.254 | pz=-2.986 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[292] trigger  | t=10651.5ms | mode=0 | force=0.9129 | initRadius=0.1569 | initScale=0.2354 | uWorldRadius=N/A | uAlpha=1.0
+[293] demo     | t=10669.6ms | force=1.0000 | px=0.943 | py=1.259 | pz=-2.986 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[294] trigger  | t=10669.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[295] demo     | t=10699.8ms | force=1.0000 | px=0.943 | py=1.260 | pz=-2.987 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[296] trigger  | t=10699.8ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[297] demo     | t=10718.2ms | force=0.9217 | px=0.941 | py=1.269 | pz=-2.993 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[298] trigger  | t=10718.2ms | mode=0 | force=0.9217 | initRadius=0.1583 | initScale=0.2374 | uWorldRadius=N/A | uAlpha=1.0
+[299] demo     | t=10730.3ms | force=1.0000 | px=0.942 | py=1.266 | pz=-2.990 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[300] trigger  | t=10730.3ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[301] demo     | t=10748.5ms | force=0.9667 | px=0.941 | py=1.278 | pz=-2.994 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[302] trigger  | t=10748.6ms | mode=0 | force=0.9667 | initRadius=0.1650 | initScale=0.2475 | uWorldRadius=N/A | uAlpha=1.0
+[303] demo     | t=10760.5ms | force=1.0000 | px=0.941 | py=1.278 | pz=-2.994 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[304] trigger  | t=10760.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[305] demo     | t=10791.0ms | force=1.0000 | px=0.940 | py=1.295 | pz=-3.000 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[306] trigger  | t=10791.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[307] demo     | t=10833.1ms | force=1.0000 | px=0.940 | py=1.311 | pz=-3.001 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[308] trigger  | t=10833.2ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[309] demo     | t=10863.6ms | force=1.0000 | px=0.940 | py=1.321 | pz=-3.001 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[310] trigger  | t=10863.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[311] demo     | t=10894.0ms | force=0.8184 | px=0.942 | py=1.333 | pz=-3.012 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[312] trigger  | t=10894.0ms | mode=0 | force=0.8184 | initRadius=0.1428 | initScale=0.2141 | uWorldRadius=N/A | uAlpha=1.0
+[313] demo     | t=10906.1ms | force=1.0000 | px=0.941 | py=1.333 | pz=-3.004 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[314] trigger  | t=10906.1ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[315] demo     | t=10936.3ms | force=1.0000 | px=0.941 | py=1.348 | pz=-3.006 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[316] trigger  | t=10936.3ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[317] demo     | t=10978.6ms | force=1.0000 | px=0.941 | py=1.361 | pz=-3.007 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[318] trigger  | t=10978.6ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[319] demo     | t=11008.9ms | force=1.0000 | px=0.941 | py=1.372 | pz=-3.007 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[320] trigger  | t=11009.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[321] demo     | t=11051.4ms | force=1.0000 | px=0.942 | py=1.382 | pz=-3.008 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[322] trigger  | t=11051.4ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[323] demo     | t=11093.9ms | force=1.0000 | px=0.942 | py=1.393 | pz=-3.008 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[324] trigger  | t=11094.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[325] demo     | t=11136.3ms | force=1.0000 | px=0.942 | py=1.404 | pz=-3.008 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[326] trigger  | t=11136.3ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[327] demo     | t=11178.8ms | force=0.7273 | px=0.940 | py=1.427 | pz=-2.999 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[328] trigger  | t=11178.8ms | mode=0 | force=0.7273 | initRadius=0.1291 | initScale=0.1936 | uWorldRadius=N/A | uAlpha=1.0
+[329] demo     | t=11190.9ms | force=1.0000 | px=0.942 | py=1.430 | pz=-3.012 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[330] trigger  | t=11190.9ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[331] demo     | t=11203.0ms | force=1.0000 | px=0.943 | py=1.433 | pz=-3.013 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[332] trigger  | t=11203.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[333] demo     | t=11233.3ms | force=0.7221 | px=0.940 | py=1.450 | pz=-3.002 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[334] trigger  | t=11233.3ms | mode=0 | force=0.7221 | initRadius=0.1283 | initScale=0.1925 | uWorldRadius=N/A | uAlpha=1.0
+[335] demo     | t=11245.3ms | force=1.0000 | px=0.943 | py=1.449 | pz=-3.014 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[336] trigger  | t=11245.3ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[337] demo     | t=11257.4ms | force=0.9296 | px=0.943 | py=1.452 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[338] trigger  | t=11257.5ms | mode=0 | force=0.9296 | initRadius=0.1594 | initScale=0.2392 | uWorldRadius=N/A | uAlpha=1.0
+[339] demo     | t=11287.9ms | force=0.9980 | px=0.943 | py=1.473 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[340] trigger  | t=11287.9ms | mode=0 | force=0.9980 | initRadius=0.1697 | initScale=0.2545 | uWorldRadius=N/A | uAlpha=1.0
+[341] demo     | t=11300.0ms | force=1.0000 | px=0.943 | py=1.471 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[342] trigger  | t=11300.0ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[343] demo     | t=11312.2ms | force=1.0000 | px=0.943 | py=1.480 | pz=-3.016 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[344] trigger  | t=11312.2ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[345] demo     | t=11354.5ms | force=0.4643 | px=0.942 | py=1.507 | pz=-2.988 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[346] trigger  | t=11354.6ms | mode=0 | force=0.4643 | initRadius=0.0897 | initScale=0.1345 | uWorldRadius=N/A | uAlpha=1.0
+[347] demo     | t=11366.6ms | force=0.9688 | px=0.943 | py=1.517 | pz=-3.014 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[348] trigger  | t=11366.6ms | mode=0 | force=0.9688 | initRadius=0.1653 | initScale=0.2480 | uWorldRadius=N/A | uAlpha=1.0
+[349] demo     | t=11378.7ms | force=1.0000 | px=0.943 | py=1.518 | pz=-3.013 | nx=-0.981 | ny=0.000 | nz=-0.195 | mode=0
+[350] trigger  | t=11378.7ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[351] demo     | t=11390.9ms | force=0.7575 | px=0.941 | py=1.553 | pz=-2.997 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[352] trigger  | t=11390.9ms | mode=0 | force=0.7575 | initRadius=0.1336 | initScale=0.2004 | uWorldRadius=N/A | uAlpha=1.0
+[353] demo     | t=11403.0ms | force=0.8110 | px=0.940 | py=1.558 | pz=-2.999 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[354] trigger  | t=11403.0ms | mode=0 | force=0.8110 | initRadius=0.1417 | initScale=0.2125 | uWorldRadius=N/A | uAlpha=1.0
+[355] demo     | t=11415.1ms | force=0.6930 | px=0.942 | py=1.562 | pz=-2.992 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[356] trigger  | t=11415.1ms | mode=0 | force=0.6930 | initRadius=0.1239 | initScale=0.1859 | uWorldRadius=N/A | uAlpha=1.0
+[357] demo     | t=11427.2ms | force=0.7995 | px=0.941 | py=1.568 | pz=-2.996 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[358] trigger  | t=11427.2ms | mode=0 | force=0.7995 | initRadius=0.1399 | initScale=0.2099 | uWorldRadius=N/A | uAlpha=1.0
+[359] demo     | t=11439.2ms | force=0.7603 | px=0.942 | py=1.572 | pz=-2.992 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[360] trigger  | t=11439.3ms | mode=0 | force=0.7603 | initRadius=0.1340 | initScale=0.2011 | uWorldRadius=N/A | uAlpha=1.0
+[361] demo     | t=11451.5ms | force=0.7156 | px=0.942 | py=1.578 | pz=-2.990 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[362] trigger  | t=11451.5ms | mode=0 | force=0.7156 | initRadius=0.1273 | initScale=0.1910 | uWorldRadius=N/A | uAlpha=1.0
+[363] demo     | t=11463.5ms | force=0.6517 | px=0.943 | py=1.581 | pz=-2.984 | nx=-0.981 | ny=0.000 | nz=0.195 | mode=0
+[364] trigger  | t=11463.6ms | mode=0 | force=0.6517 | initRadius=0.1178 | initScale=0.1766 | uWorldRadius=N/A | uAlpha=1.0
+[365] demo     | t=11475.7ms | force=0.5290 | px=0.946 | py=1.585 | pz=-2.976 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[366] trigger  | t=11475.7ms | mode=0 | force=0.5290 | initRadius=0.0993 | initScale=0.1490 | uWorldRadius=N/A | uAlpha=1.0
+[367] demo     | t=11487.8ms | force=0.6284 | px=0.945 | py=1.600 | pz=-2.976 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[368] trigger  | t=11487.8ms | mode=0 | force=0.6284 | initRadius=0.1143 | initScale=0.1714 | uWorldRadius=N/A | uAlpha=1.0
+[369] demo     | t=11499.8ms | force=0.6134 | px=0.949 | py=1.612 | pz=-2.970 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[370] trigger  | t=11499.8ms | mode=0 | force=0.6134 | initRadius=0.1120 | initScale=0.1680 | uWorldRadius=N/A | uAlpha=1.0
+[371] demo     | t=11554.5ms | force=0.5211 | px=0.948 | py=1.708 | pz=-2.971 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[372] trigger  | t=11554.5ms | mode=0 | force=0.5211 | initRadius=0.0982 | initScale=0.1473 | uWorldRadius=N/A | uAlpha=1.0
+[373] demo     | t=11566.5ms | force=0.4888 | px=0.953 | py=1.718 | pz=-2.965 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[374] trigger  | t=11566.5ms | mode=0 | force=0.4888 | initRadius=0.0933 | initScale=0.1400 | uWorldRadius=N/A | uAlpha=1.0
+[375] demo     | t=11578.6ms | force=0.4396 | px=0.957 | py=1.726 | pz=-2.958 | nx=-0.831 | ny=0.000 | nz=0.556 | mode=0
+[376] trigger  | t=11578.7ms | mode=0 | force=0.4396 | initRadius=0.0859 | initScale=0.1289 | uWorldRadius=N/A | uAlpha=1.0
+[377] demo     | t=11590.6ms | force=0.3753 | px=0.962 | py=1.736 | pz=-2.955 | nx=-0.556 | ny=0.000 | nz=0.831 | mode=0
+[378] trigger  | t=11590.6ms | mode=0 | force=0.3753 | initRadius=0.0763 | initScale=0.1144 | uWorldRadius=N/A | uAlpha=1.0
+[379] demo     | t=11602.7ms | force=0.1667 | px=0.992 | py=1.770 | pz=-2.942 | nx=-0.195 | ny=0.000 | nz=0.981 | mode=0
+[380] trigger  | t=11602.8ms | mode=0 | force=0.1667 | initRadius=0.0450 | initScale=0.0675 | uWorldRadius=N/A | uAlpha=1.0
+[381] demo     | t=12130.2ms | force=0.5835 | px=1.057 | py=1.414 | pz=-3.016 | nx=0.981 | ny=0.000 | nz=-0.195 | mode=0
+[382] trigger  | t=12130.3ms | mode=0 | force=0.5835 | initRadius=0.1075 | initScale=0.1613 | uWorldRadius=N/A | uAlpha=1.0
+[383] demo     | t=12306.2ms | force=1.0000 | px=0.985 | py=1.431 | pz=-3.057 | nx=-0.195 | ny=0.000 | nz=-0.981 | mode=0
+[384] trigger  | t=12306.2ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[385] demo     | t=12754.6ms | force=0.2582 | px=0.950 | py=1.404 | pz=-3.031 | nx=-0.831 | ny=0.000 | nz=-0.556 | mode=0
+[386] trigger  | t=12754.6ms | mode=0 | force=0.2582 | initRadius=0.0587 | initScale=0.0881 | uWorldRadius=N/A | uAlpha=1.0
+[387] demo     | t=13021.1ms | force=0.2226 | px=0.976 | py=1.349 | pz=-3.055 | nx=-0.556 | ny=0.000 | nz=-0.831 | mode=0
+[388] trigger  | t=13021.1ms | mode=0 | force=0.2226 | initRadius=0.0534 | initScale=0.0801 | uWorldRadius=N/A | uAlpha=1.0
+[389] trigger  | t=13172.7ms | mode=0 | force=0.4000 | initRadius=0.0800 | initScale=0.1200 | uWorldRadius=N/A | uAlpha=1.0
+[390] demo     | t=13372.8ms | force=1.0000 | px=1.058 | py=1.265 | pz=-3.009 | nx=0.981 | ny=0.000 | nz=-0.195 | mode=0
+[391] trigger  | t=13372.8ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[392] demo     | t=19208.8ms | force=1.0000 | px=1.040 | py=1.385 | pz=-3.044 | nx=0.556 | ny=0.000 | nz=-0.831 | mode=0
+[393] trigger  | t=19208.8ms | mode=0 | force=1.0000 | initRadius=0.1700 | initScale=0.2550 | uWorldRadius=N/A | uAlpha=1.0
+[394] demo     | t=21766.4ms | force=0.7629 | px=1.031 | py=1.423 | pz=-3.050 | nx=0.556 | ny=0.000 | nz=-0.831 | mode=0
+[395] trigger  | t=21766.4ms | mode=0 | force=0.7629 | initRadius=0.1344 | initScale=0.2017 | uWorldRadius=N/A | uAlpha=1.0

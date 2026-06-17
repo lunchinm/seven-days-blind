@@ -216,6 +216,11 @@ class CaneSystem {
   - 新增最短稳定期 `_contactStabilizeThreshold = 5`：从完全断开恢复后，需连续 5 帧碰撞才触发 contact-start，1-3 帧的短暂闪撞被静默吸收
   - 新增字段 `_contactStabilize` / `_contactStabilizeThreshold`
 
+#### v4.8 (2026-06-17) — 日志驱动的三项修复
+- **forceBeforeDecay 负值修复**：滞回衰减 `contactForce *= 0.5` 改为 `Math.max(0, contactForce * 0.5)`，防止衰减产生负值
+- **contact-resume 日志洪水修复**：`_contactStabilize` 机制扩展到 `wasHysteresisActive` 路径，滞回窗口内恢复时仅首次记录日志（`_contactStabilize === 1`），后续帧静默
+- **_effectiveLength 上限保护**：`_updateEffectiveLength` 末尾添加 `if (_effectiveLength > _length) _effectiveLength = _length`，防止 lerp 膨胀或 thrust 残留
+
 
 
 ---

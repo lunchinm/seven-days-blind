@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v4.6 穿模修复 + 力反馈改进
+ * M03 导盲杖系统 (CaneSystem) — v4.8 日志驱动修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -167,7 +167,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v4.7 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v4.8 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -988,6 +988,11 @@ class CaneSystem {
     const lerpRate = 0.3;
     this._effectiveLength += (targetEffective - this._effectiveLength) * lerpRate;
 
+    // v4.8: 确保 _effectiveLength 不超过 _length（防止 lerp 膨胀或 thrust 残留）
+    if (this._effectiveLength > this._length) {
+      this._effectiveLength = this._length;
+    }
+
     if (Math.abs(targetEffective - this._effectiveLength) < 0.0005) {
       this._effectiveLength = targetEffective;
     }
@@ -1118,14 +1123,17 @@ class CaneSystem {
 
       // 滞回期间碰撞恢复：计数器归零但不触发 contact-start（从未真正断开）
       if (wasHysteresisActive) {
-        // [DiagLogger] 滞回窗口内碰撞恢复（静默更新）
-        if (window.DiagLogger) {
+        // v4.8: 滞回恢复也需要稳定期 — 只在首次恢复时记录日志，后续静默
+        this._contactStabilize++;
+        if (this._contactStabilize === 1 && window.DiagLogger) {
           DiagLogger.log('m03-contact-resume', {
             type: 'tip',
             hysteresisFrames: this._contactHysteresis,
             force: +this._computeContactForce(tipCollision.penetration, this.tipCollisionRadius).toFixed(4),
           });
         }
+      } else {
+        this._contactStabilize = 0;
       }
 
       this._contactHysteresis = 0;  // 有碰撞，重置滞回计数器
@@ -1175,13 +1183,17 @@ class CaneSystem {
 
       // 滞回期间碰撞恢复：计数器归零但不触发 contact-start
       if (wasHysteresisActive) {
-        if (window.DiagLogger) {
+        // v4.8: 滞回恢复也需要稳定期 — 只在首次恢复时记录日志，后续静默
+        this._contactStabilize++;
+        if (this._contactStabilize === 1 && window.DiagLogger) {
           DiagLogger.log('m03-contact-resume', {
             type: 'shaft',
             hysteresisFrames: this._contactHysteresis,
             force: +this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius).toFixed(4),
           });
         }
+      } else {
+        this._contactStabilize = 0;
       }
 
       this._contactHysteresis = 0;  // 有碰撞，重置滞回计数器
@@ -1235,8 +1247,8 @@ class CaneSystem {
           });
         }
 
-        this._smoothedContactForce *= 0.5;
-        this.contactForce *= 0.5;
+        this._smoothedContactForce = Math.max(0, this._smoothedContactForce * 0.5);
+        this.contactForce = Math.max(0, this.contactForce * 0.5);
       }
     }
   }

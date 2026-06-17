@@ -398,7 +398,21 @@ class CaneSystem {
       // v4.6: 使用 _effectiveLength 而非 _length 做支点检测，与实际杖身长度一致
       shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._effectiveLength);
       if (shaftPivot) {
+        const prePivotDir = postTipDir.clone();
         postPivotDir = this._resolvePivotConstraint(handPos, postTipDir, shaftPivot);
+        // v4.9: 如果旋转被跳过（pivotToTipLen 太小），缩短 _effectiveLength
+        const dirDelta = prePivotDir.angleTo(postPivotDir);
+        if (dirDelta < 0.001) {
+          // 旋转被跳过，缩短有效长度让支点离开杖尖
+          const shrink = 0.05; // 每次缩短 5cm
+          this._effectiveLength = Math.max(this.minLength, this._effectiveLength - shrink);
+          if (this._diagEnabled && this._diagVerbose) {
+            console.log(
+              `[M03-DIAG] _computePhysicsDir: pivotToTipLen too small, ` +
+              `shrinking _effectiveLength to ${this._effectiveLength.toFixed(3)}m`
+            );
+          }
+        }
         // 杖身滑动事件
         this._fireShaftSlide(shaftPivot);
       }
@@ -902,6 +916,19 @@ class CaneSystem {
     //   2. minPushAngle: 0.008→0.015 (~0.5°→~0.86°)，增强基础防穿透
     //   3. 增加非线性分量：penDepth² 项，深度越大时反应越强
     const pivotToTipLen = pivotToTip.length();
+    // v4.9: 当支点太靠近杖尖时（pivotToTipLen < 0.05），
+    // 任何微小穿透都会导致极大旋转角度，这时应该缩短 _effectiveLength 而不是继续旋转
+    if (pivotToTipLen < 0.05) {
+      // 直接返回原方向，让调用处通过 dirDelta 检测到需要缩短 _effectiveLength
+      if (this._diagEnabled && this._diagVerbose) {
+        console.log(
+          `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, ` +
+          `skipping rotation (penDepth=${penDepth.toFixed(4)})`
+        );
+      }
+      return caneDir.clone();
+    }
+
     // 基础角度：penDepth 映射到合理的推出角度范围
     const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
     // v4.6: 放大系数从 5→10，加倍推出力度
@@ -1086,12 +1113,10 @@ class CaneSystem {
    *   保留低穿透的区分度，高穿透缓慢趋近 1
    */
   _computeContactForce(penDepth, referenceRadius) {
-    // 对数映射：force = log2(1 + penDepth / refRadius * scale)
-    // scale=3 时，penDepth=refRadius → force=log2(4)=2.0 → clamp to 1.0
-    // scale=2 时，penDepth=refRadius → force=log2(3)≈1.58 → clamp to 1.0
+    // 对数映射：force = log2(1 + penDepth * k)
     const k = 25; // 将 penDepth 放大到合理范围
-    const raw = Math.log2(1 + penDepth * k);
-    return Math.min(raw, 1.0);
+    const raw = Math.log2(1 + Math.max(0, penDepth) * k);
+    return Math.min(Math.max(raw, 0), 1.0);
   }
 
   _updateContactInfo(tipCollision, shaftPivot) {
@@ -1574,8 +1599,11 @@ class CaneSystem {
     if (Math.abs(newLen - this._length) < 0.001) return;
 
     // v4.9: 接触时不允许调长（防止穿过物体）
-    if (this.contactPoint !== null && newLen > this._length) {
-      console.log(`[M03] 接触中，忽略调长操作: ${this._length.toFixed(2)}m → ${newLen.toFixed(2)}m`);
+    // 注意：滞回窗口内（_contactHysteresis > 0 && < threshold）contactPoint 不为 null，
+    // 但碰撞可能已经丢失，这时应该允许调长（因为已经不在稳定接触状态）
+    const isStableContact = this.contactPoint !== null && this._contactHysteresis === 0;
+    if (isStableContact && newLen > this._length) {
+      console.log(`[M03] 稳定接触中，忽略调长操作: ${this._length.toFixed(2)}m → ${newLen.toFixed(2)}m`);
       return;
     }
 

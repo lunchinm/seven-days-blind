@@ -68,8 +68,8 @@ class CaneSystem {
 
     // ── 物理参数 ──
     this.springStiffness = options.springStiffness || 12.0;  // 理想方向弹簧刚度 (rad/s) — v4.2: 25→12 减少接触状态振荡
-    // v4.9: 降低最大角速度（15→10），减少盲杖旋转速度，解决跳动问题
-    this.maxAngularVelocity = options.maxAngularVelocity || 10.0; // 最大角速度 (rad/s)
+    // v4.9-fix: 恢复最大角速度 15，10 太慢导致响应迟钝
+    this.maxAngularVelocity = options.maxAngularVelocity || 15.0; // 最大角速度 (rad/s)
     this.slerpSmooth = options.slerpSmooth || 0.55;            // slerp 平滑因子 — v4.1: 0.4→0.55
     this.pivotDamping = options.pivotDamping || 0.7;          // 支点旋转阻尼
     this.tipPushMaxAngle = options.tipPushMaxAngle || 0.15;   // 单帧杖尖碰撞最大推出角度(rad) — v4.4: 0.25→0.15 减少震荡
@@ -150,9 +150,9 @@ class CaneSystem {
 
     // ── 接触状态滞回（v4.2 新增，解决帧间抖动）──
     // v4.7: 阈值 8→12 + 最短稳定期，双重防止快速振荡
-    // v4.9: 阈值 12→20，进一步增强滞回，解决跳动问题
+    // v4.9-fix: 恢复阈值 12，20 太长导致状态切换迟钝
     this._contactHysteresis = 0;       // 连续无碰撞帧数计数器
-    this._contactHysteresisThreshold = 20;  // 连续N帧无碰撞后才清空contactPoint
+    this._contactHysteresisThreshold = 12;  // 连续N帧无碰撞后才清空contactPoint
     this._contactStabilize = 0;        // v4.7: 碰撞恢复后需要连续N帧稳定才允许 contact-start
     this._contactStabilizeThreshold = 5;  // v4.7: 最短稳定帧数
     this._hasLoggedResumeThisContact = false; // v4.9: 一次连续碰撞期间只打印一次 resume 日志
@@ -334,19 +334,19 @@ class CaneSystem {
     // 判断依据：_contactHysteresis < threshold 表示当前处于接触或滞回窗口内
     //
     // 改进：滞回期间刚度逐渐恢复（而非立即恢复 100%），避免弹簧力突然拉回
-    //   - 碰撞中: 10% 刚度
-    //   - 滞回第1帧: 10% → 滞回最后一帧: ~30% 刚度
+    //   - 碰撞中: 15% 刚度
+    //   - 滞回第1帧: 15% → 滞回最后一帧: ~50% 刚度
     //   - 完全脱离: 100% 刚度
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
     let effectiveStiffness;
     if (isInContact) {
       if (this._contactHysteresis === 0) {
-        // 正在碰撞中 — v4.9: 降低刚度到 0.1，减少弹回力度
-        effectiveStiffness = this.springStiffness * 0.1;
+        // 正在碰撞中 — v4.9-fix: 恢复刚度 0.15，0.1 太软导致响应迟钝
+        effectiveStiffness = this.springStiffness * 0.15;
       } else {
-        // 滞回中，逐步恢复：10% → 30%（更平滑的恢复曲线）
+        // 滞回中，逐步恢复：15% → 50%
         const recoveryT = this._contactHysteresis / this._contactHysteresisThreshold;
-        effectiveStiffness = this.springStiffness * (0.1 + recoveryT * 0.2);
+        effectiveStiffness = this.springStiffness * (0.15 + recoveryT * 0.35);
       }
     } else {
       effectiveStiffness = this.springStiffness;
@@ -370,25 +370,39 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 4: 支点约束检测（Pivot Constraint）— 优先检测
+    // Step 4: 杖尖球体碰撞（Tip Sphere Sweep）— 优先检测
     // ═══════════════════════════════════════════
     //
-    // v4.9: 调整检测顺序 — 先检测杖身支点，再检测杖尖碰撞
-    // 根因：杖身碰撞（shaftPivot）比杖尖碰撞（tipCollision）更敏感，
-    // 如果先检测 tipCollision 并推出，可能导致 shaftPivot 检测不到
-    // 先检测 shaftPivot 可以确保杖身碰撞被正确捕获
+    // v4.9-fix: 恢复检测顺序 — 先检测杖尖碰撞，再检测杖身支点
+    // 原因：杖尖是主要碰撞点，先处理 tip 可以避免 shaft 过度敏感
     let postTipDir = springDir.clone();
     let tipCollision = null;
+
+    if (this._colliders.length > 0) {
+      tipCollision = this._sphereSweepTip(handPos, springDir, this._length);
+      if (tipCollision) {
+        postTipDir = this._resolveTipPush(handPos, springDir, tipCollision);
+      }
+    }
+
+    // ═══════════════════════════════════════════
+    // Step 5: 支点约束（Pivot Constraint）
+    // ═══════════════════════════════════════════
+    //
+    // 沿杖杆 N 个采样点做径向线段检测
+    // 找到最近穿透点 → 以该点为支点
+    // 仅允许绕支点旋转（绕 handToPivot × pivotToTip 轴）
+    let postPivotDir = postTipDir.clone();
     let shaftPivot = null;
 
     if (this._colliders.length > 0) {
       // v4.6: 使用 _effectiveLength 而非 _length 做支点检测，与实际杖身长度一致
-      shaftPivot = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
+      shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._effectiveLength);
       if (shaftPivot) {
-        const prePivotDir = springDir.clone();
-        postTipDir = this._resolvePivotConstraint(handPos, springDir, shaftPivot);
+        const prePivotDir = postTipDir.clone();
+        postPivotDir = this._resolvePivotConstraint(handPos, postTipDir, shaftPivot);
         // v4.9: 如果旋转被跳过（pivotToTipLen 太小），缩短 _effectiveLength
-        const dirDelta = prePivotDir.angleTo(postTipDir);
+        const dirDelta = prePivotDir.angleTo(postPivotDir);
         if (dirDelta < 0.001) {
           // 旋转被跳过，缩短有效长度让支点离开杖尖
           const shrink = 0.05; // 每次缩短 5cm
@@ -402,22 +416,6 @@ class CaneSystem {
         }
         // 杖身滑动事件
         this._fireShaftSlide(shaftPivot);
-      }
-    }
-
-    // ═══════════════════════════════════════════
-    // Step 5: 杖尖球体碰撞（Tip Sphere Sweep）
-    // ═══════════════════════════════════════════
-    //
-    // 模拟：杖尖球体沿 postTipDir 方向扫掠
-    // 实现：沿 postTipDir 做射线检测，命中距离 < _length 即为碰撞
-    // 命中后：沿法线推出方向
-    let postPivotDir = postTipDir.clone();
-
-    if (this._colliders.length > 0) {
-      tipCollision = this._sphereSweepTip(handPos, postTipDir, this._length);
-      if (tipCollision) {
-        postPivotDir = this._resolveTipPush(handPos, postTipDir, tipCollision);
       }
     }
 
@@ -648,15 +646,15 @@ class CaneSystem {
     const allHits = [];
     for (const hit of hits) {
       const distToTip = hit.point.distanceTo(tipCenter);
-      // v4.9: 增加检测容差（0.01→0.05），提高曲面物体检测精度
-      const inSweep = distToTip <= this.tipCollisionRadius + 0.05;
+      // v4.9-fix: 恢复检测容差为 0.01，避免预碰撞弹起（0.05 太大）
+      const inSweep = distToTip <= this.tipCollisionRadius + 0.01;
       allHits.push({ dist: hit.distance.toFixed(3), toTip: distToTip.toFixed(4), inSweep, obj: hit.object.name || '(unnamed)' });
     }
 
     for (const hit of hits) {
       const distToTip = hit.point.distanceTo(tipCenter);
-      // v4.9: 增加检测容差（0.01→0.05），提高曲面物体检测精度
-      if (distToTip <= this.tipCollisionRadius + 0.05) {
+      // v4.9-fix: 恢复检测容差为 0.01，避免预碰撞弹起（0.05 太大）
+      if (distToTip <= this.tipCollisionRadius + 0.01) {
         // [诊断] 碰撞详情
         if (this._diagEnabled && this._diagVerbose) {
           const normal = this._getHitNormal(hit);
@@ -782,10 +780,10 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v4.9: 增加检测半径（0.025→0.05），提高曲面物体检测精度
-    const detectRadius = this.shaftRadius + 0.05;
-    // v4.9: 增加采样点密度（shaftSamples → shaftSamples * 2），提高检测精度
-    const N = this.shaftSamples * 2;
+    // v4.9-fix: 检测半径恢复为 0.02，避免预碰撞弹起（0.05 太大）
+    const detectRadius = this.shaftRadius + 0.02;
+    // v4.9-fix: 恢复采样点数量，避免过度敏感
+    const N = this.shaftSamples;
     const step = L / N;
 
     // 构建杖杆局部坐标系的径向方向
@@ -795,24 +793,16 @@ class CaneSystem {
     const localX = new THREE.Vector3(1, 0, 0).applyQuaternion(alignQ);
     const localZ = new THREE.Vector3(0, 0, 1).applyQuaternion(alignQ);
 
-    // v4.9: 16个径向方向（提高圆管等曲面物体的检测精度）
+    // v4.9-fix: 恢复8个径向方向，16方向太密导致过度敏感
     const radials = [
       localX,
-      localX.clone().multiplyScalar(0.92).add(localZ.clone().multiplyScalar(0.38)).normalize(),
       localX.clone().add(localZ).normalize(),
-      localZ.clone().add(localX.clone().multiplyScalar(0.38)).normalize(),
       localZ,
-      localZ.clone().add(localX.clone().negate().multiplyScalar(0.38)).normalize(),
       localZ.clone().add(localX.clone().negate()).normalize(),
-      localX.clone().negate().add(localZ.clone().multiplyScalar(0.38)).normalize(),
       localX.clone().negate(),
-      localX.clone().negate().add(localZ.clone().negate().multiplyScalar(0.38)).normalize(),
       localX.clone().negate().add(localZ.clone().negate()).normalize(),
-      localZ.clone().negate().add(localX.clone().negate().multiplyScalar(0.38)).normalize(),
       localZ.clone().negate(),
-      localZ.clone().negate().add(localX.clone().multiplyScalar(0.38)).normalize(),
-      localZ.clone().negate().add(localX).normalize(),
-      localX.clone().add(localZ.clone().negate().multiplyScalar(0.38)).normalize(),
+      localX.clone().add(localZ.clone().negate()).normalize(),
     ];
 
     let bestPivot = null;
@@ -953,13 +943,11 @@ class CaneSystem {
     // v4.6 新增：penDepth 二次项，在深度大时提供额外推力
     // penDepth=0.01→+0.01rad, penDepth=0.04→+0.16rad
     const quadraticPush = penDepth * penDepth * 100;
-    // v4.9: 增加三次项，在深度很大时提供更强推力（解决穿模）
-    const cubicPush = penDepth * penDepth * penDepth * 500;
-    // v4.7: 添加 rotAngle 上限，防止 pivotToTipLen 极小时角度爆炸
-    // v4.9: 放宽上限从 π/2→π，允许更大旋转角度（解决跳动问题）
+    // v4.9-fix: 移除三次项（导致大深度时旋转过度），恢复 rotAngle 上限为 π/3（60°）
+    // 避免旋转过度导致的跳动问题
     const rotAngle = Math.min(
-      Math.max(rawAngle * pivotPushMultiplier + quadraticPush + cubicPush, minPushAngle),
-      Math.PI  // 上限 180°
+      Math.max(rawAngle * pivotPushMultiplier + quadraticPush, minPushAngle),
+      Math.PI / 3  // 上限 60°，避免旋转过度
     );
 
     // 应用旋转
@@ -1293,9 +1281,9 @@ class CaneSystem {
           });
         }
 
-        // v4.9: 使用更平滑的衰减曲线（0.5→0.7），减少力度跳变
-        this._smoothedContactForce = Math.max(0, this._smoothedContactForce * 0.7);
-        this.contactForce = Math.max(0, this.contactForce * 0.7);
+        // v4.9-fix: 恢复衰减系数 0.5，0.7 衰减太慢导致力度持续过久
+        this._smoothedContactForce = Math.max(0, this._smoothedContactForce * 0.5);
+        this.contactForce = Math.max(0, this.contactForce * 0.5);
       }
     }
   }

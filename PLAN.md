@@ -221,24 +221,37 @@ class CaneSystem {
 - **contact-resume 日志洪水修复（v4.8 尝试，v4.9 修正）**：v4.8 尝试用 `_contactStabilize` 机制抑制 resume 日志，但逻辑有误（`_contactStabilize` 在每帧正常碰撞时被重置为 0，导致下次滞回恢复时重新打印）。v4.9 改为独立标志 `_hasLoggedResumeThisContact`
 - **_effectiveLength 上限保护**：`_updateEffectiveLength` 末尾添加 `if (_effectiveLength > _length) _effectiveLength = _length`，防止 lerp 膨胀或 thrust 残留
 
-#### v4.9 (2026-06-17) — 全面修复穿模 + 跳动问题
+#### v4.9 (2026-06-17) — 全面修复穿模 + 跳动问题（已回滚，见 v4.9-fix）
 - **修复1（日志洪水）**：新增独立标志 `_hasLoggedResumeThisContact`
 - **修复2（接触时调长导致穿模）**：`setLength()` 中新增保护
 - **修复3（rotAngle 持续 90°）**：`_resolvePivotConstraint` 中新增 `pivotToTipLen < 0.05` 检测
 - **修复4（forceBeforeDecay 负值）**：`_computeContactForce` 中添加双重保护
-- **修复5（穿模问题 - 检测精度）**：
-  - `_detectShaftPivot` 径向采样从 8 方向增加到 16 方向
-  - 检测半径从 `shaftRadius + 0.025` 增加到 `shaftRadius + 0.05`
-  - 采样点密度翻倍（`shaftSamples → shaftSamples * 2`）
-  - `_sphereSweepTip` 检测容差从 `0.01` 增加到 `0.05`
-- **修复6（穿模问题 - 检测顺序）**：调整碰撞检测顺序，先检测 `shaftPivot`（杖身），再检测 `tipCollision`（杖尖），避免 tip 碰撞掩盖 shaft 碰撞
-- **修复7（穿模问题 - 推出力度）**：`_resolvePivotConstraint` 增加三次项推力（`penDepth³ * 500`），在深度很大时提供更强推出力度
-- **修复8（跳动问题 - 滞回增强）**：`_contactHysteresisThreshold` 从 12 增加到 20
-- **修复9（跳动问题 - 弹簧刚度）**：
-  - 碰撞中刚度从 `0.15` 降低到 `0.1`
-  - 滞回中恢复曲线从 `0.15→0.5` 改为 `0.1→0.3`（更平滑）
-- **修复10（跳动问题 - 力度衰减）**：滞回期间力度衰减从 `0.5` 改为 `0.7`（更平滑）
-- **修复11（跳动问题 - 角速度上限）**：`maxAngularVelocity` 从 `15` 降低到 `10`
+- ~~修复5-11（过度修复导致预碰撞弹起）~~：见 v4.9-fix 回滚
+
+#### v4.9-fix (2026-06-17) — 回滚过度修复，解决预碰撞弹起 + 旋转过度
+**问题根因**：v4.9 的修复5-11过度增加了检测灵敏度，导致：
+1. **预碰撞弹起**：检测半径/容差太大（0.05），在物体还有 5cm 距离时就检测到碰撞
+2. **旋转过度**：rotAngle 上限放宽到 π（180°）+ 三次项推力，导致旋转 120°+
+
+**回滚修复**：
+- **检测半径**：`shaftRadius + 0.05` → `shaftRadius + 0.02`
+- **tip 检测容差**：`tipCollisionRadius + 0.05` → `tipCollisionRadius + 0.01`
+- **径向采样**：16 方向 → 8 方向
+- **采样点密度**：`shaftSamples * 2` → `shaftSamples`
+- **检测顺序**：恢复为先 `tipCollision` 后 `shaftPivot`
+- **rotAngle 上限**：`π` → `π/3`（60°）
+- **移除三次项推力**：`cubicPush` 移除
+- **滞回阈值**：20 → 12
+- **碰撞刚度**：0.1 → 0.15
+- **刚度恢复曲线**：`0.1→0.3` → `0.15→0.5`
+- **力度衰减**：0.7 → 0.5
+- **最大角速度**：10 → 15
+
+
+
+
+
+
 
 
 

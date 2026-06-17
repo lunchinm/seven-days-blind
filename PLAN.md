@@ -221,7 +221,7 @@ class CaneSystem {
 - **contact-resume 日志洪水修复（v4.8 尝试，v4.9 修正）**：v4.8 尝试用 `_contactStabilize` 机制抑制 resume 日志，但逻辑有误（`_contactStabilize` 在每帧正常碰撞时被重置为 0，导致下次滞回恢复时重新打印）。v4.9 改为独立标志 `_hasLoggedResumeThisContact`
 - **_effectiveLength 上限保护**：`_updateEffectiveLength` 末尾添加 `if (_effectiveLength > _length) _effectiveLength = _length`，防止 lerp 膨胀或 thrust 残留
 
-#### v4.9 (2026-06-17) — contact-resume 日志洪水彻底修复 + 接触时禁止调长 + pivotToTipLen 保护
+#### v4.9 (2026-06-17) — contact-resume 日志洪水彻底修复 + 接触时禁止调长 + pivotToTipLen 保护 + 穿模/跳动修复
 - **修复1（日志洪水）**：新增独立标志 `_hasLoggedResumeThisContact`（构造函数中初始化为 `false`）
   - `wasHysteresisActive` 分支中：`if (!this._hasLoggedResumeThisContact) { 打印日志; _hasLoggedResumeThisContact = true; }`
   - `contact-end` 时（滞回结束，清空 `contactPoint`）：`_hasLoggedResumeThisContact = false`
@@ -229,6 +229,13 @@ class CaneSystem {
 - **修复2（接触时调长导致穿模）**：`setLength()` 中新增保护：当稳定接触中（`contactPoint !== null && _contactHysteresis === 0`）且 `newLen > _length` 时，忽略调长操作并 console.log 提示
 - **修复3（rotAngle 持续 90°）**：`_resolvePivotConstraint` 中新增 `pivotToTipLen < 0.05` 检测，过小时直接返回原方向并在调用处缩短 `_effectiveLength`（每次 5cm）
 - **修复4（forceBeforeDecay 负值）**：`_computeContactForce` 中添加 `Math.max(0, penDepth)` 和 `Math.max(raw, 0)` 双重保护
+- **修复5（杖身碰圆管穿模）**：`_detectShaftPivot` 的径向采样从 8 方向增加到 16 方向，提高圆管等曲面物体的检测精度
+- **修复6（跳动问题）**：
+  - 降低碰撞期间弹簧刚度（`0.15` → `0.1`），让盲杖更柔软，减少弹回力度
+  - 放宽 `_resolvePivotConstraint` 的 `rotAngle` 上限（`π/2` → `π`），允许更大旋转角度
+
+
+
 
 
 

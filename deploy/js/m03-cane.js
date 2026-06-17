@@ -339,8 +339,8 @@ class CaneSystem {
     let effectiveStiffness;
     if (isInContact) {
       if (this._contactHysteresis === 0) {
-        // 正在碰撞中
-        effectiveStiffness = this.springStiffness * 0.15;
+        // 正在碰撞中 — v4.9: 降低刚度从 0.15→0.1，减少弹回力度
+        effectiveStiffness = this.springStiffness * 0.1;
       } else {
         // 滞回中，逐步恢复：15% → 50%
         const recoveryT = this._contactHysteresis / this._contactHysteresisThreshold;
@@ -788,16 +788,24 @@ class CaneSystem {
     const localX = new THREE.Vector3(1, 0, 0).applyQuaternion(alignQ);
     const localZ = new THREE.Vector3(0, 0, 1).applyQuaternion(alignQ);
 
-    // 8个径向方向
+    // v4.9: 16个径向方向（提高圆管等曲面物体的检测精度）
     const radials = [
       localX,
+      localX.clone().multiplyScalar(0.92).add(localZ.clone().multiplyScalar(0.38)).normalize(),
       localX.clone().add(localZ).normalize(),
+      localZ.clone().add(localX.clone().multiplyScalar(0.38)).normalize(),
       localZ,
+      localZ.clone().add(localX.clone().negate().multiplyScalar(0.38)).normalize(),
       localZ.clone().add(localX.clone().negate()).normalize(),
+      localX.clone().negate().add(localZ.clone().multiplyScalar(0.38)).normalize(),
       localX.clone().negate(),
+      localX.clone().negate().add(localZ.clone().negate().multiplyScalar(0.38)).normalize(),
       localX.clone().negate().add(localZ.clone().negate()).normalize(),
+      localZ.clone().negate().add(localX.clone().negate().multiplyScalar(0.38)).normalize(),
       localZ.clone().negate(),
-      localX.clone().add(localZ.clone().negate()).normalize(),
+      localZ.clone().negate().add(localX.clone().multiplyScalar(0.38)).normalize(),
+      localZ.clone().negate().add(localX).normalize(),
+      localX.clone().add(localZ.clone().negate().multiplyScalar(0.38)).normalize(),
     ];
 
     let bestPivot = null;
@@ -939,9 +947,10 @@ class CaneSystem {
     // penDepth=0.01→+0.01rad, penDepth=0.04→+0.16rad
     const quadraticPush = penDepth * penDepth * 100;
     // v4.7: 添加 rotAngle 上限，防止 pivotToTipLen 极小时角度爆炸
+    // v4.9: 放宽上限从 π/2→π，允许更大旋转角度（解决跳动问题）
     const rotAngle = Math.min(
       Math.max(rawAngle * pivotPushMultiplier + quadraticPush, minPushAngle),
-      Math.PI / 2  // 上限 90°
+      Math.PI  // 上限 180°
     );
 
     // 应用旋转

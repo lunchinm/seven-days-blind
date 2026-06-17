@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.12 禁止支点存在时恢复effLen + 消除重复shaft-pivot日志
+ * M03 导盲杖系统 (CaneSystem) — v5.13 分层恢复解决黏手感 + 减少无用pivot-shrink日志
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -541,7 +541,8 @@ class CaneSystem {
           const prevEff = this._effectiveLength;
           this._effectiveLength = shrinkTo;
 
-          if (this._diagEnabled && window.DiagLogger) {
+          // v5.13: 只在 effLen 实际变化时记录日志（减少无用日志）
+          if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEff) > 0.001) {
             DiagLogger.log('m03-pivot-shrink', {
               frame: this._diagFrameCount,
               iter: iter + 1,
@@ -620,16 +621,22 @@ class CaneSystem {
         );
       }
     } else if (!this._isAnimating && shaftPivot) {
-      // v5.12: 有杖身支点时，根据穿透深度决定策略
+      // v5.13: 有杖身支点时，根据穿透深度决定策略
       //
-      // v5.10~v5.11 问题：浅穿透（≤1cm）时 lerp 0.15 恢复 effectiveLength，
-      //   但下一帧 pivot-shrink 又把它缩回去，形成"恢复-缩短-恢复-缩短"竞赛。
-      //   日志证据：frame 2457~2523，effLen 在 2.742~2.784 之间反复振荡，
-      //   每 2-3 帧一个 pivot-shrink，中间 lerp 0.15 恢复又被下一次 shrink 抵消。
+      // v5.12 问题："全有或全无"策略 —— penDepth > 0.001 完全禁止恢复
+      //   → 盲杖抵住障碍物后感觉"黏住了"，完全失去跟手性。
+      //   日志证据：frame 4582~4994，penDepth 从 0.046→0.038→...缓慢下降，
+      //   但 effLen 始终卡在 1.5 不变，直到 penDepth 降到 0.001 以下才恢复。
       //
-      // v5.12 修复：只要 shaftPivot 存在且 penDepth > 0.001，
-      //   完全禁止 effectiveLength 恢复，保持当前缩短状态。
-      //   只有 shaftPivot 消失后才开始 lerp 恢复。
+      // v5.13 修复：分层恢复策略
+      //   1. 深穿透（penDepth > 0.01）：走 deep-shrink，不恢复
+      //   2. 中等穿透（penDepth 0.003~0.01）：极慢恢复 lerp 0.03，
+      //      速度足够慢（每帧约 2-4cm → 每帧实际恢复 <1mm）避免与 pivot-shrink 竞赛
+      //   3. 浅穿透（penDepth 0.001~0.003）：慢速恢复 lerp 0.08
+      //   4. 极浅穿透（penDepth ≤ 0.001）：正常恢复 lerp 0.15
+      //
+      //   关键：即使有接触也允许恢复，但恢复速度随穿透深度递减。
+      //   这样用户手往回收时盲杖会逐渐伸长，而不会"黏住"。
       const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
 
@@ -648,12 +655,17 @@ class CaneSystem {
             obj: shaftPivot.hitObject?.name || '(unknown)',
           });
         }
-      } else if (penDepth > 0.001) {
-        // 浅穿透但确实有接触：禁止恢复，保持当前长度"卡住"
-        // v5.12: 不做 lerp 恢复，避免与 pivot-shrink 竞赛
       } else {
-        // penDepth ≤ 0.001（几乎无穿透）：可以慢速恢复
-        this._effectiveLength += (this._length - this._effectiveLength) * 0.15;
+        // 非深穿透：允许缓慢恢复，速度随穿透深度递减
+        let lerpRate;
+        if (penDepth > 0.003) {
+          lerpRate = 0.03;
+        } else if (penDepth > 0.001) {
+          lerpRate = 0.08;
+        } else {
+          lerpRate = 0.15;
+        }
+        this._effectiveLength += (this._length - this._effectiveLength) * lerpRate;
         if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
           this._effectiveLength = this._length;
         }

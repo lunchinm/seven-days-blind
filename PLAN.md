@@ -439,6 +439,41 @@ shaft-pivot-detected。第二次往往 penDepth=0（因为第一次已处理）�
    且 recoveryT=0.05 的地板效应主要影响的是轻微抖动而非功能性穿模，
    修复风险高于收益。
 
+#### v5.13 (2026-06-17) — 分层恢复解决黏手感 + 减少无用pivot-shrink日志
+**v5.12 遗留问题**（日志驱动分析，279KB 日志，1235 次 pivot-shrink）：
+
+**问题 A — 黏手感（v5.12 副作用）**：
+v5.12 的"penDepth > 0.001 完全禁止恢复"导致盲杖抵住障碍物后
+完全失去跟手性。日志证据：frame 4582~4994（约 400+ 帧），penDepth 从
+0.046 缓慢降到 0.038→0.032→...，但 effLen 始终卡在 1.5 不变。
+用户手往回收，但 effLen 不跟随恢复 → "黏住了"。
+
+**问题 B — 大量无用 pivot-shrink 日志**：
+1235 次 pivot-shrink 中有大量 effLenBefore==effLenAfter 的条目
+（如 frame 4582-4994 期间 effLen 卡在 1.5，每帧仍记录 pivot-shrink）。
+这些日志中 iter=1 和 iter=2 各约一半，penDepth 从 0.046 降到 0.005，
+但 shrinkTo 始终等于当前 effLen（因为已经缩到极限）。
+
+**问题 C — deep-shrink 后仍有残余穿透**：
+frame 4579: deep-shrink 2.0→1.5，frame 4580 又 deep-shrink 1.47→1.286
+（penDepth=0.0344），说明单次 deep-shrink + 投影约束不够。
+
+**v5.13 修复**：
+1. 分层恢复策略（替代 v5.12 的全有/全无）：
+   - penDepth > 0.01 → deep-shrink（不变）
+   - penDepth > 0.003 → lerp 0.03（极慢恢复，每帧 <1mm，不竞赛）
+   - penDepth > 0.001 → lerp 0.08（慢速恢复）
+   - penDepth ≤ 0.001 → lerp 0.15（正常恢复）
+   核心：即使有接触也允许恢复，但速度随穿透深度递减。
+   用户手往回收时盲杖逐渐伸长，不会"黏住"。
+2. pivot-shrink 日志优化：只在 effLen 实际变化 > 1mm 时记录。
+   预期减少 60%+ 无用日志。
+3. 问题 C（deep-shrink 残余穿透）暂不修复，因涉及迭代投影的
+   localY 计算，需要更深入分析投影法线的准确性。
+
+
+
+
 
 
 

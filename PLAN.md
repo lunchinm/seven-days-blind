@@ -370,6 +370,31 @@ class CaneSystem {
 - 效果：弹簧恢复被"刹车"，不会快速弹回碰撞面
 - 物理类比：手被障碍物弹开，不会立刻原路弹回去
 
+#### v5.10 (2026-06-17) — 支点穿透缩短 + contact-resume 快速截断消除穿模和跳动
+**v5.9 遗留问题**（日志驱动分析）：
+
+**问题 A — 往自己方向拉时小幅低频跳动**：
+盲杖抵住物体后手往后拉，contact-end→resume→深穿透→pivot-shrink 逐帧缩 3cm
+→ 缩不够 → 再 resume → 再缩 → 形成阶梯式振荡。日志证据：
+frame 920~960，resume→pen 3cm→缩→resume→pen 2cm→缩→循环。
+
+**问题 B — 穿模仍然存在**：
+有杖身支点（shaftPivot）时完全不缩短 effectiveLength，支点穿透 2~5cm
+但 effectiveLength 仍为 1.2m。日志证据：frame 4590, penDepth=0.0199,
+localY=1.05, effectiveLength=1.2 — 支点穿透 2cm 未缩短。
+
+**v5.10 修复**：
+1. Step 6 支点深穿透缩短：当 shaftPivot 存在且 penDepth > 0.01（1cm）时，
+   直接将 effectiveLength 缩短到支点 localY，消除穿模
+2. contact-resume 快速截断（tip 和 shaft 两处）：
+   当 resume 时穿透 > 0.5cm，用 lerp 0.5 快速将 effectiveLength 缩到穿透点前方
+3. 浅穿透支点仍保持慢速恢复（lerp 0.15），保持"卡住"效果
+4. 新增日志：`m03-pivot-deep-shrink`（深穿透直接缩短）、
+   `m03-contact-resume-shrink`（resume 快速截断）
+
+
+
+
 
 
 

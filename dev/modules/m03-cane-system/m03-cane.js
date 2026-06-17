@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.9 deflect阻尼消除地面弹起振荡
+ * M03 导盲杖系统 (CaneSystem) — v5.10 支点穿透缩短 + contact-resume 快速截断消除穿模和跳动
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -572,14 +572,23 @@ class CaneSystem {
     // Step 6: 有效长度更新
     // ═══════════════════════════════════════════
     //
-    // v4.4: 支点约束优先 — 当杖身碰到物体（shaftPivot）时，
-    // 即使同时有杖尖碰撞（tipCollision），也不截断有效长度。
-    // 杖身支点碰撞是侧面接触，应产生"卡住"效果而非"缩短"效果。
-    // 只有在纯杖尖碰撞（无支点）时才截断有效长度。
+    // v5.10: 支点穿透缩短 + contact-resume 快速截断
+    //
+    // v4.4~v5.9 问题：有杖身支点（shaftPivot）时完全不缩短 effectiveLength，
+    //   支点穿透 2~5cm 时 effectiveLength 仍为 1.2m，投影约束仅靠方向旋转
+    //   无法消除深穿透 → 穿模。日志证据：frame 4590, penDepth=0.0199,
+    //   localY=1.05, effectiveLength=1.2 — 支点穿透 2cm 未缩短。
+    //
+    // v5.10 修复策略：
+    //   1. 纯杖尖碰撞（tipCollision && !shaftPivot）：沿用射线截断逻辑
+    //   2. 有杖身支点且穿透深（penDepth > 0.01）：将 effectiveLength
+    //      缩短到支点位置（localY），消除穿模
+    //   3. 有杖身支点但穿透浅：慢速恢复（lerp 0.15），保持"卡住"效果
+    //   4. 无任何碰撞：快速恢复（lerp 0.3）
     if (!this._isAnimating && tipCollision && !shaftPivot) {
       this._updateEffectiveLength(physicsDir, handPos);
-    } else if (!this._isAnimating && !tipCollision) {
-      // 无杖尖碰撞时，将有效长度平滑恢复到基础长度
+    } else if (!this._isAnimating && !tipCollision && !shaftPivot) {
+      // 无任何碰撞时，将有效长度平滑恢复到基础长度
       const prevEffective = this._effectiveLength;
       this._effectiveLength += (this._length - this._effectiveLength) * 0.3;
       if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
@@ -594,18 +603,33 @@ class CaneSystem {
         );
       }
     } else if (!this._isAnimating && shaftPivot) {
-      // v4.4: 有杖身支点时，不截断有效长度，但允许从之前被截断的状态中恢复
+      // v5.10: 有杖身支点时，根据穿透深度决定策略
+      const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
-      this._effectiveLength += (this._length - this._effectiveLength) * 0.15;  // 慢速恢复
-      if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
-        this._effectiveLength = this._length;
-      }
-      if (this._diagEnabled && this._diagVerbose && Math.abs(this._effectiveLength - prevEffective) > 0.005) {
-        console.log(
-          `[M03-DIAG] _updateEffectiveLength: PIVOT-RECOVER ` +
-          `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
-          `(shaftPivot at y=${shaftPivot.localY.toFixed(3)}m)`
-        );
+
+      if (penDepth > 0.01 && shaftPivot.localY < this._effectiveLength) {
+        // 深穿透（>1cm）：一次性将 effectiveLength 缩短到支点位置
+        //   防止投影约束仅靠方向旋转无法消除深穿透 → 穿模
+        //   localY 是支点沿杖杆的距离，缩短后盲杖在该处"卡住"
+        const shrinkTo = Math.max(this.minLength, shaftPivot.localY);
+        this._effectiveLength = shrinkTo;
+
+        if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEffective) > 0.005) {
+          DiagLogger.log('m03-pivot-deep-shrink', {
+            frame: this._diagFrameCount,
+            penDepth: +penDepth.toFixed(4),
+            localY: +shaftPivot.localY.toFixed(3),
+            effLenBefore: +prevEffective.toFixed(3),
+            effLenAfter: +shrinkTo.toFixed(3),
+            obj: shaftPivot.hitObject?.name || '(unknown)',
+          });
+        }
+      } else {
+        // 浅穿透：慢速恢复（lerp 0.15），保持"卡住"效果
+        this._effectiveLength += (this._length - this._effectiveLength) * 0.15;
+        if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
+          this._effectiveLength = this._length;
+        }
       }
     }
 
@@ -1345,6 +1369,27 @@ class CaneSystem {
           });
           this._hasLoggedResumeThisContact = true;
         }
+
+        // v5.10: contact-resume 时如果穿透深，快速截断 effectiveLength
+        //   防止"往自己方向拉"时多帧阶梯式收缩导致低频跳动
+        //   日志证据：frame 920~960，resume→pen 3cm→缩 3cm→resume→pen 2cm→缩→...
+        const pen = tipCollision.penetration || 0;
+        if (pen > 0.005 && !this._isAnimating) {
+          // 射线截断到穿透点前方，确保盲杖不会穿模
+          const shrinkTarget = Math.max(this.minLength, this._length - pen - this.tipCollisionRadius - 0.01);
+          if (shrinkTarget < this._effectiveLength) {
+            // 快速 lerp（0.5）而非直接赋值，避免突变
+            this._effectiveLength += (shrinkTarget - this._effectiveLength) * 0.5;
+            if (this._diagEnabled && window.DiagLogger) {
+              DiagLogger.log('m03-contact-resume-shrink', {
+                frame: this._diagFrameCount,
+                penetration: +pen.toFixed(4),
+                shrinkTarget: +shrinkTarget.toFixed(3),
+                effLenAfter: +this._effectiveLength.toFixed(3),
+              });
+            }
+          }
+        }
       } else {
         this._contactStabilize = 0;
       }
@@ -1404,6 +1449,24 @@ class CaneSystem {
             force: +this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius).toFixed(4),
           });
           this._hasLoggedResumeThisContact = true;
+        }
+
+        // v5.10: shaft contact-resume 时如果穿透深，快速缩短 effectiveLength 到支点
+        const pen = shaftPivot.penDepth || 0;
+        if (pen > 0.005 && shaftPivot.localY < this._effectiveLength && !this._isAnimating) {
+          const shrinkTarget = Math.max(this.minLength, shaftPivot.localY);
+          if (shrinkTarget < this._effectiveLength) {
+            this._effectiveLength += (shrinkTarget - this._effectiveLength) * 0.5;
+            if (this._diagEnabled && window.DiagLogger) {
+              DiagLogger.log('m03-contact-resume-shrink', {
+                frame: this._diagFrameCount,
+                type: 'shaft',
+                penDepth: +pen.toFixed(4),
+                localY: +shaftPivot.localY.toFixed(3),
+                effLenAfter: +this._effectiveLength.toFixed(3),
+              });
+            }
+          }
         }
       } else {
         this._contactStabilize = 0;

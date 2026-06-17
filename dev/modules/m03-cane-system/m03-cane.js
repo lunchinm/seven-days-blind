@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.2 投影法彻底解决穿模
+ * M03 导盲杖系统 (CaneSystem) — v5.3 切断弹簧-碰撞对抗循环
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -321,50 +321,54 @@ class CaneSystem {
     // Step 3: 理想方向弹簧（Ideal Direction Spring）
     // ═══════════════════════════════════════════
     //
-    // 施加扭矩：将 _currentDir 拉向 lookDir
-    // springTarget = slerp(_currentDir, lookDir, stiffness * dt)
+    // v5.3 核心修复：碰撞/滞回期间弹簧目标 = _currentDir（不拉），
+    // 让碰撞响应完全控制方向，切断"弹簧拉回→再穿透→再推出"对抗循环
     //
-    // v4.3: 碰撞期间降低弹簧刚度，避免碰撞响应被弹簧力抵消
-    // 导致盲杖反复弹起（碰撞推出→弹簧拉回→再次碰撞的震荡循环）
+    // 旧算法问题：即使刚度降到 15%/30%，弹簧力仍能把盲杖拉回穿透区
+    //   弹簧方向 = slerp(_currentDir, lookDir, ...) 可能穿过物体
+    //   导致每帧：碰撞推出 → 弹簧拉回 → 再穿透 → 再推出（跳动）
+    //
+    // 新算法：碰撞/滞回中弹簧锁定 _currentDir，不向 lookDir 拉
+    //   滞回结束后从碰撞响应方向平滑恢复到 lookDir
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
 
-    // v5.1: 碰撞期间动态调整弹簧刚度 — 解决"一卡一卡"跳动
-    // 根因：v5.0滞回0刚度导致盲杖无约束"飘"，结束时刚度跳变100%产生卡顿
-    // 新策略：碰撞中 15%，滞回中 30%，滞回结束用 lerp 平滑恢复
-    //   滞回缩短到4帧（~24ms），恢复时用指数平滑避免跳变
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
     let effectiveStiffness;
+    let springTarget; // v5.3: 弹簧目标方向（可能是 lookDir 或 _currentDir）
+
     if (isInContact) {
-      if (this._contactHysteresis === 0) {
-        // 正在碰撞中：保留 15% 刚度用于平滑响应
-        effectiveStiffness = this.springStiffness * 0.15;
-        this._stiffnessRecoveryT = 0; // v5.1: 碰撞中重置恢复计时器
-      } else {
-        // v5.1: 滞回中：30% 刚度（保持约束避免"飘"，但足够低不引发震荡）
-        effectiveStiffness = this.springStiffness * 0.3;
-      }
+      // v5.3: 碰撞/滞回中：弹簧目标 = _currentDir（即不拉向 lookDir）
+      //   让碰撞响应完全控制方向，彻底切断对抗循环
+      effectiveStiffness = 0;
+      springTarget = this._currentDir;
+      this._stiffnessRecoveryT = 0;
     } else {
-      // v5.1: 滞回结束后用指数平滑恢复，避免刚度跳变
-      // effectiveStiffness 从上一帧的 0.3*springStiffness 开始，逐步接近 springStiffness
+      // v5.3: 滞回结束后：从 _currentDir 平滑恢复到 lookDir
+      //   恢复速度由指数平滑控制，避免跳变
       if (!this._stiffnessRecoveryT) this._stiffnessRecoveryT = 0;
-      this._stiffnessRecoveryT = Math.min(1, this._stiffnessRecoveryT + dtClamped * 8); // ~125ms 恢复
-      effectiveStiffness = this.springStiffness * (0.3 + this._stiffnessRecoveryT * 0.7);
+      this._stiffnessRecoveryT = Math.min(1, this._stiffnessRecoveryT + dtClamped * 6); // ~167ms 恢复
+      // 弹簧目标：从 _currentDir 到 lookDir 的插值
+      const recoverT = this._stiffnessRecoveryT;
+      const recoverQ = new THREE.Quaternion().setFromUnitVectors(this._currentDir, lookDir);
+      const stepQ = new THREE.Quaternion().identity().slerp(recoverQ, recoverT);
+      springTarget = this._currentDir.clone().applyQuaternion(stepQ).normalize();
+      effectiveStiffness = this.springStiffness * recoverT; // 刚度随恢复进度增加
     }
 
     // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
-    const springStep = Math.min(effectiveStiffness * angle * dtClamped, angle * 0.95);
+    // v5.3: angle 是 _currentDir 到 springTarget 的角度
+    const springAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
+    const springStep = Math.min(effectiveStiffness * springAngle * dtClamped, springAngle * 0.95);
 
     let springDir;
-    if (angle < 0.0001 || springStep < 0.0001) {
+    if (springAngle < 0.0001 || springStep < 0.0001) {
       springDir = this._currentDir.clone();
     } else {
-      // 用球面插值实现等角速度扭矩旋转（v4.1: lerp→slerp）
-      const t = Math.min(springStep / angle, 1.0);
+      const t = Math.min(springStep / springAngle, 1.0);
       const springQ = new THREE.Quaternion().setFromUnitVectors(
-        this._currentDir, lookDir
+        this._currentDir, springTarget
       );
-      // Three.js Quaternion.slerp(q, t) 只有2个参数：在当前四元数和 q 之间插值
       const stepQ = new THREE.Quaternion().identity().slerp(springQ, t);
       springDir = this._currentDir.clone().applyQuaternion(stepQ).normalize();
     }

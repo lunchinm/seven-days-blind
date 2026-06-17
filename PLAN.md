@@ -326,6 +326,27 @@ class CaneSystem {
   - 深穿透（penDepth >= 0.005m）：暂停弹簧恢复（保留 v5.5 行为）
   - 最小恢复进度保护：`recoveryT` 不会降到 0.1 以下，防止弹簧永久卡死
 
+#### v5.7 (2026-06-17) — 弹簧恢复沿表面滑开 + pivot-shrink 真正缩短
+**v5.6 遗留问题**（日志驱动分析）：
+1. **"黏住"问题**：spring-blocked 遇到穿透直接锁定方向 + 回退 recoveryT，
+   形成"碰撞→锁定→再碰撞→再锁定"循环，盲杖方向被钉在碰撞位置不动
+   日志证据：spring-blocked 反复出现（每 10 帧一次），recoveryT 始终在 0.1~0.9 徘徊
+2. **pivot-shrink 无效**：当 `localY ≈ _effectiveLength`（如都是 1.2），
+   `Math.min(_effectiveLength, localY+0.02) = 1.2`，没有任何缩短
+   日志证据：`effLenBefore=1.2, effLenAfter=1.2` — 完全无效
+
+**v5.7 修复**：
+- **弹簧沿表面滑开**：不再锁定方向，而是将 springDir 沿碰撞法线旋转偏转
+  - 获取穿透点的碰撞法线（hitNormal）
+  - 将 springDir 沿法线方向旋转，形成 `deflectedDir`
+  - 弹簧向 `deflectedDir` 恢复，盲杖自然沿表面滑动
+  - 效果：遇到障碍物后贴着表面滑过，而非被"黏住"
+- **pivot-shrink 真正缩短**：当支点在杖尖附近（`localY >= _effectiveLength - 0.03`），
+  `shrinkTo = localY - 0.03`，确保 `_effectiveLength` 真正缩小到支点以下
+
+
+
+
 
 
 

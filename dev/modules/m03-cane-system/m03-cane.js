@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.6 pivot-shrink膨胀修复 + spring-blocked过度阻止修复
+ * M03 导盲杖系统 (CaneSystem) — v5.7 弹簧恢复沿表面滑开 + pivot-shrink真正缩短
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -374,45 +374,72 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.6 弹簧恢复碰撞预检测（修正过度阻止）
+    // Step 3.5: v5.7 弹簧恢复碰撞预检测（沿表面滑开）
     // ═══════════════════════════════════════════
     //
-    // v5.5 问题：每帧预检测发现任何穿透都完全阻止弹簧恢复，
-    //   导致弹簧永远无法恢复方向 → 盲杖"不跟手"
-    //   日志证据：spring-blocked 几乎每 10 帧出现一次，recoveryT 反复被回退
+    // v5.5/v5.6 问题：遇到穿透时锁定方向（springDir=_currentDir）+ 回退 recoveryT，
+    //   形成"碰撞→锁定→再碰撞→再锁定"的循环 → 盲杖"黏住"不跟手
+    //   日志证据：spring-blocked 反复出现，recoveryT 始终在 0.1~0.9 徘徊
     //
-    // v5.6 修复：
-    //   - 浅穿透（penDepth < 0.005m）：允许弹簧继续恢复，但方向微调避开穿透
-    //     浅穿透通常能被投影法处理，不需要阻止弹簧
-    //   - 深穿透（penDepth >= 0.005m）：暂停弹簧恢复（保留 v5.5 行为）
-    //   - 增加最小恢复进度保护：recoveryT 不会降到 0.1 以下
-    //     避免弹簧"卡死"在某个角度永远回不来
+    // v5.7 核心修复：不阻止弹簧恢复，而是将 springDir 沿碰撞法线偏转
+    //   - 获取穿透点的碰撞法线
+    //   - 将 springDir 沿法线方向旋转（推出穿透区）→ deflectedDir
+    //   - 弹簧向 deflectedDir 恢复（而非 lookDir），方向自然沿表面滑开
+    //   - 物理效果：盲杖遇到障碍物后会贴着表面滑动，而非被黏住
+    //
+    //   对比：v5.5/v5.6 = "方向锁定" → 黏住感
+    //         v5.7       = "方向偏转" → 自然滑动感
     if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
       // 弹簧正在恢复中，用 springDir 做预检测
       const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
       const preCheckShaft = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
 
-      // 如果 springDir 方向有穿透（杖尖或杖身）
       if (preCheckTip || preCheckShaft) {
+        // 获取穿透点的碰撞法线
+        const hitNormal = preCheckShaft?.hitNormal || preCheckTip?.hitNormal || null;
         const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
-        const BLOCK_THRESHOLD = 0.005; // v5.6: 5mm — 浅穿透可被投影法处理，不阻止
 
-        if (penDepth >= BLOCK_THRESHOLD) {
-          // 深穿透：暂停弹簧恢复
-          springDir = this._currentDir.clone();
-          // 回退恢复进度，但不低于 0.1（防止弹簧永久卡死）
-          this._stiffnessRecoveryT = Math.max(0.1, this._stiffnessRecoveryT - dtClamped * 3);
+        if (hitNormal && penDepth > 0.001) {
+          // v5.7: 沿法线偏转 springDir，而非锁定
+          //   将 springDir 沿法线方向旋转，使其离开穿透区
+          //   偏转量 = 穿透深度对应的角度，至少偏转一个最小角度确保离开
+          const deflectAngle = Math.max(0.05, Math.atan2(penDepth, this._length) * 3);
+          // 旋转轴 = springDir × hitNormal（法线方向推出）
+          const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
+          if (axis.length() > 0.001) {
+            const deflectQ = new THREE.Quaternion().setFromAxisAngle(axis, deflectAngle);
+            const deflectedDir = springDir.clone().applyQuaternion(deflectQ).normalize();
 
-          if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
-            DiagLogger.log('m03-spring-blocked', {
-              frame: this._diagFrameCount,
-              recoveryT: +this._stiffnessRecoveryT.toFixed(3),
-              blockedBy: preCheckTip ? 'tip' : 'shaft',
-              penDepth: +penDepth.toFixed(4),
-            });
+            // 用偏转后的方向作为弹簧目标，继续恢复
+            // springTarget 被替换为 deflectedDir（而非 lookDir）
+            springTarget = deflectedDir;
+            // 不阻止弹簧恢复，但降低有效刚度让偏转更平滑
+            effectiveStiffness *= 0.5;
+            // 重新计算 springDir
+            const newSpringAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
+            const newSpringStep = Math.min(effectiveStiffness * newSpringAngle * dtClamped, newSpringAngle * 0.95);
+
+            if (newSpringAngle < 0.0001 || newSpringStep < 0.0001) {
+              springDir = this._currentDir.clone();
+            } else {
+              const t2 = Math.min(newSpringStep / newSpringAngle, 1.0);
+              const springQ2 = new THREE.Quaternion().setFromUnitVectors(this._currentDir, springTarget);
+              const stepQ2 = new THREE.Quaternion().identity().slerp(springQ2, t2);
+              springDir = this._currentDir.clone().applyQuaternion(stepQ2).normalize();
+            }
+
+            if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
+              DiagLogger.log('m03-spring-deflect', {
+                frame: this._diagFrameCount,
+                recoveryT: +this._stiffnessRecoveryT.toFixed(3),
+                blockedBy: preCheckTip ? 'tip' : 'shaft',
+                penDepth: +penDepth.toFixed(4),
+                deflectAngle: +deflectAngle.toFixed(4),
+              });
+            }
           }
         }
-        // 浅穿透：不阻止弹簧恢复，让投影法在 Step 4/5 中处理
+        // 如果无法获取法线或穿透极浅，不做处理，让 Step 4/5 的投影法处理
       }
     }
 
@@ -458,25 +485,34 @@ class CaneSystem {
         postPivotDir = this._resolvePivotConstraint(handPos, prePivotDir, shaftPivot);
         const dirDelta = prePivotDir.angleTo(postPivotDir);
 
-        // v5.6: 迭代投影触发条件 — dirDelta 极小时缩短 _effectiveLength
-        //   v5.5 的 BUG: shrinkTo = localY + 0.02，当 localY > _effectiveLength 时
-        //   实际上在膨胀 _effectiveLength（如 eff=1.2, localY=1.2 → shrinkTo=1.22，膨胀！）
-        //   日志证据：effLenBefore=1.200→effLenAfter=1.220→1.240→...→1.333 持续膨胀
-        //   后果：_effectiveLength 膨胀导致检测范围扩大，penDepth 从 0.006 增长到 0.05
+        // v5.7: 迭代投影触发条件 — dirDelta 极小时缩短 _effectiveLength
+        //   v5.6 问题: Math.min(_effectiveLength, localY + 0.02) 当 localY ≈ _effectiveLength
+        //   时（如两者都是 1.2），shrinkTo = 1.2，没有任何缩短效果
+        //   日志证据：effLenBefore=1.2, effLenAfter=1.2 — 完全无效
         //
-        //   v5.6 修复: shrinkTo 不得超过当前 _effectiveLength
-        //   只在支点确实在杖尖内侧时（localY < _effectiveLength）才缩短
+        //   v5.7 修复: 当支点在杖尖附近（localY >= _effectiveLength - 0.03）时，
+        //   shrinkTo 要真正缩到支点以下（localY - 0.03），确保下次迭代能找到更近的支点
+        //   只有当支点远在杖尖内侧（localY < _effectiveLength - 0.03）时才用 localY + 0.02
         const pivotToTipLen = shaftPivot.pivotPoint.clone()
           .sub(handPos.clone().addScaledVector(postPivotDir, this._effectiveLength)).length();
         const MIN_EFFECTIVE_DIR_DELTA = 0.002;
 
         if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
-          // v5.6: shrinkTo 取 min(当前值, localY + 0.02)，确保不会膨胀
-          //   只有当支点在杖尖内侧时才真正缩短
-          const rawShrink = shaftPivot.localY + 0.02;
+          // v5.7: 根据支点位置决定缩短策略
+          //   - 支点在杖尖附近（>= effLen - 3cm）：缩到支点以下（localY - 0.03）
+          //   - 支点在杖尖内侧（< effLen - 3cm）：缩到支点以上（localY + 0.02）
+          const MARGIN = 0.03;
+          let rawShrink;
+          if (shaftPivot.localY >= this._effectiveLength - MARGIN) {
+            // 支点在杖尖附近：缩到支点下方，确保真正缩短
+            rawShrink = shaftPivot.localY - MARGIN;
+          } else {
+            // 支点在杖尖内侧：缩到支点上方
+            rawShrink = shaftPivot.localY + 0.02;
+          }
           const shrinkTo = Math.max(
             this.minLength,
-            Math.min(this._effectiveLength, rawShrink)  // 关键：不超过当前值
+            Math.min(this._effectiveLength, rawShrink)  // 不超过当前值
           );
           const prevEff = this._effectiveLength;
           this._effectiveLength = shrinkTo;

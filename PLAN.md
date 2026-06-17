@@ -344,6 +344,23 @@ class CaneSystem {
 - **pivot-shrink 真正缩短**：当支点在杖尖附近（`localY >= _effectiveLength - 0.03`），
   `shrinkTo = localY - 0.03`，确保 `_effectiveLength` 真正缩小到支点以下
 
+#### v5.8 (2026-06-17) — 偏转角动态放大消除抽搐
+**v5.7 遗留问题**（日志驱动分析）：
+`deflectAngle = Math.max(0.05, atan2(pen, len)*3)` — 大多数穿透 `atan2*3 < 0.05`，
+被 `Math.max` 压死在 0.05（≈2.86°），偏转太小 → 方向几乎不变 →
+下一帧又检测到穿透 → 形成"偏转 2.86°→缩 3cm→碰撞→重置→再偏转 2.86°"的高频抽搐。
+日志证据：58 次 spring-deflect 中绝大部分 `deflectAngle=0.05`。
+
+**v5.8 修复**：
+- `deflectAngle = min(0.5, atan2(penDepth, length) * 5 + 0.1)`
+  - 系数 3→5：偏转随穿透深度增长更快
+  - +0.1（≈5.7°）基础偏转：确保即使浅穿透也有明显效果
+  - 上限 0.5（≈28.6°）：防止极端情况偏转过猛
+- 效果对比：1cm 穿透 → 0.14rad≈8°（v5.7: 0.05rad≈2.86°），3cm 穿透 → 0.23rad≈13°（v5.7: 0.07rad≈4°）
+
+
+
+
 
 
 

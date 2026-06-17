@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.7 弹簧恢复沿表面滑开 + pivot-shrink真正缩短
+ * M03 导盲杖系统 (CaneSystem) — v5.8 偏转角动态放大消除抽搐
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -374,21 +374,22 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.7 弹簧恢复碰撞预检测（沿表面滑开）
+    // Step 3.5: v5.8 弹簧恢复碰撞预检测（偏转角动态放大）
     // ═══════════════════════════════════════════
     //
-    // v5.5/v5.6 问题：遇到穿透时锁定方向（springDir=_currentDir）+ 回退 recoveryT，
-    //   形成"碰撞→锁定→再碰撞→再锁定"的循环 → 盲杖"黏住"不跟手
-    //   日志证据：spring-blocked 反复出现，recoveryT 始终在 0.1~0.9 徘徊
+    // v5.7 问题：deflectAngle = Math.max(0.05, atan2(pen, len)*3)
+    //   大多数穿透 atan2*3 < 0.05，被 Math.max 压死在 0.05（≈2.86°）
+    //   日志证据：58 次 spring-deflect 中绝大部分 deflectAngle=0.05
+    //   后果：偏转太小，方向几乎不变 → 下一帧又检测到穿透 → 形成
+    //   "偏转2.86°→缩3cm→碰撞→重置→再偏转2.86°"的高频抽搐
     //
-    // v5.7 核心修复：不阻止弹簧恢复，而是将 springDir 沿碰撞法线偏转
-    //   - 获取穿透点的碰撞法线
-    //   - 将 springDir 沿法线方向旋转（推出穿透区）→ deflectedDir
-    //   - 弹簧向 deflectedDir 恢复（而非 lookDir），方向自然沿表面滑开
-    //   - 物理效果：盲杖遇到障碍物后会贴着表面滑动，而非被黏住
-    //
-    //   对比：v5.5/v5.6 = "方向锁定" → 黏住感
-    //         v5.7       = "方向偏转" → 自然滑动感
+    // v5.8 修复：去掉 Math.max 截断，改为加法叠加
+    //   deflectAngle = atan2(penDepth, length) * 5 + 0.1
+    //   - 系数从 3→5：让偏转随穿透深度增长更快
+    //   - +0.1（≈5.7°）基础偏转：确保即使浅穿透也有明显偏转
+    //   - 上限 0.5（≈28.6°）：防止极端情况偏转过猛
+    //   - 效果：1cm 穿透 → 0.14rad≈8°（v5.7: 0.05rad≈2.86°）
+    //          3cm 穿透 → 0.23rad≈13°（v5.7: 0.07rad≈4°）
     if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
       // 弹簧正在恢复中，用 springDir 做预检测
       const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
@@ -400,10 +401,12 @@ class CaneSystem {
         const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
 
         if (hitNormal && penDepth > 0.001) {
-          // v5.7: 沿法线偏转 springDir，而非锁定
-          //   将 springDir 沿法线方向旋转，使其离开穿透区
-          //   偏转量 = 穿透深度对应的角度，至少偏转一个最小角度确保离开
-          const deflectAngle = Math.max(0.05, Math.atan2(penDepth, this._length) * 3);
+          // v5.8: 偏转角 = 动态部分 + 基础偏转（加法叠加，不做截断）
+          //   动态部分随穿透深度增长，基础偏转确保即使浅穿透也有明显效果
+          const deflectAngle = Math.min(
+            0.5,  // 上限 28.6°，防止过猛偏转
+            Math.atan2(penDepth, this._length) * 5 + 0.1  // 动态 + 基础偏转
+          );
           // 旋转轴 = springDir × hitNormal（法线方向推出）
           const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
           if (axis.length() > 0.001) {

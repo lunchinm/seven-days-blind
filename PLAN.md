@@ -308,6 +308,27 @@ class CaneSystem {
   对抗圆管曲面等场景中深度穿透需要更大推出余量
 - **迭代投影阈值调整**：`MIN_EFFECTIVE_DIR_DELTA` 0.03 → 0.002，仅极小 dirDelta 时缩短
 
+#### v5.6 (2026-06-17) — pivot-shrink 膨胀修复 + spring-blocked 过度阻止修复
+**v5.5 遗留问题**（日志驱动分析）：
+1. **pivot-shrink 膨胀 bug**：`shrinkTo = localY + 0.02`，当 `localY ≈ _effectiveLength` 时
+   （如 eff=1.2, localY=1.2 → shrinkTo=1.22），实际上在膨胀 `_effectiveLength`！
+   日志证据：`effLenBefore=1.200→effLenAfter=1.220→1.240→...→1.333`，持续膨胀
+   后果：检测范围扩大，penDepth 从 0.006 增长到 0.05
+2. **spring-blocked 过度阻止**：预检测发现任何穿透（包括 0.001m 微穿透）都完全阻止弹簧恢复，
+   导致弹簧永远无法恢复方向 → 盲杖"不跟手"
+   日志证据：spring-blocked 几乎每 10 帧出现一次，recoveryT 反复被回退到低值
+
+**v5.6 修复**：
+- **pivot-shrink 膨胀修复**：`shrinkTo = max(minLength, min(_effectiveLength, localY + 0.02))`
+  确保只在支点在杖尖内侧时（localY < _effectiveLength）才真正缩短，不会膨胀
+- **spring-blocked 分级阻止**：
+  - 浅穿透（penDepth < 0.005m）：不阻止弹簧恢复，由投影法处理
+  - 深穿透（penDepth >= 0.005m）：暂停弹簧恢复（保留 v5.5 行为）
+  - 最小恢复进度保护：`recoveryT` 不会降到 0.1 以下，防止弹簧永久卡死
+
+
+
+
 
 
 

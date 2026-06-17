@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.5 弹簧恢复碰撞预检测 + 圆管穿模修复
+ * M03 导盲杖系统 (CaneSystem) — v5.6 pivot-shrink膨胀修复 + spring-blocked过度阻止修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -374,38 +374,45 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.5 弹簧恢复碰撞预检测
+    // Step 3.5: v5.6 弹簧恢复碰撞预检测（修正过度阻止）
     // ═══════════════════════════════════════════
     //
-    // v5.5 核心修复：弹簧恢复期间，在 springDir 方向做碰撞预检测。
-    // 如果 springDir 会导致杖尖/杖身穿透，则暂停弹簧恢复，
-    // 防止弹簧把方向拉回穿透区（这是圆管穿模和跳动的根因）。
+    // v5.5 问题：每帧预检测发现任何穿透都完全阻止弹簧恢复，
+    //   导致弹簧永远无法恢复方向 → 盲杖"不跟手"
+    //   日志证据：spring-blocked 几乎每 10 帧出现一次，recoveryT 反复被回退
     //
-    // 日志证据（v5.4）：
-    //   第322行: penDepth=0.0095, dirDelta=0.21185 (12.1°) — 投影推出成功
-    //   第332行: penDepth=0.0146, dirDelta=0.36956 (21.2°) — 弹簧拉回后更深
-    //   第344行: penDepth=0.0362, dirDelta=0.01447 (0.83°) — 弹簧已拉回大部分
-    //   圆管曲面：弹簧恢复方向稍微偏移就会再次进入穿透区
+    // v5.6 修复：
+    //   - 浅穿透（penDepth < 0.005m）：允许弹簧继续恢复，但方向微调避开穿透
+    //     浅穿透通常能被投影法处理，不需要阻止弹簧
+    //   - 深穿透（penDepth >= 0.005m）：暂停弹簧恢复（保留 v5.5 行为）
+    //   - 增加最小恢复进度保护：recoveryT 不会降到 0.1 以下
+    //     避免弹簧"卡死"在某个角度永远回不来
     if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
       // 弹簧正在恢复中，用 springDir 做预检测
       const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
       const preCheckShaft = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
 
-      // 如果 springDir 方向有穿透（杖尖或杖身），暂停弹簧恢复
+      // 如果 springDir 方向有穿透（杖尖或杖身）
       if (preCheckTip || preCheckShaft) {
-        // 锁定弹簧恢复进度，保持当前方向
-        springDir = this._currentDir.clone();
-        // 将恢复进度回退一步（减速恢复，避免反复尝试同一方向）
-        this._stiffnessRecoveryT = Math.max(0, this._stiffnessRecoveryT - dtClamped * 3);
+        const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
+        const BLOCK_THRESHOLD = 0.005; // v5.6: 5mm — 浅穿透可被投影法处理，不阻止
 
-        if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
-          DiagLogger.log('m03-spring-blocked', {
-            frame: this._diagFrameCount,
-            recoveryT: +this._stiffnessRecoveryT.toFixed(3),
-            blockedBy: preCheckTip ? 'tip' : 'shaft',
-            penDepth: +(preCheckShaft?.penDepth || preCheckTip?.penetration || 0).toFixed(4),
-          });
+        if (penDepth >= BLOCK_THRESHOLD) {
+          // 深穿透：暂停弹簧恢复
+          springDir = this._currentDir.clone();
+          // 回退恢复进度，但不低于 0.1（防止弹簧永久卡死）
+          this._stiffnessRecoveryT = Math.max(0.1, this._stiffnessRecoveryT - dtClamped * 3);
+
+          if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
+            DiagLogger.log('m03-spring-blocked', {
+              frame: this._diagFrameCount,
+              recoveryT: +this._stiffnessRecoveryT.toFixed(3),
+              blockedBy: preCheckTip ? 'tip' : 'shaft',
+              penDepth: +penDepth.toFixed(4),
+            });
+          }
         }
+        // 浅穿透：不阻止弹簧恢复，让投影法在 Step 4/5 中处理
       }
     }
 
@@ -451,22 +458,25 @@ class CaneSystem {
         postPivotDir = this._resolvePivotConstraint(handPos, prePivotDir, shaftPivot);
         const dirDelta = prePivotDir.angleTo(postPivotDir);
 
-        // v5.5: 迭代投影触发条件 — pivotToTipLen 大且 dirDelta 小时缩短 _effectiveLength
-        //   日志显示 pivotToTipLen=0.677m 时投影法 dirDelta 虽然可达 0.2~0.37 rad，
-        //   但弹簧恢复后 penDepth 仍会增长（0.0095→0.0146→0.0362）
-        //   根因不是 dirDelta 太小，而是弹簧恢复把方向拉回穿透区
-        //   因此这里改为仅在 dirDelta 极小（< 0.002 rad ≈ 0.11°）时缩短，
-        //   配合 Step 3.5 的弹簧恢复预检测来防止弹簧拉回穿透
+        // v5.6: 迭代投影触发条件 — dirDelta 极小时缩短 _effectiveLength
+        //   v5.5 的 BUG: shrinkTo = localY + 0.02，当 localY > _effectiveLength 时
+        //   实际上在膨胀 _effectiveLength（如 eff=1.2, localY=1.2 → shrinkTo=1.22，膨胀！）
+        //   日志证据：effLenBefore=1.200→effLenAfter=1.220→1.240→...→1.333 持续膨胀
+        //   后果：_effectiveLength 膨胀导致检测范围扩大，penDepth 从 0.006 增长到 0.05
+        //
+        //   v5.6 修复: shrinkTo 不得超过当前 _effectiveLength
+        //   只在支点确实在杖尖内侧时（localY < _effectiveLength）才缩短
         const pivotToTipLen = shaftPivot.pivotPoint.clone()
           .sub(handPos.clone().addScaledVector(postPivotDir, this._effectiveLength)).length();
         const MIN_EFFECTIVE_DIR_DELTA = 0.002;
 
         if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
-          // 投影法方向变化太小，缩小 _effectiveLength 让支点移近杖尖
-          // 缩小到支点位置以下，让下一次检测找到更近的支点
+          // v5.6: shrinkTo 取 min(当前值, localY + 0.02)，确保不会膨胀
+          //   只有当支点在杖尖内侧时才真正缩短
+          const rawShrink = shaftPivot.localY + 0.02;
           const shrinkTo = Math.max(
             this.minLength,
-            shaftPivot.localY + 0.02  // 比支点位置多 2cm
+            Math.min(this._effectiveLength, rawShrink)  // 关键：不超过当前值
           );
           const prevEff = this._effectiveLength;
           this._effectiveLength = shrinkTo;

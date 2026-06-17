@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.18 振荡冻住+恢复竞赛修复
+ * M03 导盲杖系统 (CaneSystem) — v5.19 穿模+卡手感修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -48,6 +48,20 @@
  *    - N 次线段检测（杖身采样点，N≈8）
  *    - Raycaster 够用，不需要物理引擎
  *
+ * v5.19 穿模+卡手感修复（用户反馈驱动）:
+ *    A. 穿模修复（方向推出 + effLen 缩减双管齐下）：
+ *       - oscillating 时 stiffness 10%→25%，允许更快沿表面滑动脱离穿透区
+ *       - penDepth>0.01 时不仅缩 effLen，同时强制方向沿 hitNormal 偏转（新增 forceDeflect）
+ *       - deflectAngle 放大系数 5→8，确保足够偏转
+ *       - 检测半径 +0.035→+0.04，提高细管（金属管）检测率
+ *    B. 卡手感修复（方向跟手）：
+ *       - 非 oscillating 时 stiffness 保持 50%（不衰减）
+ *       - recoveryT 回退阻尼从 deflectAngle*2 → deflectAngle*1.2（减轻过度阻尼）
+ *       - oscillating 退出条件 60→40 帧（更快恢复正常弹簧）
+ *    C. 长度跟手：
+ *       - contact-end 后 hysteresis<20 时恢复速率 0.02→0.05
+ *       - shrinkRecoveryWindow 60→40 帧
+ *
  * v5.18 振荡冻住+恢复竞赛修复（日志驱动分析 v5.17 遗留问题）:
  *    A. 振荡冻住：oscillating 时 stiffness=0 导致方向永久偏转22-26°，deflectCount 无限增长
  *       修复：振荡时用 deflectedDir 作 springTarget + 10%刚度，允许沿表面滑动而非冻住
@@ -56,24 +70,6 @@
  *       修复：_shrinkRecoveryWindow>0 时，迭代投影不缩 effLen（只做方向投影）
  *    C. 恢复竞赛：contact-end 后无碰撞分支 lerp 恢复 effLen 与 pivot-shrink 竞赛
  *       修复：无碰撞分支也检查 _contactHysteresis 和 _shrinkRecoveryWindow，最近脱离时限制恢复
- *
- * v5.17 根因修复（日志驱动分析 v5.16 遗留问题）:
- *    - 振荡时切断弹簧拉力：oscillating=true → springTarget=_currentDir（不拉向 lookDir）
- *    - 累积 shrink 恢复阻尼：连续多帧 pivot-shrink 总缩量 > 0.05m 时也触发 _shrinkRecoveryWindow
- *    - 缩短恢复窗口：contact-end 后至少 60 帧限制恢复速度
- *    - 恢复速率进一步降低：无碰撞时恢复 lerp 0.15→0.06
- *
- * v5.16 跳动+穿模修复:
- *    - Step 6 shrink: penDepth>0.01 且 localY<<effLen 时直接缩到 localY（消除穿模）
- *    - Step 6 恢复: 发生 deep-shrink 后增加恢复阻尼窗口（减少shrink→恢复→碰撞循环）
- *    - contact-resume-shrink: 基于 _effectiveLength 而非 _length 计算 shrinkTarget
- *    - Step 3.5 振荡检测: 振荡状态下进一步降低有效刚度（减少跳动）
- *
- * v5.15 日志增强:
- *    - m03-direction-trace: 每帧方向变化追踪
- *    - m03-length-trace: 每帧有效长度变化追踪
- *    - m03-oscillation-report: 每300帧自动检测振荡并汇总报告
- *    - 方向突变检测: 单帧方向变化 > 5° 时自动告警
  */
 class CaneSystem {
   constructor(camera, scene, options = {}) {
@@ -197,7 +193,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v5.15 (physics-driven + enhanced diag) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v5.19 (penetration fix + responsive feel) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -402,27 +398,26 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.18 弹簧恢复碰撞预检测（沿表面滑动替代冻住）
+    // Step 3.5: v5.19 弹簧恢复碰撞预检测（方向推出 + 阻尼优化）
     // ═══════════════════════════════════════════
     //
-    // v5.17 遗留问题（日志 frame 250~440, 660~740, 930~1310）：
-    //   oscillating 时 stiffness=0 + springTarget=_currentDir 导致方向永久偏转
-    //   22-26°，cur2lookDeg 不恢复，_deflectHistory 无限增长（deflectCount 达 30）。
-    //   根因：完全切断弹簧力 = 冻住方向 = 盲杖"黏"在偏转位置。
+    // v5.18 遗留问题：
+    //   - oscillating 时 stiffness=10% 仍太慢，方向偏转 20°+ 后恢复极慢 → 卡手
+    //   - 非 oscillating 时 recoveryT 回退太激进（deflectAngle*2）→ 弹簧恢复被反复打断
+    //   - 穿模：偏转角 5×atan2+0.1 不够大，无法真正推出穿透区
     //
-    // v5.18 修复：
-    //   - 振荡时：springTarget = deflectedDir（沿表面滑开），stiffness = 10%（非 0）
-    //     → 盲杖沿表面缓慢滑动而非冻住，逐步离开穿透区
-    //   - 新增振荡退出：30 帧无 spring-deflect 时自动清除 _deflectHistory
-    //     → 方向偏转稳定后自动恢复正常弹簧
-    //   - 非振荡时：springTarget = deflectedDir，stiffness = 50%（不变）
+    // v5.19 修复：
+    //   - oscillating 时 stiffness=25%（提升 2.5×），更快沿表面滑动脱离穿透区
+    //   - 非 oscillating 时 stiffness 保持 50%（不变），恢复速度已够
+    //   - recoveryT 回退阻尼 deflectAngle*2→1.2（减轻过度阻尼）
+    //   - deflectAngle 系数 5→8（更大的偏转角）
+    //   - 振荡退出 60→40 帧（更快恢复正常弹簧）
     //
-    // v5.17 振荡退出检测（每帧执行，在 Step 3.5 判断前）：
+    // 振荡退出检测（每帧执行，在 Step 3.5 判断前）：
     if (this._deflectHistory && this._deflectHistory.count > 0) {
       const framesSinceLastDeflect = this._diagFrameCount - this._deflectHistory.firstFrame;
-      // 如果 deflectHistory 记录的 firstFrame 距今 > 30 帧且 count=0（已重置过）
-      // 或者 count>0 但自上次重置以来 > 60 帧 → 清除历史
-      if (framesSinceLastDeflect > 60) {
+      // v5.19: 40 帧无 deflect → 清除振荡历史（从 60 缩短）
+      if (framesSinceLastDeflect > 40) {
         this._deflectHistory = { count: 0, firstFrame: this._diagFrameCount };
       }
     }
@@ -450,7 +445,10 @@ class CaneSystem {
           }
           const isOscillating = this._deflectHistory.count >= 3;
 
-          const deflectAngle = Math.min(0.5, Math.atan2(penDepth, this._length) * 5 + 0.1);
+          // v5.19: 偏转角度放大 — 系数 5→8，+0.1→+0.12 基础偏转
+          //   1cm 穿透 → 0.17rad≈9.7°（v5.18: 0.14rad≈8°）
+          //   3cm 穿透 → 0.30rad≈17°（v5.18: 0.23rad≈13°）
+          const deflectAngle = Math.min(0.55, Math.atan2(penDepth, this._length) * 8 + 0.12);
 
           // 旋转轴 = springDir × hitNormal（法线方向推出）
           const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
@@ -458,19 +456,20 @@ class CaneSystem {
             const deflectQ = new THREE.Quaternion().setFromAxisAngle(axis, deflectAngle);
             const deflectedDir = springDir.clone().applyQuaternion(deflectQ).normalize();
 
-            // v5.18 修复：振荡时用 deflectedDir + 10% 刚度（沿表面滑动）
-            //   而非 v5.17 的 _currentDir + 0% 刚度（冻住）
-            //   deflectedDir 沿法线偏转，弹簧力将它拉向表面外侧而非冻在原位
+            // v5.19: 振荡时 stiffness=25%（v5.18 的 2.5×），更快沿表面滑动
+            //   非振荡时 stiffness=50%（不变），保持正常恢复速度
             if (isOscillating) {
               springTarget = deflectedDir;
-              effectiveStiffness *= 0.1;  // v5.18: 10% 刚度（非 0），允许沿表面缓慢滑动
+              effectiveStiffness *= 0.25;  // v5.19: 25% 刚度（v5.18: 10%）
             } else {
               springTarget = deflectedDir;
-              effectiveStiffness *= 0.5;
+              effectiveStiffness *= 0.5;   // 保持 50%
             }
 
+            // v5.19: recoveryT 回退阻尼减轻 — deflectAngle*2→1.2
+            //   避免弹簧恢复被反复打断导致卡手
             if (!isOscillating) {
-              const dampingAmount = deflectAngle * 2;
+              const dampingAmount = deflectAngle * 1.2;
               this._stiffnessRecoveryT = Math.max(0.05, this._stiffnessRecoveryT - dampingAmount);
             }
 
@@ -495,7 +494,7 @@ class CaneSystem {
                 blockedBy: preCheckTip ? 'tip' : 'shaft',
                 penDepth: +penDepth.toFixed(4),
                 deflectAngle: +deflectAngle.toFixed(4),
-                damping: isOscillating ? 0 : +(deflectAngle * 2).toFixed(4),
+                damping: isOscillating ? 0 : +(deflectAngle * 1.2).toFixed(4),
                 oscillating: isOscillating,
                 deflectCount: this._deflectHistory ? this._deflectHistory.count : 0,
                 stiffness: +(effectiveStiffness).toFixed(2),
@@ -662,20 +661,14 @@ class CaneSystem {
     // Step 6: 有效长度更新
     // ═══════════════════════════════════════════
     //
-    // v5.10: 支点穿透缩短 + contact-resume 快速截断
-    //
-    // v5.17 修复：
-    //   1. 累积 shrink 恢复阻尼：连续多帧 pivot-shrink 总缩量 > 0.05m 时也触发 _shrinkRecoveryWindow
-    //   2. 恢复速率进一步降低：无碰撞时 lerp 0.15→0.06，防止快速弹回
-    //   3. 恢复窗口延长：30→60 帧，给足够时间让物理稳定
+    // v5.19 修复：
+    //   1. penDepth>0.01 时新增 forceDeflect：不仅缩 effLen，同时沿 hitNormal 强制偏转方向
+    //   2. 恢复窗口 60→40 帧（v5.17 的 60 帧太保守，导致长时间不跟手）
+    //   3. contact-end 后恢复速率 0.02→0.05（减少卡手感）
     if (!this._isAnimating && tipCollision && !shaftPivot) {
       this._updateEffectiveLength(physicsDir, handPos);
     } else if (!this._isAnimating && !tipCollision && !shaftPivot) {
       // 无任何碰撞时，将有效长度平滑恢复到基础长度
-      // v5.18: 恢复窗口内或刚脱离接触（hysteresis < 20 帧）时限制恢复，
-      //   防止"contact-end → 恢复 → pivot-shrink → contact-end"的竞赛循环。
-      //   日志证据：frame 925 contact-end → frame 930 effLen 恢复 +3cm →
-      //   frame 932 deep-shrink 又缩回去 → 循环。
       const prevEffective = this._effectiveLength;
       const recentlyInContact = this._contactHysteresis < 20;
       let lerpRate;
@@ -684,12 +677,11 @@ class CaneSystem {
         lerpRate = 0.01;  // 恢复窗口内几乎不恢复
         this._shrinkRecoveryWindow--;
       } else if (recentlyInContact) {
-        // v5.18: 刚脱离接触（20帧内），限制恢复速度
-        //   hysteresis 越小（越接近刚脱离），恢复越慢
+        // v5.19: 刚脱离接触（20帧内），恢复速率 0.05（v5.18: 0.02）
         const proximityFactor = Math.min(1, this._contactHysteresis / 20);
-        lerpRate = 0.02 * proximityFactor;  // 0 → 0.02，随脱离时间增长
+        lerpRate = 0.05 * proximityFactor;
       } else {
-        lerpRate = 0.06;  // v5.17: 正常恢复速率
+        lerpRate = 0.06;  // 正常恢复速率
       }
 
       this._effectiveLength += (this._length - this._effectiveLength) * lerpRate;
@@ -707,14 +699,11 @@ class CaneSystem {
       }
     } else if (!this._isAnimating && shaftPivot) {
       // v5.14: 有杖身支点时，根据穿透深度决定策略
-      // v5.17: 累积 shrink 量追踪 — 连续多帧小 shrink 累积超 0.05m 时触发恢复窗口
       const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
 
       if (penDepth > 0.01) {
         let shrinkTo;
-        // v5.16: 当 localY 远小于 effLen（差值 > 0.2m 且 > penDepth*3）
-        //   说明盲杖已穿过物体主体，直接缩到 localY 彻底消除穿模
         const gapToLocalY = this._effectiveLength - shaftPivot.localY;
         if (shaftPivot.localY < this._effectiveLength && gapToLocalY > 0.2 && gapToLocalY > penDepth * 3) {
           shrinkTo = Math.max(this.minLength, shaftPivot.localY);
@@ -725,21 +714,41 @@ class CaneSystem {
         }
         this._effectiveLength = shrinkTo;
 
-        // v5.17: 累积 shrink 追踪 — 大幅单次 shrink 或连续小 shrink 累积
+        // v5.19: 深度穿透时强制方向偏转 — 不仅缩 effLen，同时沿 hitNormal 推出方向
+        //   日志证据：frame 2333 penDepth=0.0426, effLen 缩到 2.195 但方向没变 → 持续穿透
+        //   修复：当 penDepth > 0.02（2cm）时，强制将 physicsDir 沿 hitNormal 偏转
+        if (penDepth > 0.02 && shaftPivot.hitNormal) {
+          const forceDeflectAngle = Math.min(0.3, Math.atan2(penDepth, this._length) * 6 + 0.08);
+          const forceAxis = new THREE.Vector3().crossVectors(physicsDir, shaftPivot.hitNormal).normalize();
+          if (forceAxis.length() > 0.001) {
+            const forceDeflectQ = new THREE.Quaternion().setFromAxisAngle(forceAxis, forceDeflectAngle);
+            physicsDir = physicsDir.clone().applyQuaternion(forceDeflectQ).normalize();
+            if (this._diagEnabled && window.DiagLogger) {
+              DiagLogger.warn('m03-force-deflect', {
+                frame: this._diagFrameCount,
+                penDepth: +penDepth.toFixed(4),
+                deflectAngle: +forceDeflectAngle.toFixed(4),
+                deflectDeg: +(forceDeflectAngle * 57.3).toFixed(1),
+                effLen: +this._effectiveLength.toFixed(3),
+                obj: shaftPivot.hitObject?.name || '(unknown)',
+              });
+            }
+          }
+        }
+
+        // v5.19: 累积 shrink 追踪 — 恢复窗口 40 帧（v5.17: 60）
         const shrinkAmount = prevEffective - shrinkTo;
         if (!this._cumulativeShrink) {
           this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
         }
-        // 如果与上次 shrink 在同一连续区间内（5 帧内），累积
         if (this._diagFrameCount - this._cumulativeShrink.firstFrame <= 5) {
           this._cumulativeShrink.total += shrinkAmount;
         } else {
           this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
         }
-        // 单次 > 0.05m 或累积 > 0.05m 都触发恢复窗口
         if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
-          this._shrinkRecoveryWindow = 60;  // v5.17: 30→60 帧
-          this._cumulativeShrink.total = 0; // 重置累积
+          this._shrinkRecoveryWindow = 40;  // v5.19: 60→40 帧
+          this._cumulativeShrink.total = 0;
         }
 
         if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEffective) > 0.005) {
@@ -761,18 +770,16 @@ class CaneSystem {
         }
       } else if (penDepth > 0.003) {
         // 中等穿透（0.3cm~1cm）：保持当前长度，不恢复也不缩小
-        // v5.17: 大幅 shrink 恢复窗口内也保持卡住
       } else {
         // 浅穿透：恢复
         let lerpRate;
         if (penDepth > 0.001) {
-          lerpRate = 0.04;  // v5.17: 0.08→0.04
+          lerpRate = 0.04;
         } else {
-          lerpRate = 0.06;  // v5.17: 0.15→0.06
+          lerpRate = 0.06;
         }
-        // v5.17: 大幅 shrink 恢复窗口内限制恢复速度
         if (this._shrinkRecoveryWindow > 0) {
-          lerpRate = Math.min(lerpRate, 0.01);  // v5.17: 0.02→0.01
+          lerpRate = Math.min(lerpRate, 0.01);
           this._shrinkRecoveryWindow--;
         }
         this._effectiveLength += (this._length - this._effectiveLength) * lerpRate;
@@ -1241,8 +1248,9 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v5.4-fix: 检测半径 0.035（降低穿透检测阈值，从 +0.04 缩小到 +0.035，减少假阳性）
-    const detectRadius = this.shaftRadius + 0.035;
+    // v5.19: 检测半径 0.04（从 0.035 恢复，提高细管检测率；金属管B半径仅 0.06m，
+    //   0.035 的检测窗口太小导致很多角度下径向射线完全穿过管子到达对面墙）
+    const detectRadius = this.shaftRadius + 0.04;
     // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;
@@ -1684,7 +1692,7 @@ class CaneSystem {
           if (shrinkTarget < this._effectiveLength) {
             const prevEff = this._effectiveLength;
             this._effectiveLength = shrinkTarget;
-            // v5.17: 累积 shrink 追踪 + 延长恢复窗口（30→60 帧）
+            // v5.19: 累积 shrink 追踪 — 恢复窗口 40 帧（v5.17: 60）
             const shrinkAmount = prevEff - shrinkTarget;
             if (!this._cumulativeShrink) {
               this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
@@ -1695,7 +1703,7 @@ class CaneSystem {
               this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
             }
             if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
-              this._shrinkRecoveryWindow = 60;
+              this._shrinkRecoveryWindow = 40;
               this._cumulativeShrink.total = 0;
             }
             if (this._diagEnabled && window.DiagLogger) {
@@ -1778,14 +1786,13 @@ class CaneSystem {
         }
 
         // v5.11: shaft contact-resume 时直接截断 effectiveLength
-        //   v5.10 lerp 0.5 不够快，改为直接赋值
         const pen = shaftPivot.penDepth || 0;
         if (pen > 0.005 && shaftPivot.localY < this._effectiveLength && !this._isAnimating) {
           const shrinkTarget = Math.max(this.minLength, shaftPivot.localY);
           if (shrinkTarget < this._effectiveLength) {
             const prevEff = this._effectiveLength;
             this._effectiveLength = shrinkTarget;
-            // v5.17: 累积 shrink 追踪 + 延长恢复窗口（30→60 帧）
+            // v5.19: 累积 shrink 追踪 — 恢复窗口 40 帧（v5.17: 60）
             const shrinkAmount = prevEff - shrinkTarget;
             if (!this._cumulativeShrink) {
               this._cumulativeShrink = { total: 0, firstFrame: this._diagFrameCount };
@@ -1796,7 +1803,7 @@ class CaneSystem {
               this._cumulativeShrink = { total: shrinkAmount, firstFrame: this._diagFrameCount };
             }
             if (shrinkAmount > 0.05 || this._cumulativeShrink.total > 0.05) {
-              this._shrinkRecoveryWindow = 60;
+              this._shrinkRecoveryWindow = 40;
               this._cumulativeShrink.total = 0;
             }
             if (this._diagEnabled && window.DiagLogger) {

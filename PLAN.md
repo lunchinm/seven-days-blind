@@ -537,6 +537,34 @@ frame 3570~3620 期间 penDepth 持续 ~5cm 穿透，但 effLen 从 2.348 恢复
 - 日志证据：frame 925 contact-end → frame 930 effLen 恢复 +3cm（1.641→1.653→1.671）→ frame 932 deep-shrink（1.674→1.645）→ frame 934 又 deep-shrink，形成"恢复→穿透→shrink→再恢复"循环
 - 根因：contact-end 后无碰撞分支立即以 lerp 0.06 恢复 effLen，没有考虑最近脱离接触（hysteresis < 20 帧）的情况
 - 修复：无碰撞分支新增 `_contactHysteresis < 20` 检测，刚脱离接触时恢复速率降至 `0.02 * (hysteresis/20)`，随脱离时间逐渐恢复
+
+#### v5.19 (2026-06-17) — 穿模+卡手感修复（用户反馈驱动）
+
+**问题 A — 穿模（金属管无碰撞提示）**：
+- 用户反馈：与金属管接触时明显穿模但无碰撞提示
+- 日志分析：金属管B在日志中**有被检测到**（obj=金属管B），但 penDepth 始终很低（0.001-0.015），说明检测不稳定
+- 根因1：检测半径 `shaftRadius+0.035=0.05m`，金属管B半径仅 0.06m，径向射线从某些角度完全穿过管子到达对面墙
+- 根因2：penDepth>0.01 时只缩了 effLen，方向没有被推出 → 持续穿透
+- 日志证据：frame 2329~2362 金属管B区域，penDepth 持续 3-5cm，effLen 从 2.4m 被压缩到 1.368m（缩了 103cm）
+- 修复：
+  - 检测半径 +0.035→+0.04（提高细管检测率）
+  - 新增 forceDeflect：penDepth>0.02（2cm）时强制沿 hitNormal 偏转方向（角度=atan2*6+0.08, 上限 0.3rad≈17°）
+  - deflectAngle 放大系数 5→8，基础偏转 +0.1→+0.12（1cm穿透: 8°→9.7°）
+
+**问题 B — 卡手感（方向不跟手）**：
+- 用户反馈：v5.18 比之前更卡手
+- 根因：三个阻尼叠加 — oscillating 时 stiffness=10%（方向恢复极慢）+ recoveryT 回退太激进（deflectAngle*2）+ contact-end 恢复速率 0.02
+- 日志证据：oscillating 时 cur2lookDeg 偏转 20°+，每帧只恢复 1-2°
+- 修复：
+  - oscillating 时 stiffness 10%→25%（2.5×更快沿表面滑动）
+  - recoveryT 回退阻尼 deflectAngle*2→1.2（减轻过度阻尼）
+  - 振荡退出 60→40 帧（更快恢复正常弹簧）
+
+**问题 C — 卡手感（长度不跟手）**：
+- 根因：shrinkRecoveryWindow=60 帧太长（~1秒），effLen 长时间被卡住
+- 修复：
+  - shrinkRecoveryWindow 60→40 帧
+  - contact-end 后 hysteresis<20 时恢复速率 0.02→0.05
 **问题 A — 振荡时弹簧仍在拉向 lookDir（v5.16 未根除）**：
 - 日志证据：frame 410~580，每 10 帧一次 spring-deflect，oscillating=true，deflectCount 3→12→4→14→30
 - 根因：v5.16 只降低刚度到 0.25×，但弹簧仍每帧拉向 lookDir。拉力虽小，累积 10 帧后方向仍偏回穿透区

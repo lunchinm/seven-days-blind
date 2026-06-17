@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v4.0 物理驱动重写
+ * M03 导盲杖系统 (CaneSystem) — v4.2 接触状态稳定修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -67,7 +67,7 @@ class CaneSystem {
     this.tipColor = options.tipColor || '#ffffff';
 
     // ── 物理参数 ──
-    this.springStiffness = options.springStiffness || 25.0;  // 理想方向弹簧刚度 (rad/s) — v4.1: 6→25 解决视角跟随滞后
+    this.springStiffness = options.springStiffness || 12.0;  // 理想方向弹簧刚度 (rad/s) — v4.2: 25→12 减少接触状态振荡
     this.maxAngularVelocity = options.maxAngularVelocity || 15.0; // 最大角速度 (rad/s) — v4.1: 8→15
     this.slerpSmooth = options.slerpSmooth || 0.55;            // slerp 平滑因子 — v4.1: 0.4→0.55
     this.pivotDamping = options.pivotDamping || 0.7;          // 支点旋转阻尼
@@ -147,6 +147,11 @@ class CaneSystem {
     this.contactNormal = null;  // THREE.Vector3 | null — 接触面法线（每帧更新）
     this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
 
+    // ── 接触状态滞回（v4.2 新增，解决帧间抖动）──
+    this._contactHysteresis = 0;       // 连续无碰撞帧数计数器
+    this._contactHysteresisThreshold = 3;  // 连续N帧无碰撞后才清空contactPoint
+    this._smoothedContactForce = 0;    // 帧间平滑后的接触力度
+
     // ── 诊断日志配置 ──
     this._diagEnabled = options.diagnostics !== false;
     this._diagInterval = options.diagInterval || 60;   // 每 N 帧打印一次
@@ -159,9 +164,10 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v4.0 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v4.2 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
-      console.log('[M03-DIAG] 诊断日志已启用, 间隔:', this._diagInterval, '帧, 详细模式:', this._diagVerbose);
+      console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
+        '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
     }
   }
 
@@ -312,11 +318,21 @@ class CaneSystem {
     // 施加扭矩：将 _currentDir 拉向 lookDir
     // springTarget = slerp(_currentDir, lookDir, stiffness * dt)
     //
-    // 弹簧力与当前方向和理想方向的夹角成正比
+    // v4.3: 碰撞期间降低弹簧刚度，避免碰撞响应被弹簧力抵消
+    // 导致盲杖反复弹起（碰撞推出→弹簧拉回→再次碰撞的震荡循环）
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
+
+    // v4.3: 碰撞期间动态调整弹簧刚度，避免碰撞响应被弹簧力抵消
+    // 导致盲杖反复弹起（碰撞推出→弹簧拉回→再次碰撞的震荡循环）
+    // 判断依据：_contactHysteresis < threshold 表示当前处于接触或滞回窗口内
+    const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
+    const effectiveStiffness = isInContact
+      ? this.springStiffness * 0.15   // 碰撞期间降至 15% 刚度
+      : this.springStiffness;
+
     // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
-    const springStep = Math.min(this.springStiffness * angle * dtClamped, angle * 0.95);
+    const springStep = Math.min(effectiveStiffness * angle * dtClamped, angle * 0.95);
 
     let springDir;
     if (angle < 0.0001 || springStep < 0.0001) {
@@ -383,8 +399,27 @@ class CaneSystem {
     // ═══════════════════════════════════════════
     // Step 6: 有效长度更新
     // ═══════════════════════════════════════════
-    if (!this._isAnimating) {
+    //
+    // v4.3: 只在杖尖碰撞（tipCollision）时截断有效长度。
+    // 杖身支点碰撞（shaftPivot）是侧面接触，不应导致盲杖缩短——
+    // 否则杖身碰到圆管/桌边等侧面物体会出现不符合物理的缩短现象。
+    if (!this._isAnimating && tipCollision) {
       this._updateEffectiveLength(physicsDir, handPos);
+    } else if (!this._isAnimating && !tipCollision) {
+      // 无杖尖碰撞时，将有效长度平滑恢复到基础长度
+      const prevEffective = this._effectiveLength;
+      this._effectiveLength += (this._length - this._effectiveLength) * 0.3;
+      if (Math.abs(this._length - this._effectiveLength) < 0.0005) {
+        this._effectiveLength = this._length;
+      }
+      // [诊断]
+      if (this._diagEnabled && this._diagVerbose && Math.abs(this._effectiveLength - prevEffective) > 0.01) {
+        console.log(
+          `[M03-DIAG] _updateEffectiveLength: RECOVER ` +
+          `${prevEffective.toFixed(3)}→${this._effectiveLength.toFixed(3)}m ` +
+          `(target=${this._length.toFixed(3)}m)`
+        );
+      }
     }
 
     // ═══════════════════════════════════════════
@@ -460,93 +495,76 @@ class CaneSystem {
   // ==================== 诊断日志 ====================
 
   /**
-   * 诊断日志输出 — 覆盖物理模拟全流程的关键值
+   * 诊断日志输出 — v4.2 改用 DiagLogger 结构化日志
    *
-   * 日志内容：
-   *   - 弹簧力：当前角度、弹簧步进、弹簧方向
-   *   - 杖尖碰撞：是否命中、法线、穿透深度、碰撞前后方向变化
-   *   - 支点约束：是否命中、支点位置、旋转角度、约束前后方向变化
-   *   - 平滑：deltaAngle、是否触发上限、平滑后方向
-   *   - 状态：_isAgainstWall、有效长度
-   *   - 方向追踪：lookDir → springDir → postTipDir → postPivotDir → physicsDir → smoothedDir
+   * 保留关键诊断信息：
+   *   - 接触状态摘要（碰撞类型、力度、滞回状态）
+   *   - 弹簧力偏差（仅在 verbose 模式）
+   *
+   * 已删除的冗余日志（不再通过 console.log 输出）：
+   *   - 方向追踪链条（lookDir→springDir→postTipDir→postPivotDir→physicsDir→smoothedDir）
+   *   - 平滑参数细节
+   *   - 逐帧详细碰撞参数
    */
   _logDiagnostics(dt, ctx) {
     if (!this._diagEnabled) return;
 
-    const shouldLog = this._diagVerbose || (this._diagFrameCount % this._diagInterval === 0);
-
-    // 有碰撞时总是打印（即使不满足帧间隔）
     const hasCollision = !!(ctx.tipCollision || ctx.shaftPivot);
 
-    if (!shouldLog && !hasCollision) return;
-    if (!shouldLog && hasCollision && this._diagFrameCount % 5 !== 0) return; // 碰撞时每5帧打印一次
-
-    const prefix = `[M03-DIAG #${this._diagFrameCount}]`;
-    const lines = [];
-
-    lines.push(`${prefix} ──── 帧诊断 dt=${(dt*1000).toFixed(1)}ms ────`);
-
-    // ── 1. 弹簧力 ──
-    lines.push(`${prefix} [Spring] angle=${ctx.angle.toFixed(4)}rad(${(ctx.angle*57.3).toFixed(2)}°) ` +
-      `step=${ctx.springStep.toFixed(4)}rad ` +
-      `stiffness*angle*dt=${(this.springStiffness*ctx.angle*dt).toFixed(4)} ` +
-      `dir=(${ctx.springDir.x.toFixed(3)},${ctx.springDir.y.toFixed(3)},${ctx.springDir.z.toFixed(3)})`);
-
-    // ── 2. 杖尖碰撞 ──
-    if (ctx.tipCollision) {
-      const tc = ctx.tipCollision;
-      lines.push(`${prefix} [TipHit] ✓ 命中 ` +
-        `dist=${tc.distance.toFixed(3)}m pen=${tc.penetration.toFixed(4)}m ` +
-        `normal=(${tc.hitNormal.x.toFixed(3)},${tc.hitNormal.y.toFixed(3)},${tc.hitNormal.z.toFixed(3)}) ` +
-        `obj="${tc.hitObject.name||'(unnamed)'}"`);
-      lines.push(`${prefix} [TipPush] springDir→postTipDir 夹角=${ctx.springDir.angleTo(ctx.postTipDir).toFixed(4)}rad ` +
-        `postTipDir=(${ctx.postTipDir.x.toFixed(3)},${ctx.postTipDir.y.toFixed(3)},${ctx.postTipDir.z.toFixed(3)})`);
-    } else {
-      lines.push(`${prefix} [TipHit] ✗ 无杖尖碰撞`);
+    // ── 核心：接触状态日志（碰撞时每 5 帧记录一次到 DiagLogger）──
+    if (hasCollision && this._diagFrameCount % 5 === 0) {
+      if (window.DiagLogger) {
+        const params = {
+          frame: this._diagFrameCount,
+          dt: +(dt * 1000).toFixed(1),
+          contactForce: +this.contactForce.toFixed(4),
+          smoothedForce: +this._smoothedContactForce.toFixed(4),
+          hysteresis: this._contactHysteresis,
+        };
+        if (ctx.tipCollision) {
+          params.collisionType = 'tip';
+          params.penetration = +ctx.tipCollision.penetration.toFixed(4);
+          params.obj = ctx.tipCollision.hitObject.name || '(unnamed)';
+        } else if (ctx.shaftPivot) {
+          params.collisionType = 'shaft';
+          params.penDepth = +ctx.shaftPivot.penDepth.toFixed(4);
+          params.localY = +ctx.shaftPivot.localY.toFixed(3);
+        }
+        DiagLogger.log('m03-contact', params);
+      }
     }
 
-    // ── 3. 支点约束 ──
-    if (ctx.shaftPivot) {
-      const sp = ctx.shaftPivot;
-      lines.push(`${prefix} [Pivot] ✓ 命中 ` +
-        `localY=${sp.localY.toFixed(3)}m penDepth=${sp.penDepth.toFixed(4)}m ` +
-        `pivotPt=(${sp.pivotPoint.x.toFixed(3)},${sp.pivotPoint.y.toFixed(3)},${sp.pivotPoint.z.toFixed(3)}) ` +
-        `normal=(${sp.hitNormal.x.toFixed(3)},${sp.hitNormal.y.toFixed(3)},${sp.hitNormal.z.toFixed(3)})`);
-      lines.push(`${prefix} [PivotResolve] postTipDir→postPivotDir 夹角=${ctx.postTipDir.angleTo(ctx.postPivotDir).toFixed(4)}rad ` +
-        `postPivotDir=(${ctx.postPivotDir.x.toFixed(3)},${ctx.postPivotDir.y.toFixed(3)},${ctx.postPivotDir.z.toFixed(3)})`);
-    } else {
-      lines.push(`${prefix} [Pivot] ✗ 无支点碰撞`);
+    // ── 无碰撞时的定期日志（每 diagInterval 帧）──
+    const shouldLog = this._diagVerbose || (this._diagFrameCount % this._diagInterval === 0);
+    if (shouldLog && !hasCollision && window.DiagLogger) {
+      DiagLogger.log('m03-idle', {
+        frame: this._diagFrameCount,
+        dt: +(dt * 1000).toFixed(1),
+        hysteresis: this._contactHysteresis,
+        contactForce: +this.contactForce.toFixed(4),
+      });
     }
 
-    // ── 4. 方向追踪（完整链条） ──
-    lines.push(`${prefix} [DirChain] lookDir→springDir Δ=${ctx.lookDir.angleTo(ctx.springDir).toFixed(4)}rad`);
-    if (ctx.tipCollision) {
-      lines.push(`${prefix} [DirChain] springDir→postTipDir Δ=${ctx.springDir.angleTo(ctx.postTipDir).toFixed(4)}rad`);
+    // ── Verbose 模式：保留弹簧力等详细物理参数（用 console.log）──
+    if (this._diagVerbose && shouldLog) {
+      const prefix = `[M03-DIAG #${this._diagFrameCount}]`;
+      const lines = [];
+      lines.push(`${prefix} ──── 帧诊断 dt=${(dt*1000).toFixed(1)}ms ────`);
+      lines.push(`${prefix} [Spring] angle=${ctx.angle.toFixed(4)}rad(${(ctx.angle*57.3).toFixed(2)}°) ` +
+        `step=${ctx.springStep.toFixed(4)}rad`);
+      if (ctx.tipCollision) {
+        const tc = ctx.tipCollision;
+        lines.push(`${prefix} [TipHit] ✓ pen=${tc.penetration.toFixed(4)}m obj="${tc.hitObject.name||'(unnamed)'}"`);
+      }
+      if (ctx.shaftPivot) {
+        const sp = ctx.shaftPivot;
+        lines.push(`${prefix} [Pivot] ✓ penDepth=${sp.penDepth.toFixed(4)}m localY=${sp.localY.toFixed(3)}m`);
+      }
+      const curVsLook = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(ctx.lookDir), -1, 1));
+      lines.push(`${prefix} [Deviation] curDir vs lookDir=${(curVsLook*57.3).toFixed(2)}°`);
+      lines.push(`${prefix} [Contact] point=${this.contactPoint ? 'valid' : 'null'} force=${this.contactForce.toFixed(4)} hysteresis=${this._contactHysteresis}/${this._contactHysteresisThreshold}`);
+      console.log(lines.join('\n'));
     }
-    if (ctx.shaftPivot) {
-      lines.push(`${prefix} [DirChain] postTipDir→postPivotDir Δ=${ctx.postTipDir.angleTo(ctx.postPivotDir).toFixed(4)}rad`);
-    }
-    lines.push(`${prefix} [DirChain] (final) physicsDir→smoothedDir Δ=${ctx.physicsDir.angleTo(ctx.smoothedDir).toFixed(4)}rad`);
-
-    // ── 5. 平滑 ──
-    lines.push(`${prefix} [Smooth] deltaAngle=${ctx.deltaAngle.toFixed(4)}rad(${(ctx.deltaAngle*57.3).toFixed(2)}°) ` +
-      `maxDelta=${ctx.maxDelta.toFixed(4)}rad ` +
-      `clamped=${ctx.deltaAngle > ctx.maxDelta ? 'YES(HIT LIMIT)' : 'no'} ` +
-      `slerpT=${ctx.slerpSmooth.toFixed(2)}`);
-
-    // ── 6. 状态 ──
-    lines.push(`${prefix} [State] _isAgainstWall=${this._isAgainstWall} ` +
-      `_effectiveLength=${this._effectiveLength.toFixed(3)}m ` +
-      `_length=${this._length.toFixed(3)}m ` +
-      `colliders=${this._colliders.length} ` +
-      `_isAnimating=${this._isAnimating}`);
-
-    // ── 7. 当前方向与理想方向偏差 ──
-    const curVsLook = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(ctx.lookDir), -1, 1));
-    lines.push(`${prefix} [Deviation] currentDir vs lookDir=${curVsLook.toFixed(4)}rad(${(curVsLook*57.3).toFixed(2)}°) ` +
-      `curDir=(${this._currentDir.x.toFixed(3)},${this._currentDir.y.toFixed(3)},${this._currentDir.z.toFixed(3)})`);
-
-    console.log(lines.join('\n'));
   }
 
   // ==================== 杖尖球体扫掠 ====================
@@ -961,6 +979,10 @@ class CaneSystem {
   /**
    * 每帧更新公开的接触信息（contactPoint / contactForce）
    *
+   * v4.2 改进：
+   *   - 添加滞回机制：连续 N 帧无碰撞才清空 contactPoint，解决帧间抖动
+   *   - 添加 contactForce 帧间平滑（lerp），避免力度跳变
+   *
    * 优先级：杖尖碰撞 > 杖身支点 > 无碰撞
    * contactPoint: 接触点世界坐标（null 表示无碰撞）
    * contactForce: 0~1 的归一化力度，基于穿透深度
@@ -968,8 +990,26 @@ class CaneSystem {
    *   - 支点：penDepth / shaftRadius，上限 1
    */
   _updateContactInfo(tipCollision, shaftPivot) {
+    const wasContacting = this.contactPoint !== null;
+    const wasHysteresisActive = this._contactHysteresis > 0 && this._contactHysteresis < this._contactHysteresisThreshold;
+
     if (tipCollision && tipCollision.hitPoint) {
       // 优先使用杖尖碰撞
+      const wasFullyDisconnected = !wasContacting;  // contactPoint 已清空才算真正断开
+
+      // 滞回期间碰撞恢复：计数器归零但不触发 contact-start（从未真正断开）
+      if (wasHysteresisActive) {
+        // [DiagLogger] 滞回窗口内碰撞恢复（静默更新）
+        if (window.DiagLogger) {
+          DiagLogger.log('m03-contact-resume', {
+            type: 'tip',
+            hysteresisFrames: this._contactHysteresis,
+            force: +Math.min(tipCollision.penetration / (this.tipCollisionRadius || 0.04), 1.0).toFixed(4),
+          });
+        }
+      }
+
+      this._contactHysteresis = 0;  // 有碰撞，重置滞回计数器
       if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
       this.contactPoint.copy(tipCollision.hitPoint);
       if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
@@ -977,27 +1017,108 @@ class CaneSystem {
       // 穿透深度 / 杖尖半径 → 归一化力度
       const rawForce = tipCollision.penetration / (this.tipCollisionRadius || 0.04);
       this.contactForce = Math.min(rawForce, 1.0);
+      // 帧间平滑：快速上升（lerp 0.6），缓慢衰减
+      this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
+
+      // [DiagLogger] 碰撞开始（仅从完全断开状态恢复时触发）
+      if (wasFullyDisconnected) {
+        if (window.DiagLogger) {
+          DiagLogger.log('m03-contact-start', {
+            type: 'tip',
+            force: +this.contactForce.toFixed(4),
+            pen: +tipCollision.penetration.toFixed(4),
+            obj: tipCollision.hitObject.name || '(unnamed)',
+          });
+        }
+      }
     } else if (shaftPivot && shaftPivot.pivotPoint) {
       // 次选杖身支点
+      const wasFullyDisconnected = !wasContacting;  // contactPoint 已清空才算真正断开
+
+      // 滞回期间碰撞恢复：计数器归零但不触发 contact-start
+      if (wasHysteresisActive) {
+        if (window.DiagLogger) {
+          DiagLogger.log('m03-contact-resume', {
+            type: 'shaft',
+            hysteresisFrames: this._contactHysteresis,
+            force: +Math.min((shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015), 1.0).toFixed(4),
+          });
+        }
+      }
+
+      this._contactHysteresis = 0;  // 有碰撞，重置滞回计数器
       if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
       this.contactPoint.copy(shaftPivot.pivotPoint);
       if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
       this.contactNormal.copy(shaftPivot.hitNormal || new THREE.Vector3(0, 1, 0));
       const rawForce = (shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015);
       this.contactForce = Math.min(rawForce, 1.0);
+      // 帧间平滑：快速上升（lerp 0.6）
+      this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
+
+      // [DiagLogger] 碰撞开始（仅从完全断开状态恢复时触发）
+      if (wasFullyDisconnected) {
+        if (window.DiagLogger) {
+          DiagLogger.log('m03-contact-start', {
+            type: 'shaft',
+            force: +this.contactForce.toFixed(4),
+            penDepth: +shaftPivot.penDepth.toFixed(4),
+            localY: +shaftPivot.localY.toFixed(3),
+          });
+        }
+      }
     } else {
-      // 无碰撞：清空
-      this.contactPoint = null;
-      this.contactNormal = null;
-      this.contactForce = 0;
+      // 无碰撞：滞回 — 连续 N 帧无碰撞才清空
+      this._contactHysteresis++;
+      if (this._contactHysteresis >= this._contactHysteresisThreshold) {
+        // [DiagLogger] 接触真正结束（滞回触发）
+        if (wasContacting && window.DiagLogger) {
+          DiagLogger.log('m03-contact-end', {
+            forceAtEnd: +this.contactForce.toFixed(4),
+            smoothedForce: +this._smoothedContactForce.toFixed(4),
+            hysteresisFrames: this._contactHysteresis,
+          });
+        }
+        this.contactPoint = null;
+        this.contactNormal = null;
+        this.contactForce = 0;
+        // 缓慢衰减平滑力度
+        this._smoothedContactForce *= 0.3;
+      } else {
+        // 仍在滞回窗口内：保持上一帧的 contactPoint/contactNormal
+        // 但力度逐渐衰减
+
+        // [DiagLogger] 滞回第一帧（接触丢失开始）
+        if (wasContacting && this._contactHysteresis === 1 && window.DiagLogger) {
+          DiagLogger.log('m03-contact-hysteresis', {
+            forceBeforeDecay: +this.contactForce.toFixed(4),
+            threshold: this._contactHysteresisThreshold,
+          });
+        }
+
+        this._smoothedContactForce *= 0.5;
+        this.contactForce *= 0.5;
+      }
     }
   }
 
   _fireCollision(data) {
-    console.log(
-      `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
-      `材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
-    );
+    // [DiagLogger] 记录碰撞事件
+    if (window.DiagLogger) {
+      DiagLogger.log('m03-collision', {
+        obj: data.object.name || '(unnamed)',
+        material: data.material,
+        distance: +data.distance.toFixed(2),
+        cause: data.cause,
+      });
+    }
+    // 保留即时 console 输出便于实时调试
+    if (this._diagVerbose) {
+      console.log(
+        `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
+        `材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
+      );
+    }
     for (const cb of this._collisionCallbacks) {
       try { cb(data); } catch (e) { console.error('[M03] collision callback error:', e); }
     }

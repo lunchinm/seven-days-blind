@@ -218,8 +218,18 @@ class CaneSystem {
 
 #### v4.8 (2026-06-17) — 日志驱动的三项修复
 - **forceBeforeDecay 负值修复**：滞回衰减 `contactForce *= 0.5` 改为 `Math.max(0, contactForce * 0.5)`，防止衰减产生负值
-- **contact-resume 日志洪水修复**：`_contactStabilize` 机制扩展到 `wasHysteresisActive` 路径，滞回窗口内恢复时仅首次记录日志（`_contactStabilize === 1`），后续帧静默
+- **contact-resume 日志洪水修复（v4.8 尝试，v4.9 修正）**：v4.8 尝试用 `_contactStabilize` 机制抑制 resume 日志，但逻辑有误（`_contactStabilize` 在每帧正常碰撞时被重置为 0，导致下次滞回恢复时重新打印）。v4.9 改为独立标志 `_hasLoggedResumeThisContact`
 - **_effectiveLength 上限保护**：`_updateEffectiveLength` 末尾添加 `if (_effectiveLength > _length) _effectiveLength = _length`，防止 lerp 膨胀或 thrust 残留
+
+#### v4.9 (2026-06-17) — contact-resume 日志洪水彻底修复
+- **根因**：v4.8 的 `_contactStabilize` 机制在 `wasHysteresisActive` 分支中每帧递增，但正常碰撞帧（`wasHysteresisActive=false`）会把 `_contactStabilize` 重置为 0，导致下次滞回窗口内恢复时 `_contactStabilize` 又从 1 开始，重新打印 `contact-resume` 日志
+- **修复**：新增独立标志 `_hasLoggedResumeThisContact`（构造函数中初始化为 `false`）
+  - `wasHysteresisActive` 分支中：`if (!this._hasLoggedResumeThisContact) { 打印日志; _hasLoggedResumeThisContact = true; }`
+  - `contact-end` 时（滞回结束，清空 `contactPoint`）：`_hasLoggedResumeThisContact = false`
+  - 效果：一次连续碰撞期间只打印一次 `contact-resume` 日志
+
+
+
 
 
 

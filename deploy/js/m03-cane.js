@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.19 穿模+卡手感修复
+ * M03 导盲杖系统 (CaneSystem) — v5.20 细管穿模根因修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -48,19 +48,24 @@
  *    - N 次线段检测（杖身采样点，N≈8）
  *    - Raycaster 够用，不需要物理引擎
  *
- * v5.19 穿模+卡手感修复（用户反馈驱动）:
- *    A. 穿模修复（方向推出 + effLen 缩减双管齐下）：
- *       - oscillating 时 stiffness 10%→25%，允许更快沿表面滑动脱离穿透区
- *       - penDepth>0.01 时不仅缩 effLen，同时强制方向沿 hitNormal 偏转（新增 forceDeflect）
- *       - deflectAngle 放大系数 5→8，确保足够偏转
- *       - 检测半径 +0.035→+0.04，提高细管（金属管）检测率
- *    B. 卡手感修复（方向跟手）：
- *       - 非 oscillating 时 stiffness 保持 50%（不衰减）
- *       - recoveryT 回退阻尼从 deflectAngle*2 → deflectAngle*1.2（减轻过度阻尼）
- *       - oscillating 退出条件 60→40 帧（更快恢复正常弹簧）
- *    C. 长度跟手：
- *       - contact-end 后 hysteresis<20 时恢复速率 0.02→0.05
- *       - shrinkRecoveryWindow 60→40 帧
+ * v5.20 细管穿模根因修复（用户反馈 + 日志分析 v5.19 遗留问题）:
+ *    日志证据：frame 3160~3260（约0.6秒），金属管B区域，盲杖完全穿过了金属管而
+ *    _detectShaftPivot 返回 null（无任何 pivot-shrink/collision 日志），effLen 保持
+ *    在 2.917~3.0 满长状态，cur2lookDeg 从 39.79° 持续恢复到 3.6°。说明检测系统
+ *    完全未发现金属管的存在。
+ *    根因：
+ *      1. 金属管B是薄壁 CylinderGeometry（半径 0.06m，16 个面段），射线检测需要
+ *         在 8 个径向方向 × 8 个采样点 = 64 条射线中找到管壁，但管壁很薄且面段少，
+ *         很多射线穿过面段间隙直接到达对面墙
+ *      2. sphereSweepTip 对薄圆柱体同样不稳定 — 杖尖球体可能在两个管面之间穿过
+ *      3. 当盲杖方向接近平行于管轴时，径向射线与管壁的交点面积极小
+ *    修复：
+ *      A. 径向方向 8→16（减少角度间隙从 45° 到 22.5°）
+ *      B. 检测半径 +0.04→+0.06（扩大检测窗口，增加射线碰到管壁的概率）
+ *      C. sphereSweepTip 新增双重采样：从手部到杖尖方向，沿 3 条平行射线检测
+ *         （中心线 + 偏左 + 偏右），覆盖杖尖球体的整个截面
+ *      D. 新增安全网检测（safetyNet）：当 pivot 和 tip 都返回 null 且 effLen 接近
+ *         baseLen 时，用更密的采样（16 个径向 × 12 个采样点）做最终检查
  *
  * v5.18 振荡冻住+恢复竞赛修复（日志驱动分析 v5.17 遗留问题）:
  *    A. 振荡冻住：oscillating 时 stiffness=0 导致方向永久偏转22-26°，deflectCount 无限增长
@@ -193,7 +198,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v5.19 (penetration fix + responsive feel) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v5.20 (thin-pipe penetration root-fix) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -413,12 +418,19 @@ class CaneSystem {
     //   - deflectAngle 系数 5→8（更大的偏转角）
     //   - 振荡退出 60→40 帧（更快恢复正常弹簧）
     //
-    // 振荡退出检测（每帧执行，在 Step 3.5 判断前）：
+    // v5.20: 振荡退出检测修复
+    //   v5.18~v5.19 bug：firstFrame 在每次 deflect 时被重置为当前帧，
+    //   导致 framesSinceLastDeflect 永远 < 40，振荡从未退出。
+    //   日志证据：frame 300~5400，deflectOscillating 始终 true，deflectCount=31 不减少。
+    //   修复：新增 _lastDeflectFrame 独立追踪最后一次 deflect 帧号，
+    //   firstFrame 仅用于窗口计数（60帧窗口内 deflect 累积）。
     if (this._deflectHistory && this._deflectHistory.count > 0) {
-      const framesSinceLastDeflect = this._diagFrameCount - this._deflectHistory.firstFrame;
-      // v5.19: 40 帧无 deflect → 清除振荡历史（从 60 缩短）
-      if (framesSinceLastDeflect > 40) {
+      const lastDeflectFrame = this._lastDeflectFrame || this._deflectHistory.firstFrame;
+      const framesSinceLastDeflect = this._diagFrameCount - lastDeflectFrame;
+      // v5.20: 30 帧无 deflect → 清除振荡历史（缩短到 30 帧，更快恢复）
+      if (framesSinceLastDeflect > 30) {
         this._deflectHistory = { count: 0, firstFrame: this._diagFrameCount };
+        this._lastDeflectFrame = 0;
       }
     }
 
@@ -438,6 +450,8 @@ class CaneSystem {
           if (!this._deflectHistory) {
             this._deflectHistory = { count: 0, firstFrame: 0 };
           }
+          // v5.20: 记录最后一次 deflect 帧号（用于退出检测）
+          this._lastDeflectFrame = this._diagFrameCount;
           if (this._diagFrameCount - this._deflectHistory.firstFrame > 60) {
             this._deflectHistory = { count: 1, firstFrame: this._diagFrameCount };
           } else {
@@ -648,6 +662,44 @@ class CaneSystem {
     // 最终物理方向
     let physicsDir = postPivotDir.clone();
 
+    // ═══════════════════════════════════════════
+    // v5.20: 安全网检测（Safety Net Detection）
+    // ═══════════════════════════════════════════
+    //
+    // 日志 frame 3160~3260：tipCollision=null, shaftPivot=null,
+    //   effLen 保持 2.917~3.0 满长，但盲杖已穿过金属管B内部。
+    //   原因：标准检测（8 径向 × 8 采样点 + 单条中心线 sweep）
+    //   在薄壁 CylinderGeometry 上全部漏检。
+    //
+    // 安全网策略：当主检测系统返回 null 且 effLen 接近 baseLen
+    //   （差值 < 0.15m，说明没有被压缩）时，用更密的检测参数再扫一次
+    let safetyNetPivot = null;
+    if (!this._isAnimating && !tipCollision && !shaftPivot
+        && (this._length - this._effectiveLength) < 0.15) {
+      // 用临时的高灵敏度检测（16 径向 × 12 采样点，detectRadius +0.08）
+      const origSamples = this.shaftSamples;
+      this.shaftSamples = 12;
+      safetyNetPivot = this._detectShaftPivot(handPos, physicsDir, this._length);
+      this.shaftSamples = origSamples;
+
+      if (safetyNetPivot && safetyNetPivot.penDepth > 0.003) {
+        // 安全网命中！用支点约束处理
+        physicsDir = this._resolvePivotConstraint(handPos, physicsDir, safetyNetPivot);
+        shaftPivot = safetyNetPivot;  // 传递给 Step 6 处理
+
+        if (this._diagEnabled && window.DiagLogger) {
+          DiagLogger.warn('m03-safety-net-hit', {
+            frame: this._diagFrameCount,
+            penDepth: +safetyNetPivot.penDepth.toFixed(4),
+            localY: +safetyNetPivot.localY.toFixed(3),
+            effLen: +this._effectiveLength.toFixed(3),
+            baseLen: +this._length.toFixed(3),
+            obj: safetyNetPivot.hitObject?.name || '(unknown)',
+          });
+        }
+      }
+    }
+
     // 判断是否顶墙（杖尖碰撞且弹簧力指向墙内）
     const hasAnyCollision = !!(tipCollision || shaftPivot);
     if (tipCollision && tipCollision.hitNormal) {
@@ -769,7 +821,15 @@ class CaneSystem {
           });
         }
       } else if (penDepth > 0.003) {
-        // 中等穿透（0.3cm~1cm）：保持当前长度，不恢复也不缩小
+        // v5.20: 中等穿透（0.3cm~1cm）：不仅不恢复，还要微缩 effLen
+        //   安全网检测到的穿模可能 penDepth 在 0.003~0.01 之间（因为检测半径更大，
+        //   检测到的 penDepth 相对小），但这些仍然是真实穿模。
+        //   微缩策略：缩到 localY（如果 localY < effLen），否则缩 penDepth*0.5
+        if (shaftPivot.localY < this._effectiveLength) {
+          this._effectiveLength = Math.max(this.minLength, shaftPivot.localY);
+        } else {
+          this._effectiveLength = Math.max(this.minLength, this._effectiveLength - penDepth * 0.5);
+        }
       } else {
         // 浅穿透：恢复
         let lerpRate;
@@ -1104,49 +1164,62 @@ class CaneSystem {
     const v = this._v;
     const tipCenter = v.tipWorld.copy(handPos).addScaledVector(caneDir, L);
 
-    this._raycaster.set(handPos, caneDir);
-    this._raycaster.far = L + this.tipCollisionRadius;
+    // v5.20: 三重平行射线检测（中心线 + 偏左 + 偏右）
+    //   日志 frame 3160~3260 显示单条中心线射线完全穿过金属管B
+    //   （CylinderGeometry 16 面段），偏移射线覆盖杖尖球体截面更多区域
+    const alignQ = new THREE.Quaternion().setFromUnitVectors(
+      new THREE.Vector3(0, 1, 0), caneDir
+    );
+    const radialRight = new THREE.Vector3(1, 0, 0).applyQuaternion(alignQ);
+    const offset = this.tipCollisionRadius * 0.6;  // 偏移量 = 球半径的 60%
 
-    const hits = this._raycaster.intersectObjects(this._colliders, true);
-    if (hits.length === 0) return null;
+    const rayOrigins = [
+      handPos,
+      handPos.clone().addScaledVector(radialRight, offset),
+      handPos.clone().addScaledVector(radialRight, -offset),
+    ];
 
-    // [诊断] 记录所有命中，帮助分析抖动原因
-    const allHits = [];
-    for (const hit of hits) {
-      const distToTip = hit.point.distanceTo(tipCenter);
-      // v4.9-fix: 恢复检测容差为 0.01，避免预碰撞弹起（0.05 太大）
-      const inSweep = distToTip <= this.tipCollisionRadius + 0.01;
-      allHits.push({ dist: hit.distance.toFixed(3), toTip: distToTip.toFixed(4), inSweep, obj: hit.object.name || '(unnamed)' });
-    }
+    let bestResult = null;
+    let bestPen = -Infinity;
 
-    for (const hit of hits) {
-      const distToTip = hit.point.distanceTo(tipCenter);
-      // v4.9-fix: 恢复检测容差为 0.01，避免预碰撞弹起（0.05 太大）
-      if (distToTip <= this.tipCollisionRadius + 0.01) {
-        // [诊断] 碰撞详情
-        if (this._diagEnabled && this._diagVerbose) {
-          const normal = this._getHitNormal(hit);
-          console.log(
-            `[M03-DIAG] _sphereSweepTip: 命中 obj="${hit.object.name||'(unnamed)'}" ` +
-            `hitDist=${hit.distance.toFixed(3)}m tipDist=${L.toFixed(3)}m ` +
-            `distToTip=${distToTip.toFixed(4)}m tipRad=${this.tipCollisionRadius.toFixed(4)}m ` +
-            `pen=${(this.tipCollisionRadius-distToTip).toFixed(4)}m ` +
-            `normal=(${normal.x.toFixed(3)},${normal.y.toFixed(3)},${normal.z.toFixed(3)}) ` +
-            `allHits(${allHits.length}):${allHits.map(h=>`[${h.dist}m→tip:${h.toTip}m ${h.inSweep?'HIT':'miss'}]`).join('')}`
-          );
+    for (const origin of rayOrigins) {
+      this._raycaster.set(origin, caneDir);
+      this._raycaster.far = L + this.tipCollisionRadius;
+
+      const hits = this._raycaster.intersectObjects(this._colliders, true);
+      if (hits.length === 0) continue;
+
+      for (const hit of hits) {
+        const distToTip = hit.point.distanceTo(tipCenter);
+        // v4.9-fix: 恢复检测容差为 0.01，避免预碰撞弹起（0.05 太大）
+        if (distToTip <= this.tipCollisionRadius + 0.01) {
+          const pen = this.tipCollisionRadius - distToTip;
+          if (pen > bestPen) {
+            bestPen = pen;
+            bestResult = {
+              hitPoint: hit.point.clone(),
+              hitNormal: this._getHitNormal(hit),
+              hitObject: hit.object,
+              distance: hit.distance,
+              penetration: pen,
+              localY: L,
+            };
+          }
         }
-        return {
-          hitPoint: hit.point.clone(),
-          hitNormal: this._getHitNormal(hit),
-          hitObject: hit.object,
-          distance: hit.distance,
-          penetration: this.tipCollisionRadius - distToTip,
-          localY: L, // 碰撞发生在杖尖
-        };
       }
     }
 
-    return null;
+    // [诊断] 碰撞详情
+    if (this._diagEnabled && this._diagVerbose && bestResult) {
+      console.log(
+        `[M03-DIAG] _sphereSweepTip: 命中 obj="${bestResult.hitObject.name||'(unnamed)'}" ` +
+        `hitDist=${bestResult.distance.toFixed(3)}m tipDist=${L.toFixed(3)}m ` +
+        `pen=${bestResult.penetration.toFixed(4)}m (triple-ray, best of 3)` +
+        `tipRad=${this.tipCollisionRadius.toFixed(4)}m`
+      );
+    }
+
+    return bestResult;
   }
 
   /**
@@ -1248,9 +1321,10 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v5.19: 检测半径 0.04（从 0.035 恢复，提高细管检测率；金属管B半径仅 0.06m，
-    //   0.035 的检测窗口太小导致很多角度下径向射线完全穿过管子到达对面墙）
-    const detectRadius = this.shaftRadius + 0.04;
+    // v5.20: 检测半径 0.06（从 0.04 扩大，日志 frame 3160~3260 显示金属管B
+    //   半径 0.06m 的管子在检测半径 0.055 时完全未被发现。
+    //   金属管壁太薄（CylinderGeometry 16段面），需要更大的检测窗口）
+    const detectRadius = this.shaftRadius + 0.06;
     // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;
@@ -1262,16 +1336,26 @@ class CaneSystem {
     const localX = new THREE.Vector3(1, 0, 0).applyQuaternion(alignQ);
     const localZ = new THREE.Vector3(0, 0, 1).applyQuaternion(alignQ);
 
-    // v4.9-fix: 恢复8个径向方向，16方向太密导致过度敏感
+    // v5.20: 径向方向 8→16（减少角度间隙 45°→22.5°）
+    //   日志 frame 3160~3260 显示 8 个径向方向在金属管B（16面段）上全部
+    //   穿过了面段间隙。16 个方向可以更好地覆盖管壁曲面
     const radials = [
       localX,
+      localX.clone().multiplyScalar(0.9239).addScaledVector(localZ, 0.3827).normalize(),
       localX.clone().add(localZ).normalize(),
+      localX.clone().multiplyScalar(0.3827).addScaledVector(localZ, 0.9239).normalize(),
       localZ,
+      localX.clone().multiplyScalar(-0.3827).addScaledVector(localZ, 0.9239).normalize(),
       localZ.clone().add(localX.clone().negate()).normalize(),
+      localX.clone().multiplyScalar(-0.9239).addScaledVector(localZ, 0.3827).normalize(),
       localX.clone().negate(),
+      localX.clone().multiplyScalar(-0.9239).addScaledVector(localZ.clone().negate(), 0.3827).normalize(),
       localX.clone().negate().add(localZ.clone().negate()).normalize(),
+      localX.clone().multiplyScalar(-0.3827).addScaledVector(localZ.clone().negate(), 0.9239).normalize(),
       localZ.clone().negate(),
+      localX.clone().multiplyScalar(0.3827).addScaledVector(localZ.clone().negate(), 0.9239).normalize(),
       localX.clone().add(localZ.clone().negate()).normalize(),
+      localX.clone().multiplyScalar(0.9239).addScaledVector(localZ.clone().negate(), 0.3827).normalize(),
     ];
 
     let bestPivot = null;

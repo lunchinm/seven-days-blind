@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.4 迭代投影修复 dirDelta 过小
+ * M03 导盲杖系统 (CaneSystem) — v5.5 弹簧恢复碰撞预检测 + 圆管穿模修复
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -374,6 +374,42 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
+    // Step 3.5: v5.5 弹簧恢复碰撞预检测
+    // ═══════════════════════════════════════════
+    //
+    // v5.5 核心修复：弹簧恢复期间，在 springDir 方向做碰撞预检测。
+    // 如果 springDir 会导致杖尖/杖身穿透，则暂停弹簧恢复，
+    // 防止弹簧把方向拉回穿透区（这是圆管穿模和跳动的根因）。
+    //
+    // 日志证据（v5.4）：
+    //   第322行: penDepth=0.0095, dirDelta=0.21185 (12.1°) — 投影推出成功
+    //   第332行: penDepth=0.0146, dirDelta=0.36956 (21.2°) — 弹簧拉回后更深
+    //   第344行: penDepth=0.0362, dirDelta=0.01447 (0.83°) — 弹簧已拉回大部分
+    //   圆管曲面：弹簧恢复方向稍微偏移就会再次进入穿透区
+    if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
+      // 弹簧正在恢复中，用 springDir 做预检测
+      const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
+      const preCheckShaft = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
+
+      // 如果 springDir 方向有穿透（杖尖或杖身），暂停弹簧恢复
+      if (preCheckTip || preCheckShaft) {
+        // 锁定弹簧恢复进度，保持当前方向
+        springDir = this._currentDir.clone();
+        // 将恢复进度回退一步（减速恢复，避免反复尝试同一方向）
+        this._stiffnessRecoveryT = Math.max(0, this._stiffnessRecoveryT - dtClamped * 3);
+
+        if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
+          DiagLogger.log('m03-spring-blocked', {
+            frame: this._diagFrameCount,
+            recoveryT: +this._stiffnessRecoveryT.toFixed(3),
+            blockedBy: preCheckTip ? 'tip' : 'shaft',
+            penDepth: +(preCheckShaft?.penDepth || preCheckTip?.penetration || 0).toFixed(4),
+          });
+        }
+      }
+    }
+
+    // ═══════════════════════════════════════════
     // Step 4: 杖尖球体碰撞（Tip Sphere Sweep）— 优先检测
     // ═══════════════════════════════════════════
     //
@@ -415,8 +451,15 @@ class CaneSystem {
         postPivotDir = this._resolvePivotConstraint(handPos, prePivotDir, shaftPivot);
         const dirDelta = prePivotDir.angleTo(postPivotDir);
 
-        // v5.4: 方向变化阈值 0.03 rad (≈1.7°) — 低于此值说明投影法无效
-        const MIN_EFFECTIVE_DIR_DELTA = 0.03;
+        // v5.5: 迭代投影触发条件 — pivotToTipLen 大且 dirDelta 小时缩短 _effectiveLength
+        //   日志显示 pivotToTipLen=0.677m 时投影法 dirDelta 虽然可达 0.2~0.37 rad，
+        //   但弹簧恢复后 penDepth 仍会增长（0.0095→0.0146→0.0362）
+        //   根因不是 dirDelta 太小，而是弹簧恢复把方向拉回穿透区
+        //   因此这里改为仅在 dirDelta 极小（< 0.002 rad ≈ 0.11°）时缩短，
+        //   配合 Step 3.5 的弹簧恢复预检测来防止弹簧拉回穿透
+        const pivotToTipLen = shaftPivot.pivotPoint.clone()
+          .sub(handPos.clone().addScaledVector(postPivotDir, this._effectiveLength)).length();
+        const MIN_EFFECTIVE_DIR_DELTA = 0.002;
 
         if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
           // 投影法方向变化太小，缩小 _effectiveLength 让支点移近杖尖
@@ -959,7 +1002,16 @@ class CaneSystem {
     // ═══ v5.2 投影法核心 ═══
     //
     // Step 1: 将杖尖沿 hitNormal 推出（penDepth + 安全边距）
-    const safetyMargin = 0.01; // 1cm 安全边距
+    //
+    // v5.5: 自适应安全边距 — 穿透越深边距越大，特别对抗圆管曲面
+    //   日志显示 penDepth 可达 0.036m（3.6cm），1cm 边距不够
+    //   圆管曲面：推出后弹簧恢复容易再次穿透，需要更大余量
+    const baseMargin = 0.01; // 基础 1cm
+    // v5.5: 穿透深度超过 0.005m 时，边距 = penDepth * 1.5（至少 1.5cm）
+    const adaptiveMargin = penDepth > 0.005
+      ? Math.max(0.015, penDepth * 1.5)
+      : baseMargin;
+    const safetyMargin = Math.min(adaptiveMargin, 0.08); // 上限 8cm 防止过度反应
     const pushDist = penDepth + safetyMargin;
     const pushedTip = tipPos.clone().addScaledVector(hitNormal, pushDist);
 

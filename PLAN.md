@@ -292,6 +292,25 @@ class CaneSystem {
   让支点移近杖尖，然后重新检测支点并再次投影（最多迭代 3 次）
 - **检测半径**：`shaftRadius + 0.04` → `shaftRadius + 0.035`（减少假阳性检测）
 
+#### v5.5 (2026-06-17) — 弹簧恢复碰撞预检测 + 圆管穿模修复
+**v5.4 遗留问题**（日志驱动分析）：
+1. 跳动幅度没有改善 — 弹簧恢复期间把方向拉回穿透区，形成"推出→弹簧拉回→再穿透"循环
+2. 圆管物体极易穿模 — 圆管是曲面，弹簧恢复方向稍微偏移就会再次进入穿透区
+   日志证据：penDepth 0.0095→0.0146→0.0362，弹簧拉回后穿透反而更深
+
+**v5.5 修复**：
+- **Step 3.5 弹簧恢复碰撞预检测**：弹簧恢复期间（`_stiffnessRecoveryT` 0→1），
+  在每帧 `springDir` 计算后做碰撞预检测（`_sphereSweepTip` + `_detectShaftPivot`）。
+  如果 `springDir` 方向会导致穿透，则锁定弹簧方向 = `_currentDir`（不恢复），
+  并将恢复进度回退（`_stiffnessRecoveryT -= dt * 3`），防止反复尝试穿透方向
+- **自适应投影安全边距**：`_resolvePivotConstraint` 中 `safetyMargin` 改为自适应：
+  穿透深度 > 0.005m 时，`safetyMargin = max(0.015, penDepth * 1.5)`，上限 0.08m。
+  对抗圆管曲面等场景中深度穿透需要更大推出余量
+- **迭代投影阈值调整**：`MIN_EFFECTIVE_DIR_DELTA` 0.03 → 0.002，仅极小 dirDelta 时缩短
+
+
+
+
 
 
 

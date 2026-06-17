@@ -149,10 +149,10 @@ class CaneSystem {
     this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
 
     // ── 接触状态滞回（v4.2 新增，解决帧间抖动）──
-    // v4.7: 阈值 8→12 + 最短稳定期，双重防止快速振荡
-    // v4.9-fix: 恢复阈值 12，20 太长导致状态切换迟钝
+    // v5.1: 阈值 12→4（~24ms），减少空窗期避免"一卡一卡"
+    // 根因：12帧（~72ms）滞回期间弹簧刚度=0导致盲杖无约束"飘"，结束时刚度跳变导致卡顿
     this._contactHysteresis = 0;       // 连续无碰撞帧数计数器
-    this._contactHysteresisThreshold = 12;  // 连续N帧无碰撞后才清空contactPoint
+    this._contactHysteresisThreshold = 4;  // 连续N帧无碰撞后才清空contactPoint
     this._contactStabilize = 0;        // v4.7: 碰撞恢复后需要连续N帧稳定才允许 contact-start
     this._contactStabilizeThreshold = 5;  // v4.7: 最短稳定帧数
     this._hasLoggedResumeThisContact = false; // v4.9: 一次连续碰撞期间只打印一次 resume 日志
@@ -329,22 +329,27 @@ class CaneSystem {
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
 
-    // v5.0: 碰撞期间动态调整弹簧刚度，解决"碰撞→推出→弹簧拉回→再碰撞"震荡
-    // 核心修复：滞回期间弹簧刚度为 0，等滞回结束后一次性恢复
-    //   旧算法问题：滞回期间刚度逐步恢复（15%→50%），弹簧力会把盲杖拉回穿透位置
-    //   新算法：碰撞中 15%，滞回中 0%，滞回结束后直接恢复 100%
+    // v5.1: 碰撞期间动态调整弹簧刚度 — 解决"一卡一卡"跳动
+    // 根因：v5.0滞回0刚度导致盲杖无约束"飘"，结束时刚度跳变100%产生卡顿
+    // 新策略：碰撞中 15%，滞回中 30%，滞回结束用 lerp 平滑恢复
+    //   滞回缩短到4帧（~24ms），恢复时用指数平滑避免跳变
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
     let effectiveStiffness;
     if (isInContact) {
       if (this._contactHysteresis === 0) {
         // 正在碰撞中：保留 15% 刚度用于平滑响应
         effectiveStiffness = this.springStiffness * 0.15;
+        this._stiffnessRecoveryT = 0; // v5.1: 碰撞中重置恢复计时器
       } else {
-        // v5.0: 滞回中：刚度为 0，不拉回，避免重新穿透
-        effectiveStiffness = 0;
+        // v5.1: 滞回中：30% 刚度（保持约束避免"飘"，但足够低不引发震荡）
+        effectiveStiffness = this.springStiffness * 0.3;
       }
     } else {
-      effectiveStiffness = this.springStiffness;
+      // v5.1: 滞回结束后用指数平滑恢复，避免刚度跳变
+      // effectiveStiffness 从上一帧的 0.3*springStiffness 开始，逐步接近 springStiffness
+      if (!this._stiffnessRecoveryT) this._stiffnessRecoveryT = 0;
+      this._stiffnessRecoveryT = Math.min(1, this._stiffnessRecoveryT + dtClamped * 8); // ~125ms 恢复
+      effectiveStiffness = this.springStiffness * (0.3 + this._stiffnessRecoveryT * 0.7);
     }
 
     // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
@@ -775,9 +780,9 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v4.9-fix: 检测半径恢复为 0.02，避免预碰撞弹起（0.05 太大）
-    const detectRadius = this.shaftRadius + 0.02;
-    // v4.9-fix: 恢复采样点数量，避免过度敏感
+    // v5.1: 检测半径折中 0.03（0.02 导致碰撞不稳定单帧丢失，0.05 导致预碰撞弹起）
+    const detectRadius = this.shaftRadius + 0.03;
+    // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;
 

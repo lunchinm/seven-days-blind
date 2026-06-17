@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v4.2 接触状态稳定修复
+ * M03 导盲杖系统 (CaneSystem) — v4.6 穿模修复 + 力反馈改进
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -148,9 +148,11 @@ class CaneSystem {
     this.contactForce = 0;      // number 0~1 — 碰撞力度（基于穿透深度）
 
     // ── 接触状态滞回（v4.2 新增，解决帧间抖动）──
-    // v4.4: 阈值 3→5，延长滞回窗口以进一步减少帧间状态振荡
+    // v4.7: 阈值 8→12 + 最短稳定期，双重防止快速振荡
     this._contactHysteresis = 0;       // 连续无碰撞帧数计数器
-    this._contactHysteresisThreshold = 5;  // 连续N帧无碰撞后才清空contactPoint
+    this._contactHysteresisThreshold = 12;  // 连续N帧无碰撞后才清空contactPoint
+    this._contactStabilize = 0;        // v4.7: 碰撞恢复后需要连续N帧稳定才允许 contact-start
+    this._contactStabilizeThreshold = 5;  // v4.7: 最短稳定帧数
     this._smoothedContactForce = 0;    // 帧间平滑后的接触力度
 
     // ── 诊断日志配置 ──
@@ -165,7 +167,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v4.5 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v4.7 (physics-driven) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -324,13 +326,28 @@ class CaneSystem {
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
 
-    // v4.3: 碰撞期间动态调整弹簧刚度，避免碰撞响应被弹簧力抵消
+    // v4.6: 碰撞期间动态调整弹簧刚度，避免碰撞响应被弹簧力抵消
     // 导致盲杖反复弹起（碰撞推出→弹簧拉回→再次碰撞的震荡循环）
     // 判断依据：_contactHysteresis < threshold 表示当前处于接触或滞回窗口内
+    //
+    // 改进：滞回期间刚度逐渐恢复（而非立即恢复 100%），避免弹簧力突然拉回
+    //   - 碰撞中: 15% 刚度
+    //   - 滞回第1帧: 15% → 滞回最后一帧: ~50% 刚度
+    //   - 完全脱离: 100% 刚度
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
-    const effectiveStiffness = isInContact
-      ? this.springStiffness * 0.15   // 碰撞期间降至 15% 刚度
-      : this.springStiffness;
+    let effectiveStiffness;
+    if (isInContact) {
+      if (this._contactHysteresis === 0) {
+        // 正在碰撞中
+        effectiveStiffness = this.springStiffness * 0.15;
+      } else {
+        // 滞回中，逐步恢复：15% → 50%
+        const recoveryT = this._contactHysteresis / this._contactHysteresisThreshold;
+        effectiveStiffness = this.springStiffness * (0.15 + recoveryT * 0.35);
+      }
+    } else {
+      effectiveStiffness = this.springStiffness;
+    }
 
     // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
     const springStep = Math.min(effectiveStiffness * angle * dtClamped, angle * 0.95);
@@ -377,7 +394,8 @@ class CaneSystem {
     let shaftPivot = null;
 
     if (this._colliders.length > 0) {
-      shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._length);
+      // v4.6: 使用 _effectiveLength 而非 _length 做支点检测，与实际杖身长度一致
+      shaftPivot = this._detectShaftPivot(handPos, postTipDir, this._effectiveLength);
       if (shaftPivot) {
         postPivotDir = this._resolvePivotConstraint(handPos, postTipDir, shaftPivot);
         // 杖身滑动事件
@@ -807,14 +825,15 @@ class CaneSystem {
         `hits=[${diagHits.map(h=>`y:${h.localY}m pen:${h.pen}m`).join(', ')}]`);
     }
 
-    // v4.5: 每60帧打印支点检测摘要（非verbose模式也打印关键信息）
-    if (this._diagEnabled && !this._diagVerbose && this._diagFrameCount % 60 === 0 && bestPivot) {
-      console.log(
-        `[M03-DIAG] ShaftPivot detected: localY=${bestPivot.localY.toFixed(3)}m ` +
-        `penDepth=${bestPenDepth.toFixed(4)}m ` +
-        `obj="${bestPivot.hitObject?.name || '(unnamed)'}" ` +
-        `totalRadialHits=${diagHits.length}`
-      );
+    // v4.6: 每30帧打印支点检测摘要到 DiagLogger（确保被日志文件捕获）
+    if (this._diagEnabled && !this._diagVerbose && this._diagFrameCount % 30 === 0 && bestPivot && window.DiagLogger) {
+      DiagLogger.log('m03-shaft-pivot-detected', {
+        frame: this._diagFrameCount,
+        localY: +bestPivot.localY.toFixed(3),
+        penDepth: +bestPenDepth.toFixed(4),
+        obj: bestPivot.hitObject?.name || '(unnamed)',
+        totalRadialHits: diagHits.length,
+      });
     }
 
     // v4.4: 降低阈值从 0.003→0.001，使杖身更容易触发支点检测（卡住效果）
@@ -837,7 +856,9 @@ class CaneSystem {
   _resolvePivotConstraint(handPos, caneDir, pivotInfo) {
     const v = this._v;
     const { pivotPoint, hitNormal, localY, penDepth } = pivotInfo;
-    const L = this._length;
+    // v4.6: 使用 _effectiveLength 而非 _length，确保在有效长度被截断时支点计算正确
+    // 如果 _length=1.2 但 _effectiveLength=0.8（杖尖顶到物体），实际杖尖位置不同
+    const L = this._effectiveLength;
 
     if (!hitNormal || hitNormal.lengthSq() < 0.01) return caneDir.clone();
 
@@ -870,19 +891,30 @@ class CaneSystem {
     if (Math.abs(rotSign) < 0.001) rotSign = 1;
     rotSign = rotSign > 0 ? 1 : -1;
 
-    // v4.5: 旋转角度计算增强，解决穿模问题
-    // 原算法 atan2(penDepth / pivotToTipLen) 因为 pivotToTipLen 很大(~2m)
-    // 导致角度被极度稀释，旋转不足以阻止穿透。
-    // 新算法：使用放大系数确保推出力度与穿透深度成正比
+    // v4.6: 旋转角度计算进一步增强，解决穿模问题
+    // 根因分析：v4.5 的 rotAngle 即使有 5x 放大，在 penDepth 持续增长时仍不够
+    // 因为 slerp 平滑 + maxAngularVelocity 上限限制了实际旋转速度，
+    // 而用户持续推动导致 penDepth 累积超过旋转能抵消的速率。
+    //
+    // 新算法改进：
+    //   1. pivotPushMultiplier: 5→10，加倍推出力度
+    //   2. minPushAngle: 0.008→0.015 (~0.5°→~0.86°)，增强基础防穿透
+    //   3. 增加非线性分量：penDepth² 项，深度越大时反应越强
     const pivotToTipLen = pivotToTip.length();
     // 基础角度：penDepth 映射到合理的推出角度范围
-    // penDepth=0.001m → ~0.005rad, penDepth=0.01m → ~0.05rad
     const rawAngle = Math.atan2(penDepth, Math.max(pivotToTipLen, 0.01));
-    // v4.5: 放大系数，pivotPushMultiplier=5 意味着 5 倍原始角度的推出力度
-    const pivotPushMultiplier = 5.0;
-    // 最小推出角度：确保即使 penDepth 很小也有足够的旋转来阻止穿透
-    const minPushAngle = 0.008;  // ~0.5°，基础防穿透角度
-    const rotAngle = Math.max(rawAngle * pivotPushMultiplier, minPushAngle);
+    // v4.6: 放大系数从 5→10，加倍推出力度
+    const pivotPushMultiplier = 10.0;
+    // v4.6: 最小推出角度从 0.008→0.015 (~0.86°)
+    const minPushAngle = 0.015;
+    // v4.6 新增：penDepth 二次项，在深度大时提供额外推力
+    // penDepth=0.01→+0.01rad, penDepth=0.04→+0.16rad
+    const quadraticPush = penDepth * penDepth * 100;
+    // v4.7: 添加 rotAngle 上限，防止 pivotToTipLen 极小时角度爆炸
+    const rotAngle = Math.min(
+      Math.max(rawAngle * pivotPushMultiplier + quadraticPush, minPushAngle),
+      Math.PI / 2  // 上限 90°
+    );
 
     // 应用旋转
     const pivotRot = this._q.pivotRot.setFromAxisAngle(
@@ -894,19 +926,23 @@ class CaneSystem {
     const newTipPos = pivotPoint.clone().add(rotatedPivotToTip);
     const newDir = v.tempVec.subVectors(newTipPos, handPos).normalize();
 
-    // [诊断] 支点约束旋转详情（关键日志，非verbose也打印）
+    // [诊断] 支点约束旋转详情（关键日志，改用 DiagLogger 确保被日志文件捕获）
     if (this._diagEnabled) {
-      // 每 30 帧打印一次旋转详情，避免日志洪水
-      if (this._diagFrameCount % 30 === 0) {
-        console.log(
-          `[M03-DIAG] _resolvePivotConstraint: localY=${localY.toFixed(3)}m penDepth=${penDepth.toFixed(4)}m ` +
-          `pivotDist=${pivotDist.toFixed(3)}m pivotToTipLen=${pivotToTipLen.toFixed(3)}m ` +
-          `rawAngle=${rawAngle.toFixed(5)}rad ` +
-          `rotAngle=${rotAngle.toFixed(5)}rad(${(rotAngle*57.3).toFixed(2)}°) ` +
-          `multiplier=${pivotPushMultiplier} ` +
-          `rotSign=${rotSign} ` +
-          `caneDir→newDir Δ=${caneDir.angleTo(newDir).toFixed(5)}rad`
-        );
+      // 每 5 帧打印一次旋转详情到 DiagLogger（避免日志洪水同时保证捕获频率）
+      if (this._diagFrameCount % 5 === 0 && window.DiagLogger) {
+        DiagLogger.log('m03-pivot-constraint', {
+          frame: this._diagFrameCount,
+          localY: +localY.toFixed(3),
+          penDepth: +penDepth.toFixed(4),
+          pivotDist: +pivotDist.toFixed(3),
+          pivotToTipLen: +pivotToTipLen.toFixed(3),
+          rawAngle: +rawAngle.toFixed(5),
+          rotAngle: +rotAngle.toFixed(5),
+          rotAngleDeg: +(rotAngle * 57.3).toFixed(2),
+          multiplier: pivotPushMultiplier,
+          rotSign: rotSign,
+          dirDelta: +caneDir.angleTo(newDir).toFixed(5),
+        });
       }
     }
 
@@ -1032,6 +1068,26 @@ class CaneSystem {
    *   - 杖尖：penetration / tipCollisionRadius，上限 1
    *   - 支点：penDepth / shaftRadius，上限 1
    */
+  /**
+   * v4.6: 使用对数映射计算归一化接触力度，解决频繁饱和问题
+   *
+   * 旧算法：force = min(penDepth / shaftRadius, 1.0)
+   *   问题：shaftRadius=0.015，penDepth>0.015 就饱和为 1
+   *   日志中 penDepth 快速达到 0.03+，几乎一直输出 1
+   *
+   * 新算法：force = min(log2(1 + penDepth * k), 1.0)
+   *   penDepth=0.005 → 0.32, penDepth=0.015 → 0.63, penDepth=0.04 → 0.92
+   *   保留低穿透的区分度，高穿透缓慢趋近 1
+   */
+  _computeContactForce(penDepth, referenceRadius) {
+    // 对数映射：force = log2(1 + penDepth / refRadius * scale)
+    // scale=3 时，penDepth=refRadius → force=log2(4)=2.0 → clamp to 1.0
+    // scale=2 时，penDepth=refRadius → force=log2(3)≈1.58 → clamp to 1.0
+    const k = 25; // 将 penDepth 放大到合理范围
+    const raw = Math.log2(1 + penDepth * k);
+    return Math.min(raw, 1.0);
+  }
+
   _updateContactInfo(tipCollision, shaftPivot) {
     const wasContacting = this.contactPoint !== null;
     const wasHysteresisActive = this._contactHysteresis > 0 && this._contactHysteresis < this._contactHysteresisThreshold;
@@ -1040,6 +1096,26 @@ class CaneSystem {
       // 优先使用杖尖碰撞
       const wasFullyDisconnected = !wasContacting;  // contactPoint 已清空才算真正断开
 
+      // v4.7: 最短稳定期 — 从完全断开恢复后，需要连续N帧碰撞才触发 contact-start
+      if (wasFullyDisconnected) {
+        this._contactStabilize++;
+        if (this._contactStabilize < this._contactStabilizeThreshold) {
+          // 还不够稳定：静默设置接触数据但不触发事件
+          if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
+          this.contactPoint.copy(tipCollision.hitPoint);
+          if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
+          this.contactNormal.copy(tipCollision.hitNormal || new THREE.Vector3(0, 1, 0));
+          this.contactForce = this._computeContactForce(tipCollision.penetration, this.tipCollisionRadius);
+          this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
+          this._contactHysteresis = 0;
+          return;  // 暂不触发 contact-start
+        }
+        // 稳定期达标，下面正常触发 contact-start
+        this._contactStabilize = 0;
+      } else {
+        this._contactStabilize = 0;  // 非完全断开状态，重置稳定计数器
+      }
+
       // 滞回期间碰撞恢复：计数器归零但不触发 contact-start（从未真正断开）
       if (wasHysteresisActive) {
         // [DiagLogger] 滞回窗口内碰撞恢复（静默更新）
@@ -1047,7 +1123,7 @@ class CaneSystem {
           DiagLogger.log('m03-contact-resume', {
             type: 'tip',
             hysteresisFrames: this._contactHysteresis,
-            force: +Math.min(tipCollision.penetration / (this.tipCollisionRadius || 0.04), 1.0).toFixed(4),
+            force: +this._computeContactForce(tipCollision.penetration, this.tipCollisionRadius).toFixed(4),
           });
         }
       }
@@ -1057,9 +1133,8 @@ class CaneSystem {
       this.contactPoint.copy(tipCollision.hitPoint);
       if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
       this.contactNormal.copy(tipCollision.hitNormal || new THREE.Vector3(0, 1, 0));
-      // 穿透深度 / 杖尖半径 → 归一化力度
-      const rawForce = tipCollision.penetration / (this.tipCollisionRadius || 0.04);
-      this.contactForce = Math.min(rawForce, 1.0);
+      // v4.6: 对数映射替代线性归一化
+      this.contactForce = this._computeContactForce(tipCollision.penetration, this.tipCollisionRadius);
       // 帧间平滑：快速上升（lerp 0.6），缓慢衰减
       this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
 
@@ -1078,13 +1153,33 @@ class CaneSystem {
       // 次选杖身支点
       const wasFullyDisconnected = !wasContacting;  // contactPoint 已清空才算真正断开
 
+      // v4.7: 最短稳定期 — 从完全断开恢复后，需要连续N帧碰撞才触发 contact-start
+      if (wasFullyDisconnected) {
+        this._contactStabilize++;
+        if (this._contactStabilize < this._contactStabilizeThreshold) {
+          // 还不够稳定：静默设置接触数据但不触发事件
+          if (!this.contactPoint) this.contactPoint = new THREE.Vector3();
+          this.contactPoint.copy(shaftPivot.pivotPoint);
+          if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
+          this.contactNormal.copy(shaftPivot.hitNormal || new THREE.Vector3(0, 1, 0));
+          this.contactForce = this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius);
+          this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
+          this._contactHysteresis = 0;
+          return;  // 暂不触发 contact-start
+        }
+        // 稳定期达标，下面正常触发 contact-start
+        this._contactStabilize = 0;
+      } else {
+        this._contactStabilize = 0;  // 非完全断开状态，重置稳定计数器
+      }
+
       // 滞回期间碰撞恢复：计数器归零但不触发 contact-start
       if (wasHysteresisActive) {
         if (window.DiagLogger) {
           DiagLogger.log('m03-contact-resume', {
             type: 'shaft',
             hysteresisFrames: this._contactHysteresis,
-            force: +Math.min((shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015), 1.0).toFixed(4),
+            force: +this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius).toFixed(4),
           });
         }
       }
@@ -1094,8 +1189,8 @@ class CaneSystem {
       this.contactPoint.copy(shaftPivot.pivotPoint);
       if (!this.contactNormal) this.contactNormal = new THREE.Vector3();
       this.contactNormal.copy(shaftPivot.hitNormal || new THREE.Vector3(0, 1, 0));
-      const rawForce = (shaftPivot.penDepth || 0) / (this.shaftRadius || 0.015);
-      this.contactForce = Math.min(rawForce, 1.0);
+      // v4.6: 对数映射替代线性归一化
+      this.contactForce = this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius);
       // 帧间平滑：快速上升（lerp 0.6）
       this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
 
@@ -1112,6 +1207,7 @@ class CaneSystem {
       }
     } else {
       // 无碰撞：滞回 — 连续 N 帧无碰撞才清空
+      this._contactStabilize = 0;  // 无碰撞时重置稳定计数器
       this._contactHysteresis++;
       if (this._contactHysteresis >= this._contactHysteresisThreshold) {
         // [DiagLogger] 接触真正结束（滞回触发）
@@ -1250,6 +1346,8 @@ class CaneSystem {
       this._animType = null;
       this._animPhase = 'idle';
       this._animEffectiveLength = undefined;
+      // v4.7: 动画结束时强制恢复 effectiveLength，不再依赖 Step 6 的慢速 lerp
+      this._effectiveLength = this._length;
       // 同步持久状态
       this._currentDir = new THREE.Vector3(0, 1, 0).applyQuaternion(this.group.quaternion);
       this._currentQuat = this.group.quaternion.clone();

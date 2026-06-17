@@ -200,11 +200,31 @@ class CaneSystem {
   - `_detectShaftPivot` 每60帧输出支点检测摘要
   - DiagLogger contact 日志新增 `effectiveLength` 和 `isAgainstWall`
 
-#### 开发规则（每次修改后必须执行）
+#### v4.6 (2026-06-17) — 支点约束力度翻倍 + 日志重构
+- **支点约束推出力度**：`pivotPushMultiplier` 5→10，`minPushAngle` 0.008→0.015，加倍推出力度
+- **新增二次项**：`quadraticPush = penDepth² × 100`，深度越大时提供额外推力
+- **对数接触力度**：`_computeContactForce` 改用 `log2(1 + penDepth × 25)`，改善低穿透时的区分度
+- **滞回阈值**：5→8，延长滞回窗口
+- **日志重构**：pivot-constraint 和 shaft-pivot-detected 日志从 console.log 改为 DiagLogger，确保被日志文件捕获
+- **有效长度日志**：contact 日志新增 `effectiveLength` 和 `isAgainstWall` 字段
+
+#### v4.7 (2026-06-17) — 有效长度恢复 + 旋转角度上限 + 接触振荡修复
+- **_effectiveLength 动画后强制恢复**：thrust/poke 动画结束时 `_effectiveLength = _length`，不再依赖 Step 6 的慢速 lerp（0.15×/帧），防止动画后有效长度持续膨胀（2.2~3.0m）
+- **rotAngle 上限 π/2**：`_resolvePivotConstraint` 中添加 `Math.min(rotAngle, Math.PI / 2)`，防止 `pivotToTipLen` 极小时角度爆炸（曾达 700°+）
+- **接触振荡双重防护**：
+  - 滞回阈值 8→12 帧（脱离更久才清空 contactPoint）
+  - 新增最短稳定期 `_contactStabilizeThreshold = 5`：从完全断开恢复后，需连续 5 帧碰撞才触发 contact-start，1-3 帧的短暂闪撞被静默吸收
+  - 新增字段 `_contactStabilize` / `_contactStabilizeThreshold`
+
+#### Git 提交操作（每次修改后执行）
 1. 在 `dev/modules/m03-cane-system/m03-cane.js` 修改并验证
-2. 同步到 `deploy/js/m03-cane.js`：`copy dev\modules\m03-cane-system\m03-cane.js deploy\js\m03-cane.js`
+2. 同步到 `deploy/js/m03-cane.js`
 3. 更新 PLAN.md 修改记录
-4. 提交 git：`git add -A && git commit -m "描述"`
+4. 提交 git：
+   ```
+   git add -A
+   git commit -m "m03: v4.7 - 有效长度恢复 + rotAngle上限 + 接触振荡双重防护"
+   ```
 
 ---
 

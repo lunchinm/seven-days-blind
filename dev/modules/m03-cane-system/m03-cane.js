@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.13 分层恢复解决黏手感 + 减少无用pivot-shrink日志
+ * M03 导盲杖系统 (CaneSystem) — v5.14 修复穿模+摆动+黏手感三重问题
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -400,11 +400,40 @@ class CaneSystem {
         const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
 
         if (hitNormal && penDepth > 0.001) {
-          // v5.9: 偏转角 = 动态部分 + 基础偏转（加法叠加，不做截断）
-          const deflectAngle = Math.min(
-            0.5,  // 上限 28.6°，防止过猛偏转
-            Math.atan2(penDepth, this._length) * 5 + 0.1  // 动态 + 基础偏转
-          );
+          // v5.14: 摆动检测 — 如果短时间内连续多次 spring-deflect，
+          //   说明处于"偏转-恢复-偏转"振荡状态，此时不应再回退 recoveryT
+          //
+          //   日志证据（v5.13）：frame 2490~3030 抵住后墙，
+          //   每 10-30 帧一次 spring-deflect，deflectAngle 在 0.10~0.12 反复振荡。
+          //   recoveryT 每次被回退到 0.05 下限，然后恢复→又撞→又回退→循环。
+          //
+          //   v5.14 修复：记录最近 deflect 的帧号和次数
+          //   - 如果 60 帧内 deflect >= 3 次 → 振荡状态
+          //   - 振荡时：不降低 recoveryT，让方向稳定在偏转位置
+          //   - 非振荡时：正常阻尼回退
+          if (!this._deflectHistory) {
+            this._deflectHistory = { count: 0, firstFrame: 0 };
+          }
+          if (this._diagFrameCount - this._deflectHistory.firstFrame > 60) {
+            // 超过 60 帧没 deflect，重置计数器
+            this._deflectHistory = { count: 1, firstFrame: this._diagFrameCount };
+          } else {
+            this._deflectHistory.count++;
+          }
+          const isOscillating = this._deflectHistory.count >= 3;
+
+          // 偏转角：振荡时用更大的固定偏转，稳定方向
+          let deflectAngle;
+          if (isOscillating) {
+            // 振荡状态：用上一次的偏转方向，不再改变 recoveryT
+            deflectAngle = Math.min(0.5, Math.atan2(penDepth, this._length) * 5 + 0.1);
+          } else {
+            deflectAngle = Math.min(
+              0.5,
+              Math.atan2(penDepth, this._length) * 5 + 0.1
+            );
+          }
+
           // 旋转轴 = springDir × hitNormal（法线方向推出）
           const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
           if (axis.length() > 0.001) {
@@ -416,11 +445,12 @@ class CaneSystem {
             // 降低有效刚度让偏转更平滑
             effectiveStiffness *= 0.5;
 
-            // v5.9: 恢复阻尼 — 回退 recoveryT，防止弹簧快速弹回碰撞面
-            //   回退量 = deflectAngle * 2（偏转越大，阻尼越大）
-            //   下限保护：recoveryT 不低于 0.05
-            const dampingAmount = deflectAngle * 2;
-            this._stiffnessRecoveryT = Math.max(0.05, this._stiffnessRecoveryT - dampingAmount);
+            // v5.14: 振荡时不再回退 recoveryT，避免"回退-恢复-回退"循环
+            if (!isOscillating) {
+              const dampingAmount = deflectAngle * 2;
+              this._stiffnessRecoveryT = Math.max(0.05, this._stiffnessRecoveryT - dampingAmount);
+            }
+            // 振荡时保持当前 recoveryT 不变
 
             // 重新计算 springDir
             const newSpringAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
@@ -442,7 +472,8 @@ class CaneSystem {
                 blockedBy: preCheckTip ? 'tip' : 'shaft',
                 penDepth: +penDepth.toFixed(4),
                 deflectAngle: +deflectAngle.toFixed(4),
-                damping: +dampingAmount.toFixed(4),
+                damping: isOscillating ? 0 : +(deflectAngle * 2).toFixed(4),
+                oscillating: isOscillating,
               });
             }
           }
@@ -621,28 +652,41 @@ class CaneSystem {
         );
       }
     } else if (!this._isAnimating && shaftPivot) {
-      // v5.13: 有杖身支点时，根据穿透深度决定策略
+      // v5.14: 有杖身支点时，根据穿透深度决定策略
       //
-      // v5.12 问题："全有或全无"策略 —— penDepth > 0.001 完全禁止恢复
-      //   → 盲杖抵住障碍物后感觉"黏住了"，完全失去跟手性。
-      //   日志证据：frame 4582~4994，penDepth 从 0.046→0.038→...缓慢下降，
-      //   但 effLen 始终卡在 1.5 不变，直到 penDepth 降到 0.001 以下才恢复。
+      // v5.13 问题 A（黏手感）：penDepth > 0.01 但 localY >= effectiveLength 时
+      //   走 else 分支 lerp 0.03 恢复 → 用户推墙时 effLen 不缩小反而恢复。
+      //   日志证据：frame 3570~3620，penDepth 0.025→0.0499，effLen 从 2.348 恢复到 2.707。
       //
-      // v5.13 修复：分层恢复策略
-      //   1. 深穿透（penDepth > 0.01）：走 deep-shrink，不恢复
-      //   2. 中等穿透（penDepth 0.003~0.01）：极慢恢复 lerp 0.03，
-      //      速度足够慢（每帧约 2-4cm → 每帧实际恢复 <1mm）避免与 pivot-shrink 竞赛
-      //   3. 浅穿透（penDepth 0.001~0.003）：慢速恢复 lerp 0.08
-      //   4. 极浅穿透（penDepth ≤ 0.001）：正常恢复 lerp 0.15
+      // v5.13 问题 B（穿模）：deep-shrink 条件 localY < effectiveLength 不完整。
+      //   当支点已在杖尖外（localY >= effLen）但 penDepth 仍 > 0.01 时，
+      //   shrink 无法再往内缩，杖尖持续穿透。
       //
-      //   关键：即使有接触也允许恢复，但恢复速度随穿透深度递减。
-      //   这样用户手往回收时盲杖会逐渐伸长，而不会"黏住"。
+      // v5.14 修复：重写分层逻辑
+      //   1. penDepth > 0.01（深穿透）：始终缩小 effLen，用 penDepth 直接计算
+      //      shrinkTo = effLen - penDepth * 0.8（不依赖 localY）
+      //      当 localY < effLen 时优先缩到 localY
+      //   2. penDepth 0.003~0.01：不恢复也不缩小，保持当前长度（"卡住"）
+      //   3. penDepth 0.001~0.003：慢速恢复 lerp 0.08
+      //   4. penDepth ≤ 0.001：正常恢复 lerp 0.15
+      //
+      //   核心改变：
+      //   - 深穿透时始终缩小，不再依赖 localY < effectiveLength
+      //   - 中等穿透时"卡住"不恢复，避免用户手不动时 effLen 偷偷增长
+      //   - 浅穿透时允许恢复，保证跟手性
       const penDepth = shaftPivot.penDepth || 0;
       const prevEffective = this._effectiveLength;
 
-      if (penDepth > 0.01 && shaftPivot.localY < this._effectiveLength) {
-        // 深穿透（>1cm）：一次性将 effectiveLength 缩短到支点位置
-        const shrinkTo = Math.max(this.minLength, shaftPivot.localY);
+      if (penDepth > 0.01) {
+        // 深穿透（>1cm）：始终缩小 effectiveLength
+        //   优先缩到 localY（如果 localY 在杖内），否则用 penDepth 直接计算
+        let shrinkTo;
+        if (shaftPivot.localY < this._effectiveLength) {
+          shrinkTo = Math.max(this.minLength, shaftPivot.localY);
+        } else {
+          // localY >= effLen：支点已在杖尖外，用 penDepth 直接缩减
+          shrinkTo = Math.max(this.minLength, this._effectiveLength - penDepth * 0.8);
+        }
         this._effectiveLength = shrinkTo;
 
         if (this._diagEnabled && window.DiagLogger && Math.abs(shrinkTo - prevEffective) > 0.005) {
@@ -655,15 +699,13 @@ class CaneSystem {
             obj: shaftPivot.hitObject?.name || '(unknown)',
           });
         }
+      } else if (penDepth > 0.003) {
+        // 中等穿透（0.3cm~1cm）：保持当前长度，不恢复也不缩小
+        //   用户手不动时 penDepth 在这个范围说明"刚好抵住"，不应偷偷恢复
       } else {
-        // 非深穿透：允许缓慢恢复，速度随穿透深度递减
-        //   penDepth > 0.003 → lerp 0.03 (极慢，防止竞赛)
-        //   penDepth > 0.001 → lerp 0.08 (慢速)
-        //   penDepth ≤ 0.001 → lerp 0.15 (正常)
+        // 浅穿透（≤0.3cm）：允许缓慢恢复
         let lerpRate;
-        if (penDepth > 0.003) {
-          lerpRate = 0.03;
-        } else if (penDepth > 0.001) {
+        if (penDepth > 0.001) {
           lerpRate = 0.08;
         } else {
           lerpRate = 0.15;

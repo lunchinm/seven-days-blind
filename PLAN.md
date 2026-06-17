@@ -471,6 +471,40 @@ frame 4579: deep-shrink 2.0→1.5，frame 4580 又 deep-shrink 1.47→1.286
 3. 问题 C（deep-shrink 残余穿透）暂不修复，因涉及迭代投影的
    localY 计算，需要更深入分析投影法线的准确性。
 
+#### v5.14 (2026-06-17) — 修复穿模+摆动+黏手感三重问题
+**v5.13 遗留问题**（日志驱动分析，47KB 日志，67 次 pivot-shrink）：
+
+**问题 A — 抵墙来回摆动**：
+v5.13 日志显示 frame 2490~3030 抵住后墙期间，每 10-30 帧一次 spring-deflect，
+deflectAngle 在 0.10~0.12 rad 反复振荡。根因：recoveryT 每次被回退到 0.05 下限，
+然后弹簧恢复→又撞墙→又偏转→又回退→循环。
+
+**问题 B — 穿模未修复（penDepth 反而增大）**：
+frame 3565 deep-shrink 后 penDepth=0.0262，frame 3568 又 deep-shrink（penDepth=0.0248），
+之后 frame 3570~3620 penDepth 从 0.025 升至 0.0499。根因：deep-shrink 条件
+`localY < effectiveLength` 不完整——当支点已在杖尖外（localY >= effLen）但
+penDepth 仍 > 0.01 时，走 else 分支 lerp 0.03 恢复，effLen 反而增大。
+
+**问题 C — 黏手感（v5.13 分层恢复副作用）**：
+penDepth 0.003~0.01 用 lerp 0.03 恢复 → 用户手不动时 effLen 偷偷增长。
+frame 3570~3620 期间 penDepth 持续 ~5cm 穿透，但 effLen 从 2.348 恢复到 2.707。
+
+**v5.14 修复**：
+1. **摆动修复（Step 3.5）**：增加摆动检测 _deflectHistory
+   - 60 帧内 spring-deflect >= 3 次 → 振荡状态
+   - 振荡时：不再回退 recoveryT，方向稳定在偏转位置
+   - 非振荡时：正常阻尼回退
+2. **穿模+黏手感修复（Step 6）**：重写分层逻辑
+   - penDepth > 0.01：始终缩小 effLen
+     * localY < effLen → shrinkTo = localY
+     * localY >= effLen → shrinkTo = effLen - penDepth * 0.8（直接缩减）
+   - penDepth 0.003~0.01：保持当前长度（"卡住"，不恢复也不缩小）
+   - penDepth 0.001~0.003：慢速恢复 lerp 0.08
+   - penDepth ≤ 0.001：正常恢复 lerp 0.15
+
+
+
+
 
 
 

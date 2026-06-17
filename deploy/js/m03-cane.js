@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.8 偏转角动态放大消除抽搐
+ * M03 导盲杖系统 (CaneSystem) — v5.9 deflect阻尼消除地面弹起振荡
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -374,22 +374,20 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.8 弹簧恢复碰撞预检测（偏转角动态放大）
+    // Step 3.5: v5.9 弹簧恢复碰撞预检测（偏转+阻尼消除振荡）
     // ═══════════════════════════════════════════
     //
-    // v5.7 问题：deflectAngle = Math.max(0.05, atan2(pen, len)*3)
-    //   大多数穿透 atan2*3 < 0.05，被 Math.max 压死在 0.05（≈2.86°）
-    //   日志证据：58 次 spring-deflect 中绝大部分 deflectAngle=0.05
-    //   后果：偏转太小，方向几乎不变 → 下一帧又检测到穿透 → 形成
-    //   "偏转2.86°→缩3cm→碰撞→重置→再偏转2.86°"的高频抽搐
+    // v5.8 问题：偏转角增大后抽搐消除，但出现新问题 — 地面弹起振荡
+    //   日志证据：帧 3170~3840，每 10-30 帧重复 deflect→collide→end 循环
+    //   根因：偏转只改方向，不降恢复速度 → 弹簧快速弹回碰撞面 →
+    //   再次偏转 → 再次弹回 → 形成"弹跳"振荡
     //
-    // v5.8 修复：去掉 Math.max 截断，改为加法叠加
-    //   deflectAngle = atan2(penDepth, length) * 5 + 0.1
-    //   - 系数从 3→5：让偏转随穿透深度增长更快
-    //   - +0.1（≈5.7°）基础偏转：确保即使浅穿透也有明显偏转
-    //   - 上限 0.5（≈28.6°）：防止极端情况偏转过猛
-    //   - 效果：1cm 穿透 → 0.14rad≈8°（v5.7: 0.05rad≈2.86°）
-    //          3cm 穿透 → 0.23rad≈13°（v5.7: 0.07rad≈4°）
+    // v5.9 修复：每次 deflect 时对 recoveryT 施加阻尼回退
+    //   - 回退量 = deflectAngle * 2（偏转越大，阻尼越大）
+    //   - 下限 0.05：确保 recoveryT 不会降到 0
+    //   - 效果：弹簧恢复被"刹车"，不会快速弹回碰撞面
+    //   - 同时保留 v5.8 的偏转方向 + 降低刚度机制
+    //   - 物理类比：手被障碍物弹开，不会立刻原路弹回去
     if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
       // 弹簧正在恢复中，用 springDir 做预检测
       const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
@@ -401,8 +399,7 @@ class CaneSystem {
         const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
 
         if (hitNormal && penDepth > 0.001) {
-          // v5.8: 偏转角 = 动态部分 + 基础偏转（加法叠加，不做截断）
-          //   动态部分随穿透深度增长，基础偏转确保即使浅穿透也有明显效果
+          // v5.9: 偏转角 = 动态部分 + 基础偏转（加法叠加，不做截断）
           const deflectAngle = Math.min(
             0.5,  // 上限 28.6°，防止过猛偏转
             Math.atan2(penDepth, this._length) * 5 + 0.1  // 动态 + 基础偏转
@@ -414,10 +411,16 @@ class CaneSystem {
             const deflectedDir = springDir.clone().applyQuaternion(deflectQ).normalize();
 
             // 用偏转后的方向作为弹簧目标，继续恢复
-            // springTarget 被替换为 deflectedDir（而非 lookDir）
             springTarget = deflectedDir;
-            // 不阻止弹簧恢复，但降低有效刚度让偏转更平滑
+            // 降低有效刚度让偏转更平滑
             effectiveStiffness *= 0.5;
+
+            // v5.9: 恢复阻尼 — 回退 recoveryT，防止弹簧快速弹回碰撞面
+            //   回退量 = deflectAngle * 2（偏转越大，阻尼越大）
+            //   下限保护：recoveryT 不低于 0.05
+            const dampingAmount = deflectAngle * 2;
+            this._stiffnessRecoveryT = Math.max(0.05, this._stiffnessRecoveryT - dampingAmount);
+
             // 重新计算 springDir
             const newSpringAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
             const newSpringStep = Math.min(effectiveStiffness * newSpringAngle * dtClamped, newSpringAngle * 0.95);
@@ -438,6 +441,7 @@ class CaneSystem {
                 blockedBy: preCheckTip ? 'tip' : 'shaft',
                 penDepth: +penDepth.toFixed(4),
                 deflectAngle: +deflectAngle.toFixed(4),
+                damping: +dampingAmount.toFixed(4),
               });
             }
           }

@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.10 支点穿透缩短 + contact-resume 快速截断消除穿模和跳动
+ * M03 导盲杖系统 (CaneSystem) — v5.11 迭代投影深穿透直接截断 + contact-resume 直接赋值消除双缩循环
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -505,22 +505,38 @@ class CaneSystem {
         const MIN_EFFECTIVE_DIR_DELTA = 0.002;
 
         if (dirDelta < MIN_EFFECTIVE_DIR_DELTA && iter < maxIterations - 1) {
-          // v5.7: 根据支点位置决定缩短策略
-          //   - 支点在杖尖附近（>= effLen - 3cm）：缩到支点以下（localY - 0.03）
-          //   - 支点在杖尖内侧（< effLen - 3cm）：缩到支点以上（localY + 0.02）
-          const MARGIN = 0.03;
-          let rawShrink;
-          if (shaftPivot.localY >= this._effectiveLength - MARGIN) {
-            // 支点在杖尖附近：缩到支点下方，确保真正缩短
-            rawShrink = shaftPivot.localY - MARGIN;
+          // v5.11: 迭代投影缩短策略
+          //
+          // v5.7~v5.10 问题：每帧只缩 3cm（MARGIN），当 penDepth > 3cm 时
+          //   需多帧才能消除穿透，形成 iter=1/iter=2 循环。
+          //   日志证据：frame 2581~2719，每帧 iter=1(penDepth 2-3cm)→shrink 3cm→
+          //   iter=2(penDepth 0.5-0.8cm)→shrink 3cm→下帧又 penDepth 2-3cm→循环。
+          //
+          // v5.11 修复：
+          //   1. 深穿透（penDepth > 0.015）：直接缩到 localY，一次性消除穿透
+          //   2. 浅穿透：沿用 v5.7 的 margin 策略（3cm），但下限改为 1.5cm
+          const DEEP_THRESHOLD = 0.015;
+          let shrinkTo;
+          if (shaftPivot.penDepth > DEEP_THRESHOLD) {
+            // 深穿透：直接缩到支点 localY，消除所有穿透
+            shrinkTo = Math.max(this.minLength, shaftPivot.localY);
           } else {
-            // 支点在杖尖内侧：缩到支点上方
-            rawShrink = shaftPivot.localY + 0.02;
+            const MARGIN = 0.03;
+            const TINY_MARGIN = 0.015;
+            let rawShrink;
+            if (shaftPivot.localY >= this._effectiveLength - MARGIN) {
+              rawShrink = shaftPivot.localY - MARGIN;
+            } else if (shaftPivot.localY >= this._effectiveLength - MARGIN * 2) {
+              // 支点在杖尖附近但不在最尖端：用更小的 margin
+              rawShrink = shaftPivot.localY - TINY_MARGIN;
+            } else {
+              rawShrink = shaftPivot.localY + 0.02;
+            }
+            shrinkTo = Math.max(
+              this.minLength,
+              Math.min(this._effectiveLength, rawShrink)
+            );
           }
-          const shrinkTo = Math.max(
-            this.minLength,
-            Math.min(this._effectiveLength, rawShrink)  // 不超过当前值
-          );
           const prevEff = this._effectiveLength;
           this._effectiveLength = shrinkTo;
 
@@ -1370,12 +1386,13 @@ class CaneSystem {
           this._hasLoggedResumeThisContact = true;
         }
 
-        // v5.10: contact-resume 时如果穿透深，快速截断 effectiveLength
+        // v5.11: contact-resume 时直接截断 effectiveLength
+        //   v5.10 lerp 0.5 不够快，改为直接赋值
         const pen = tipCollision.penetration || 0;
         if (pen > 0.005 && !this._isAnimating) {
           const shrinkTarget = Math.max(this.minLength, this._length - pen - this.tipCollisionRadius - 0.01);
           if (shrinkTarget < this._effectiveLength) {
-            this._effectiveLength += (shrinkTarget - this._effectiveLength) * 0.5;
+            this._effectiveLength = shrinkTarget;
             if (this._diagEnabled && window.DiagLogger) {
               DiagLogger.log('m03-contact-resume-shrink', {
                 frame: this._diagFrameCount,
@@ -1447,12 +1464,13 @@ class CaneSystem {
           this._hasLoggedResumeThisContact = true;
         }
 
-        // v5.10: shaft contact-resume 时如果穿透深，快速缩短 effectiveLength 到支点
+        // v5.11: shaft contact-resume 时直接截断 effectiveLength
+        //   v5.10 lerp 0.5 不够快，改为直接赋值
         const pen = shaftPivot.penDepth || 0;
         if (pen > 0.005 && shaftPivot.localY < this._effectiveLength && !this._isAnimating) {
           const shrinkTarget = Math.max(this.minLength, shaftPivot.localY);
           if (shrinkTarget < this._effectiveLength) {
-            this._effectiveLength += (shrinkTarget - this._effectiveLength) * 0.5;
+            this._effectiveLength = shrinkTarget;
             if (this._diagEnabled && window.DiagLogger) {
               DiagLogger.log('m03-contact-resume-shrink', {
                 frame: this._diagFrameCount,

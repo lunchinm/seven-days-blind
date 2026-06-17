@@ -1,0 +1,1010 @@
+[1] m03-idle | t=625.6ms | frame=60 | dt=6.2 | hysteresis=60 | contactForce=0
+[2] m03-idle | t=989.0ms | frame=120 | dt=5.9 | hysteresis=120 | contactForce=0
+[3] m03-idle | t=1352.9ms | frame=180 | dt=6.1 | hysteresis=180 | contactForce=0
+[4] m03-idle | t=1716.1ms | frame=240 | dt=6.1 | hysteresis=240 | contactForce=0
+[5] m03-pivot-shrink | t=2055.9ms | frame=296 | iter=1 | dirDelta=0 | penDepth=0.002 | pivotToTipLen=1.201 | pivotLocalY=1.2 | effLenBefore=1.2 | effLenAfter=1.17
+[6] m03-pivot-shrink | t=2067.7ms | frame=298 | iter=1 | dirDelta=0 | penDepth=0.0072 | pivotToTipLen=1.186 | pivotLocalY=1.185 | effLenBefore=1.185 | effLenAfter=1.155
+[7] m03-pivot-shrink | t=2073.8ms | frame=299 | iter=1 | dirDelta=0 | penDepth=0.0049 | pivotToTipLen=1.17 | pivotLocalY=1.169 | effLenBefore=1.169 | effLenAfter=1.139
+[8] m03-collision | t=2080.1ms | obj=浅色木桌_桌面 | material=default | distance=1.24 | cause=tip
+[9] m03-contact | t=2080.3ms | frame=300 | dt=6 | contactForce=0.2677 | smoothedForce=0.1606 | hysteresis=0 | collisionType=tip | penetration=0.0082 | obj=浅色木桌_桌面 | effectiveLength=1.17 | isAgainstWall=true
+[10] m03-contact-hysteresis | t=2085.9ms | forceBeforeDecay=0.2677 | threshold=4
+[11] m03-contact-end | t=2104.2ms | forceAtEnd=0.0335 | smoothedForce=0.0201 | hysteresisFrames=4
+[12] m03-shaft-pivot-detected | t=2443.6ms | frame=360 | localY=1.2 | penDepth=0.0008 | obj=浅色木桌_桌面 | totalRadialHits=2
+[13] m03-shaft-pivot-detected | t=2443.7ms | frame=360 | localY=1.2 | penDepth=0.0008 | obj=浅色木桌_桌面 | totalRadialHits=2
+[14] m03-idle | t=2443.7ms | frame=360 | dt=6 | hysteresis=60 | contactForce=0
+[15] m03-shaft-pivot-detected | t=2625.2ms | frame=390 | localY=1.2 | penDepth=0.0002 | obj=浅色木桌_桌面 | totalRadialHits=2
+[16] m03-shaft-pivot-detected | t=2625.3ms | frame=390 | localY=1.2 | penDepth=0.0002 | obj=浅色木桌_桌面 | totalRadialHits=2
+[17] m03-shaft-pivot-detected | t=2807.1ms | frame=420 | localY=1.2 | penDepth=0.0016 | obj=浅色木桌_桌面 | totalRadialHits=2
+[18] m03-spring-deflect | t=2807.2ms | frame=420 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0016 | deflectAngle=0.1065 | damping=0.213
+[19] m03-idle | t=2807.3ms | frame=420 | dt=6 | hysteresis=120 | contactForce=0
+[20] m03-pivot-shrink | t=2970.9ms | frame=447 | iter=1 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.201 | pivotLocalY=1.2 | effLenBefore=1.2 | effLenAfter=1.17
+[21] m03-pivot-shrink | t=3007.2ms | frame=453 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.197 | pivotLocalY=1.196 | effLenBefore=1.196 | effLenAfter=1.166
+[22] m03-pivot-shrink | t=3037.8ms | frame=458 | iter=1 | dirDelta=0 | penDepth=0.0021 | pivotToTipLen=1.195 | pivotLocalY=1.194 | effLenBefore=1.194 | effLenAfter=1.164
+[23] m03-pivot-shrink | t=3061.8ms | frame=462 | iter=1 | dirDelta=0 | penDepth=0.0021 | pivotToTipLen=1.192 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[24] m03-pivot-shrink | t=3086.0ms | frame=466 | iter=1 | dirDelta=0 | penDepth=0.0029 | pivotToTipLen=1.192 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[25] m03-spring-deflect | t=3110.2ms | frame=470 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0038 | deflectAngle=0.116 | damping=0.232
+[26] m03-pivot-shrink | t=3110.3ms | frame=470 | iter=1 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.191 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[27] m03-pivot-shrink | t=3128.4ms | frame=473 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.187 | pivotLocalY=1.186 | effLenBefore=1.186 | effLenAfter=1.156
+[28] m03-pivot-shrink | t=3146.6ms | frame=476 | iter=1 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.186 | pivotLocalY=1.185 | effLenBefore=1.185 | effLenAfter=1.155
+[29] m03-pivot-shrink | t=3164.8ms | frame=479 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.186 | pivotLocalY=1.185 | effLenBefore=1.185 | effLenAfter=1.155
+[30] m03-idle | t=3170.9ms | frame=480 | dt=6 | hysteresis=180 | contactForce=0
+[31] m03-pivot-shrink | t=3182.9ms | frame=482 | iter=1 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[32] m03-pivot-shrink | t=3201.0ms | frame=485 | iter=1 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[33] m03-pivot-shrink | t=3219.3ms | frame=488 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[34] m03-pivot-shrink | t=3237.4ms | frame=491 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[35] m03-pivot-shrink | t=3255.6ms | frame=494 | iter=1 | dirDelta=0 | penDepth=0.0027 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[36] m03-pivot-shrink | t=3273.9ms | frame=497 | iter=1 | dirDelta=0 | penDepth=0.0035 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[37] m03-spring-deflect | t=3292.0ms | frame=500 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0054 | deflectAngle=0.1226 | damping=0.2452
+[38] m03-pivot-shrink | t=3292.1ms | frame=500 | iter=1 | dirDelta=0 | penDepth=0.0048 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[39] m03-pivot-shrink | t=3304.1ms | frame=502 | iter=1 | dirDelta=0 | penDepth=0.0019 | pivotToTipLen=1.179 | pivotLocalY=1.178 | effLenBefore=1.178 | effLenAfter=1.148
+[40] m03-pivot-shrink | t=3322.4ms | frame=505 | iter=1 | dirDelta=0 | penDepth=0.0054 | pivotToTipLen=1.183 | pivotLocalY=1.182 | effLenBefore=1.182 | effLenAfter=1.152
+[41] m03-pivot-shrink | t=3334.6ms | frame=507 | iter=1 | dirDelta=0 | penDepth=0.0027 | pivotToTipLen=1.177 | pivotLocalY=1.176 | effLenBefore=1.176 | effLenAfter=1.146
+[42] m03-pivot-shrink | t=3346.6ms | frame=509 | iter=1 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.175 | pivotLocalY=1.174 | effLenBefore=1.174 | effLenAfter=1.144
+[43] m03-pivot-shrink | t=3364.8ms | frame=512 | iter=1 | dirDelta=0 | penDepth=0.0052 | pivotToTipLen=1.182 | pivotLocalY=1.181 | effLenBefore=1.181 | effLenAfter=1.151
+[44] m03-pivot-shrink | t=3376.8ms | frame=514 | iter=1 | dirDelta=0 | penDepth=0.0027 | pivotToTipLen=1.177 | pivotLocalY=1.176 | effLenBefore=1.176 | effLenAfter=1.146
+[45] m03-pivot-shrink | t=3389.0ms | frame=516 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.174 | pivotLocalY=1.173 | effLenBefore=1.173 | effLenAfter=1.143
+[46] m03-pivot-shrink | t=3407.1ms | frame=519 | iter=1 | dirDelta=0 | penDepth=0.005 | pivotToTipLen=1.181 | pivotLocalY=1.181 | effLenBefore=1.181 | effLenAfter=1.151
+[47] m03-pivot-shrink | t=3419.4ms | frame=521 | iter=1 | dirDelta=0 | penDepth=0.0022 | pivotToTipLen=1.177 | pivotLocalY=1.176 | effLenBefore=1.176 | effLenAfter=1.146
+[48] m03-pivot-shrink | t=3437.5ms | frame=524 | iter=1 | dirDelta=0 | penDepth=0.005 | pivotToTipLen=1.182 | pivotLocalY=1.181 | effLenBefore=1.181 | effLenAfter=1.151
+[49] m03-pivot-shrink | t=3449.7ms | frame=526 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.177 | pivotLocalY=1.176 | effLenBefore=1.176 | effLenAfter=1.146
+[50] m03-pivot-shrink | t=3467.6ms | frame=529 | iter=1 | dirDelta=0 | penDepth=0.0045 | pivotToTipLen=1.182 | pivotLocalY=1.182 | effLenBefore=1.182 | effLenAfter=1.152
+[51] m03-pivot-shrink | t=3479.9ms | frame=531 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.177 | pivotLocalY=1.176 | effLenBefore=1.176 | effLenAfter=1.146
+[52] m03-pivot-shrink | t=3498.0ms | frame=534 | iter=1 | dirDelta=0 | penDepth=0.0039 | pivotToTipLen=1.182 | pivotLocalY=1.182 | effLenBefore=1.182 | effLenAfter=1.152
+[53] m03-pivot-shrink | t=3516.3ms | frame=537 | iter=1 | dirDelta=0 | penDepth=0.0045 | pivotToTipLen=1.184 | pivotLocalY=1.183 | effLenBefore=1.183 | effLenAfter=1.153
+[54] m03-shaft-pivot-detected | t=3534.3ms | frame=540 | localY=1.184 | penDepth=0.0048 | obj=浅色木桌_桌面 | totalRadialHits=2
+[55] m03-spring-deflect | t=3534.3ms | frame=540 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0048 | deflectAngle=0.1202 | damping=0.2403
+[56] m03-shaft-pivot-detected | t=3534.5ms | frame=540 | localY=1.184 | penDepth=0.0043 | obj=浅色木桌_桌面 | totalRadialHits=2
+[57] m03-pivot-shrink | t=3534.5ms | frame=540 | iter=1 | dirDelta=0 | penDepth=0.0043 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[58] m03-idle | t=3534.7ms | frame=540 | dt=6 | hysteresis=240 | contactForce=0
+[59] m03-pivot-shrink | t=3552.5ms | frame=543 | iter=1 | dirDelta=0 | penDepth=0.0037 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[60] m03-pivot-shrink | t=3570.7ms | frame=546 | iter=1 | dirDelta=0 | penDepth=0.003 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[61] m03-pivot-shrink | t=3588.9ms | frame=549 | iter=1 | dirDelta=0 | penDepth=0.0026 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[62] m03-pivot-shrink | t=3607.2ms | frame=552 | iter=1 | dirDelta=0 | penDepth=0.0023 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[63] m03-pivot-shrink | t=3625.4ms | frame=555 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[64] m03-pivot-shrink | t=3643.6ms | frame=558 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[65] m03-pivot-shrink | t=3661.9ms | frame=561 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.185 | pivotLocalY=1.184 | effLenBefore=1.184 | effLenAfter=1.154
+[66] m03-pivot-shrink | t=3686.0ms | frame=565 | iter=1 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.19 | pivotLocalY=1.189 | effLenBefore=1.189 | effLenAfter=1.159
+[67] m03-pivot-shrink | t=3704.3ms | frame=568 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.187 | pivotLocalY=1.186 | effLenBefore=1.186 | effLenAfter=1.156
+[68] m03-pivot-shrink | t=3728.5ms | frame=572 | iter=1 | dirDelta=0 | penDepth=0.0025 | pivotToTipLen=1.19 | pivotLocalY=1.189 | effLenBefore=1.189 | effLenAfter=1.159
+[69] m03-pivot-shrink | t=3752.6ms | frame=576 | iter=1 | dirDelta=0 | penDepth=0.0024 | pivotToTipLen=1.191 | pivotLocalY=1.19 | effLenBefore=1.19 | effLenAfter=1.16
+[70] m03-spring-deflect | t=3776.7ms | frame=580 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0028 | deflectAngle=0.1115 | damping=0.2229
+[71] m03-pivot-shrink | t=3776.8ms | frame=580 | iter=1 | dirDelta=0 | penDepth=0.0022 | pivotToTipLen=1.191 | pivotLocalY=1.19 | effLenBefore=1.19 | effLenAfter=1.16
+[72] m03-pivot-shrink | t=3801.0ms | frame=584 | iter=1 | dirDelta=0 | penDepth=0.0017 | pivotToTipLen=1.191 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[73] m03-pivot-shrink | t=3825.2ms | frame=588 | iter=1 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.192 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[74] m03-pivot-shrink | t=3849.5ms | frame=592 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.192 | pivotLocalY=1.191 | effLenBefore=1.191 | effLenAfter=1.161
+[75] m03-pivot-shrink | t=3879.8ms | frame=597 | iter=1 | dirDelta=0 | penDepth=0.0022 | pivotToTipLen=1.194 | pivotLocalY=1.193 | effLenBefore=1.193 | effLenAfter=1.163
+[76] m03-idle | t=3898.0ms | frame=600 | dt=6 | hysteresis=300 | contactForce=0
+[77] m03-pivot-shrink | t=3910.1ms | frame=602 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.195 | pivotLocalY=1.194 | effLenBefore=1.194 | effLenAfter=1.164
+[78] m03-pivot-shrink | t=3940.5ms | frame=607 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.195 | pivotLocalY=1.194 | effLenBefore=1.194 | effLenAfter=1.164
+[79] m03-pivot-shrink | t=3976.8ms | frame=613 | iter=1 | dirDelta=0 | penDepth=0.0017 | pivotToTipLen=1.197 | pivotLocalY=1.196 | effLenBefore=1.196 | effLenAfter=1.166
+[80] m03-pivot-shrink | t=4013.2ms | frame=619 | iter=1 | dirDelta=0 | penDepth=0.0016 | pivotToTipLen=1.197 | pivotLocalY=1.196 | effLenBefore=1.196 | effLenAfter=1.166
+[81] m03-pivot-shrink | t=4049.5ms | frame=625 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.197 | pivotLocalY=1.196 | effLenBefore=1.196 | effLenAfter=1.166
+[82] m03-shaft-pivot-detected | t=4079.6ms | frame=630 | localY=1.194 | penDepth=0.0014 | obj=浅色木桌_桌面 | totalRadialHits=2
+[83] m03-spring-deflect | t=4079.6ms | frame=630 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0014 | deflectAngle=0.1058 | damping=0.2115
+[84] m03-pivot-shrink | t=4092.1ms | frame=632 | iter=1 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.198 | pivotLocalY=1.197 | effLenBefore=1.197 | effLenAfter=1.167
+[85] m03-spring-deflect | t=4140.2ms | frame=640 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0016 | deflectAngle=0.1067 | damping=0.2134
+[86] m03-pivot-shrink | t=4140.3ms | frame=640 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.199 | pivotLocalY=1.198 | effLenBefore=1.198 | effLenAfter=1.168
+[87] m03-shaft-pivot-detected | t=4261.6ms | frame=660 | localY=1.2 | penDepth=0.0009 | obj=浅色木桌_桌面 | totalRadialHits=1
+[88] m03-shaft-pivot-detected | t=4261.7ms | frame=660 | localY=1.2 | penDepth=0.0009 | obj=浅色木桌_桌面 | totalRadialHits=1
+[89] m03-idle | t=4261.7ms | frame=660 | dt=6.2 | hysteresis=360 | contactForce=0
+[90] m03-spring-deflect | t=4322.2ms | frame=670 | recoveryT=0.478 | blockedBy=tip | penDepth=0.0049 | deflectAngle=0.1206 | damping=0.2412
+[91] m03-spring-deflect | t=4382.7ms | frame=680 | recoveryT=0.185 | blockedBy=tip | penDepth=0.0021 | deflectAngle=0.1089 | damping=0.2177
+[92] m03-collision | t=4461.8ms | obj=浅色木桌_桌面 | material=default | distance=1.24 | cause=tip
+[93] m03-contact-hysteresis | t=4467.5ms | forceBeforeDecay=0.0133 | threshold=4
+[94] m03-contact-end | t=4485.7ms | forceAtEnd=0.0017 | smoothedForce=0.001 | hysteresisFrames=4
+[95] m03-spring-deflect | t=4625.0ms | frame=720 | recoveryT=0.593 | blockedBy=tip | penDepth=0.0052 | deflectAngle=0.1217 | damping=0.2434
+[96] m03-idle | t=4625.2ms | frame=720 | dt=6 | hysteresis=27 | contactForce=0
+[97] m03-contact | t=4655.6ms | frame=725 | dt=5.9 | contactForce=0.0134 | smoothedForce=0.008 | hysteresis=0 | collisionType=tip | penetration=0.0004 | obj=浅色木桌_桌面 | effectiveLength=1.2 | isAgainstWall=true
+[98] m03-contact-hysteresis | t=4661.4ms | forceBeforeDecay=0.0134 | threshold=4
+[99] m03-contact-end | t=4679.7ms | forceAtEnd=0.0017 | smoothedForce=0.001 | hysteresisFrames=4
+[100] m03-collision | t=4813.5ms | obj=浅色木桌_桌面 | material=default | distance=1.24 | cause=tip
+[101] m03-contact-hysteresis | t=4819.3ms | forceBeforeDecay=0.0156 | threshold=4
+[102] m03-contact-end | t=4837.2ms | forceAtEnd=0.0019 | smoothedForce=0.0012 | hysteresisFrames=4
+[103] m03-idle | t=4988.9ms | frame=780 | dt=5.8 | hysteresis=29 | contactForce=0
+[104] m03-idle | t=5352.5ms | frame=840 | dt=6 | hysteresis=89 | contactForce=0
+[105] m03-idle | t=5716.2ms | frame=900 | dt=6.3 | hysteresis=149 | contactForce=0
+[106] m03-idle | t=6079.7ms | frame=960 | dt=6.1 | hysteresis=209 | contactForce=0
+[107] m03-idle | t=6443.3ms | frame=1020 | dt=6.1 | hysteresis=269 | contactForce=0
+[108] m03-idle | t=6807.1ms | frame=1080 | dt=6.1 | hysteresis=329 | contactForce=0
+[109] m03-idle | t=7170.4ms | frame=1140 | dt=6 | hysteresis=389 | contactForce=0
+[110] m03-idle | t=7534.1ms | frame=1200 | dt=6.1 | hysteresis=449 | contactForce=0
+[111] m03-idle | t=7900.0ms | frame=1260 | dt=6.2 | hysteresis=509 | contactForce=0
+[112] m03-collision | t=8233.1ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[113] m03-contact | t=8233.1ms | frame=1315 | dt=5.1 | contactForce=0.2349 | smoothedForce=0.141 | hysteresis=0 | collisionType=tip | penetration=0.0071 | obj=前墙 | effectiveLength=1.8 | isAgainstWall=true
+[114] m03-contact-hysteresis | t=8242.8ms | forceBeforeDecay=0.2349 | threshold=4
+[115] m03-contact-end | t=8258.1ms | forceAtEnd=0.0294 | smoothedForce=0.0176 | hysteresisFrames=4
+[116] m03-idle | t=8264.2ms | frame=1320 | dt=5.9 | hysteresis=5 | contactForce=0
+[117] m03-contact | t=8382.7ms | frame=1340 | dt=6.1 | contactForce=0.0221 | smoothedForce=0.0133 | hysteresis=0 | collisionType=tip | penetration=0.0006 | obj=前墙 | effectiveLength=1.8 | isAgainstWall=true
+[118] m03-contact-hysteresis | t=8388.7ms | forceBeforeDecay=0.0221 | threshold=4
+[119] m03-contact-end | t=8406.8ms | forceAtEnd=0.0028 | smoothedForce=0.0017 | hysteresisFrames=4
+[120] m03-spring-deflect | t=8564.4ms | frame=1370 | recoveryT=0.087 | blockedBy=tip | penDepth=0.0018 | deflectAngle=0.105 | damping=0.2101
+[121] m03-collision | t=8576.6ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[122] m03-contact-hysteresis | t=8582.5ms | forceBeforeDecay=0.0008 | threshold=4
+[123] m03-contact-end | t=8600.7ms | forceAtEnd=0.0001 | smoothedForce=0.0001 | hysteresisFrames=4
+[124] m03-idle | t=8625.1ms | frame=1380 | dt=6.2 | hysteresis=8 | contactForce=0
+[125] m03-contact | t=8715.9ms | frame=1395 | dt=6 | contactForce=0.0239 | smoothedForce=0.0143 | hysteresis=0 | collisionType=tip | penetration=0.0007 | obj=前墙 | effectiveLength=1.8 | isAgainstWall=true
+[126] m03-contact-hysteresis | t=8722.0ms | forceBeforeDecay=0.0239 | threshold=4
+[127] m03-contact-end | t=8740.2ms | forceAtEnd=0.003 | smoothedForce=0.0018 | hysteresisFrames=4
+[128] m03-pivot-shrink | t=8831.2ms | frame=1414 | iter=1 | dirDelta=0 | penDepth=0.0031 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[129] m03-collision | t=8837.5ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[130] m03-contact | t=8837.6ms | frame=1415 | dt=6.2 | contactForce=0.0846 | smoothedForce=0.0508 | hysteresis=0 | collisionType=tip | penetration=0.0024 | obj=前墙 | effectiveLength=1.785 | isAgainstWall=true
+[131] m03-contact-hysteresis | t=8843.2ms | forceBeforeDecay=0.0846 | threshold=4
+[132] m03-contact-end | t=8861.3ms | forceAtEnd=0.0106 | smoothedForce=0.0063 | hysteresisFrames=4
+[133] m03-shaft-pivot-detected | t=8988.6ms | frame=1440 | localY=1.8 | penDepth=0.0034 | obj=前墙 | totalRadialHits=1
+[134] m03-spring-deflect | t=8988.6ms | frame=1440 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0034 | deflectAngle=0.1095 | damping=0.219
+[135] m03-shaft-pivot-detected | t=8988.7ms | frame=1440 | localY=1.8 | penDepth=0.0023 | obj=前墙 | totalRadialHits=1
+[136] m03-pivot-shrink | t=8988.7ms | frame=1440 | iter=1 | dirDelta=0 | penDepth=0.0023 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[137] m03-idle | t=8989.0ms | frame=1440 | dt=6.1 | hysteresis=25 | contactForce=0
+[138] m03-contact-hysteresis | t=9006.8ms | forceBeforeDecay=0.0272 | threshold=4
+[139] m03-contact-end | t=9025.0ms | forceAtEnd=0.0034 | smoothedForce=0.002 | hysteresisFrames=4
+[140] m03-spring-deflect | t=9110.0ms | frame=1460 | recoveryT=0.233 | blockedBy=tip | penDepth=0.0138 | deflectAngle=0.1383 | damping=0.2767
+[141] m03-pivot-shrink | t=9152.5ms | frame=1467 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[142] m03-spring-deflect | t=9170.4ms | frame=1470 | recoveryT=0.05 | blockedBy=tip | penDepth=0.0016 | deflectAngle=0.1044 | damping=0.2089
+[143] m03-collision | t=9176.7ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[144] m03-contact-hysteresis | t=9182.5ms | forceBeforeDecay=0.0034 | threshold=4
+[145] m03-contact-end | t=9200.7ms | forceAtEnd=0.0004 | smoothedForce=0.0003 | hysteresisFrames=4
+[146] m03-pivot-shrink | t=9340.3ms | frame=1498 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[147] m03-idle | t=9352.5ms | frame=1500 | dt=6 | hysteresis=29 | contactForce=0
+[148] m03-pivot-shrink | t=9370.9ms | frame=1503 | iter=1 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.796 | pivotLocalY=1.795 | effLenBefore=1.795 | effLenAfter=1.765
+[149] m03-contact-hysteresis | t=9382.6ms | forceBeforeDecay=0.0183 | threshold=4
+[150] m03-contact-end | t=9400.8ms | forceAtEnd=0.0023 | smoothedForce=0.0014 | hysteresisFrames=4
+[151] m03-shaft-pivot-detected | t=9534.2ms | frame=1530 | localY=1.8 | penDepth=0.0005 | obj=前墙 | totalRadialHits=1
+[152] m03-shaft-pivot-detected | t=9534.3ms | frame=1530 | localY=1.8 | penDepth=0.0005 | obj=前墙 | totalRadialHits=1
+[153] m03-pivot-shrink | t=9564.6ms | frame=1535 | iter=1 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[154] m03-pivot-shrink | t=9601.0ms | frame=1541 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.797 | pivotLocalY=1.796 | effLenBefore=1.796 | effLenAfter=1.766
+[155] m03-pivot-shrink | t=9631.1ms | frame=1546 | iter=1 | dirDelta=0 | penDepth=0.003 | pivotToTipLen=1.795 | pivotLocalY=1.794 | effLenBefore=1.794 | effLenAfter=1.764
+[156] m03-spring-deflect | t=9655.3ms | frame=1550 | recoveryT=0.05 | blockedBy=tip | penDepth=0.0045 | deflectAngle=0.1126 | damping=0.2251
+[157] m03-collision | t=9655.6ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[158] m03-contact | t=9655.6ms | frame=1550 | dt=6.1 | contactForce=0.0276 | smoothedForce=0.0166 | hysteresis=0 | collisionType=tip | penetration=0.0008 | obj=前墙 | effectiveLength=1.794 | isAgainstWall=true
+[159] m03-contact-hysteresis | t=9661.3ms | forceBeforeDecay=0.0276 | threshold=4
+[160] m03-contact-end | t=9680.1ms | forceAtEnd=0.0035 | smoothedForce=0.0021 | hysteresisFrames=4
+[161] m03-idle | t=9716.2ms | frame=1560 | dt=6 | hysteresis=10 | contactForce=0
+[162] m03-spring-deflect | t=9776.6ms | frame=1570 | recoveryT=0.12 | blockedBy=shaft | penDepth=0.0011 | deflectAngle=0.103 | damping=0.2059
+[163] m03-pivot-shrink | t=9825.0ms | frame=1578 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[164] m03-pivot-shrink | t=9855.5ms | frame=1583 | iter=1 | dirDelta=0 | penDepth=0.0029 | pivotToTipLen=1.796 | pivotLocalY=1.795 | effLenBefore=1.795 | effLenAfter=1.765
+[165] m03-pivot-shrink | t=9879.8ms | frame=1587 | iter=1 | dirDelta=0 | penDepth=0.0037 | pivotToTipLen=1.792 | pivotLocalY=1.792 | effLenBefore=1.792 | effLenAfter=1.762
+[166] m03-contact-hysteresis | t=9891.8ms | forceBeforeDecay=0.025 | threshold=4
+[167] m03-contact-end | t=9910.0ms | forceAtEnd=0.0031 | smoothedForce=0.0019 | hysteresisFrames=4
+[168] m03-pivot-shrink | t=10043.3ms | frame=1614 | iter=1 | dirDelta=0 | penDepth=0.002 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[169] m03-pivot-shrink | t=10067.6ms | frame=1618 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.793 | pivotLocalY=1.793 | effLenBefore=1.793 | effLenAfter=1.763
+[170] m03-idle | t=10079.7ms | frame=1620 | dt=6.1 | hysteresis=32 | contactForce=0
+[171] m03-pivot-shrink | t=10091.8ms | frame=1622 | iter=1 | dirDelta=0 | penDepth=0.0041 | pivotToTipLen=1.792 | pivotLocalY=1.791 | effLenBefore=1.791 | effLenAfter=1.761
+[172] m03-collision | t=10110.2ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[173] m03-contact | t=10110.3ms | frame=1625 | dt=5.9 | contactForce=0.0164 | smoothedForce=0.0099 | hysteresis=0 | collisionType=tip | penetration=0.0005 | obj=前墙 | effectiveLength=1.791 | isAgainstWall=true
+[174] m03-contact-hysteresis | t=10116.1ms | forceBeforeDecay=0.0164 | threshold=4
+[175] m03-contact-end | t=10134.0ms | forceAtEnd=0.0021 | smoothedForce=0.0012 | hysteresisFrames=4
+[176] m03-shaft-pivot-detected | t=10443.3ms | frame=1680 | localY=1.8 | penDepth=0.001 | obj=前墙 | totalRadialHits=1
+[177] m03-shaft-pivot-detected | t=10443.4ms | frame=1680 | localY=1.8 | penDepth=0.001 | obj=前墙 | totalRadialHits=1
+[178] m03-idle | t=10443.4ms | frame=1680 | dt=6.2 | hysteresis=55 | contactForce=0
+[179] m03-shaft-pivot-detected | t=10624.8ms | frame=1710 | localY=1.8 | penDepth=0.0067 | obj=前墙 | totalRadialHits=2
+[180] m03-spring-deflect | t=10624.8ms | frame=1710 | recoveryT=0.183 | blockedBy=shaft | penDepth=0.0067 | deflectAngle=0.1186 | damping=0.2372
+[181] m03-spring-deflect | t=10746.2ms | frame=1730 | recoveryT=0.225 | blockedBy=shaft | penDepth=0.003 | deflectAngle=0.1084 | damping=0.2168
+[182] m03-idle | t=10807.0ms | frame=1740 | dt=6.2 | hysteresis=115 | contactForce=0
+[183] m03-collision | t=10934.1ms | obj=前墙 | material=wall | distance=1.84 | cause=tip
+[184] m03-contact-hysteresis | t=10940.1ms | forceBeforeDecay=0.0112 | threshold=4
+[185] m03-contact-end | t=10958.2ms | forceAtEnd=0.0014 | smoothedForce=0.0008 | hysteresisFrames=4
+[186] m03-idle | t=11170.3ms | frame=1800 | dt=6.1 | hysteresis=39 | contactForce=0
+[187] m03-idle | t=11534.0ms | frame=1860 | dt=6 | hysteresis=99 | contactForce=0
+[188] m03-collision | t=11546.1ms | obj=前墙 | material=wall | distance=1.81 | cause=tip
+[189] m03-contact-hysteresis | t=11552.4ms | forceBeforeDecay=0.8611 | threshold=4
+[190] m03-contact-resume | t=11558.2ms | type=tip | hysteresisFrames=1 | force=0.6721
+[191] m03-contact-resume-shrink | t=11558.2ms | frame=1864 | penetration=0.0237 | shrinkTarget=1.721 | effLenAfter=1.761
+[192] m03-contact-hysteresis | t=11564.6ms | forceBeforeDecay=0.6721 | threshold=4
+[193] m03-contact-resume-shrink | t=11570.5ms | frame=1866 | penetration=0.01 | shrinkTarget=1.735 | effLenAfter=1.758
+[194] m03-contact-hysteresis | t=11576.6ms | forceBeforeDecay=0.321 | threshold=4
+[195] m03-contact-resume-shrink | t=11588.5ms | frame=1869 | penetration=0.0285 | shrinkTarget=1.717 | effLenAfter=1.751
+[196] m03-contact-hysteresis | t=11594.5ms | forceBeforeDecay=0.776 | threshold=4
+[197] m03-contact-hysteresis | t=11606.9ms | forceBeforeDecay=0.0241 | threshold=4
+[198] m03-contact-resume-shrink | t=11618.9ms | frame=1874 | penetration=0.0075 | shrinkTarget=1.738 | effLenAfter=1.765
+[199] m03-contact-hysteresis | t=11625.1ms | forceBeforeDecay=0.2472 | threshold=4
+[200] m03-contact-resume-shrink | t=11637.1ms | frame=1877 | penetration=0.0119 | shrinkTarget=1.733 | effLenAfter=1.761
+[201] m03-contact-hysteresis | t=11643.0ms | forceBeforeDecay=0.3748 | threshold=4
+[202] m03-contact-resume-shrink | t=11655.4ms | frame=1880 | penetration=0.0167 | shrinkTarget=1.728 | effLenAfter=1.757
+[203] m03-contact | t=11655.4ms | frame=1880 | dt=6.1 | contactForce=0.5044 | smoothedForce=0.3267 | hysteresis=0 | collisionType=tip | penetration=0.0167 | obj=前墙 | effectiveLength=1.757 | isAgainstWall=true
+[204] m03-contact-hysteresis | t=11661.6ms | forceBeforeDecay=0.5044 | threshold=4
+[205] m03-contact-resume-shrink | t=11673.6ms | frame=1883 | penetration=0.0134 | shrinkTarget=1.732 | effLenAfter=1.758
+[206] m03-contact-hysteresis | t=11679.6ms | forceBeforeDecay=0.4168 | threshold=4
+[207] m03-contact-hysteresis | t=11697.7ms | forceBeforeDecay=0.1391 | threshold=4
+[208] m03-pivot-shrink | t=11709.8ms | frame=1889 | iter=1 | dirDelta=0 | penDepth=0.0248 | pivotToTipLen=1.793 | pivotLocalY=1.793 | effLenBefore=1.793 | effLenAfter=1.763
+[209] m03-pivot-shrink | t=11709.9ms | frame=1889 | iter=2 | dirDelta=0 | penDepth=0.0139 | pivotToTipLen=1.763 | pivotLocalY=1.763 | effLenBefore=1.763 | effLenAfter=1.733
+[210] m03-collision | t=11710.1ms | obj=前墙 | material=wall | distance=1.73 | cause=slide
+[211] m03-contact | t=11716.0ms | frame=1890 | dt=5.9 | contactForce=0.7684 | smoothedForce=0.4911 | hysteresis=0 | collisionType=tip | penetration=0.0281 | obj=前墙 | effectiveLength=1.76 | isAgainstWall=true
+[212] m03-contact-hysteresis | t=11722.0ms | forceBeforeDecay=0.7684 | threshold=4
+[213] m03-pivot-shrink | t=11728.1ms | frame=1892 | iter=1 | dirDelta=0 | penDepth=0.0163 | pivotToTipLen=1.772 | pivotLocalY=1.772 | effLenBefore=1.772 | effLenAfter=1.742
+[214] m03-pivot-shrink | t=11728.2ms | frame=1892 | iter=2 | dirDelta=0 | penDepth=0.0072 | pivotToTipLen=1.743 | pivotLocalY=1.742 | effLenBefore=1.742 | effLenAfter=1.712
+[215] m03-contact-resume-shrink | t=11734.0ms | frame=1893 | penetration=0.0357 | shrinkTarget=1.709 | effLenAfter=1.733
+[216] m03-contact-hysteresis | t=11740.2ms | forceBeforeDecay=0.92 | threshold=4
+[217] m03-pivot-shrink | t=11746.0ms | frame=1895 | iter=1 | dirDelta=0 | penDepth=0.0094 | pivotToTipLen=1.754 | pivotLocalY=1.753 | effLenBefore=1.753 | effLenAfter=1.723
+[218] m03-pivot-shrink | t=11746.2ms | frame=1895 | iter=2 | dirDelta=0 | penDepth=0.0019 | pivotToTipLen=1.724 | pivotLocalY=1.723 | effLenBefore=1.723 | effLenAfter=1.693
+[219] m03-contact-resume-shrink | t=11752.2ms | frame=1896 | penetration=0.0425 | shrinkTarget=1.703 | effLenAfter=1.725
+[220] m03-contact-hysteresis | t=11758.2ms | forceBeforeDecay=1 | threshold=4
+[221] m03-pivot-shrink | t=11764.4ms | frame=1898 | iter=1 | dirDelta=0 | penDepth=0.0035 | pivotToTipLen=1.748 | pivotLocalY=1.748 | effLenBefore=1.748 | effLenAfter=1.718
+[222] m03-pivot-shrink | t=11770.5ms | frame=1899 | iter=1 | dirDelta=0 | penDepth=0.0025 | pivotToTipLen=1.743 | pivotLocalY=1.742 | effLenBefore=1.742 | effLenAfter=1.712
+[223] m03-pivot-shrink | t=11776.3ms | frame=1900 | iter=1 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.739 | pivotLocalY=1.739 | effLenBefore=1.739 | effLenAfter=1.709
+[224] m03-contact-end | t=11776.5ms | forceAtEnd=0.125 | smoothedForce=0.0825 | hysteresisFrames=4
+[225] m03-pivot-shrink | t=11788.6ms | frame=1902 | iter=1 | dirDelta=0 | penDepth=0.0036 | pivotToTipLen=1.756 | pivotLocalY=1.755 | effLenBefore=1.755 | effLenAfter=1.725
+[226] m03-pivot-shrink | t=11794.7ms | frame=1903 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.748 | pivotLocalY=1.748 | effLenBefore=1.748 | effLenAfter=1.718
+[227] m03-pivot-shrink | t=11806.9ms | frame=1905 | iter=1 | dirDelta=0 | penDepth=0.0019 | pivotToTipLen=1.76 | pivotLocalY=1.76 | effLenBefore=1.76 | effLenAfter=1.73
+[228] m03-pivot-shrink | t=11818.9ms | frame=1907 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.766 | pivotLocalY=1.766 | effLenBefore=1.766 | effLenAfter=1.736
+[229] m03-spring-deflect | t=11837.1ms | frame=1910 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0025 | deflectAngle=0.1069 | damping=0.2137
+[230] m03-pivot-shrink | t=11837.2ms | frame=1910 | iter=1 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.779 | pivotLocalY=1.778 | effLenBefore=1.778 | effLenAfter=1.748
+[231] m03-idle | t=11897.8ms | frame=1920 | dt=6.1 | hysteresis=24 | contactForce=0
+[232] m03-spring-deflect | t=11958.1ms | frame=1930 | recoveryT=0.051 | blockedBy=shaft | penDepth=0.003 | deflectAngle=0.1083 | damping=0.2166
+[233] m03-shaft-pivot-detected | t=12079.4ms | frame=1950 | localY=1.8 | penDepth=0.0007 | obj=前墙 | totalRadialHits=1
+[234] m03-shaft-pivot-detected | t=12079.5ms | frame=1950 | localY=1.8 | penDepth=0.0007 | obj=前墙 | totalRadialHits=1
+[235] m03-spring-deflect | t=12200.7ms | frame=1970 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.001 | deflectAngle=0.1029 | damping=0.2058
+[236] m03-pivot-shrink | t=12237.1ms | frame=1976 | iter=1 | dirDelta=0 | penDepth=0.0236 | pivotToTipLen=1.8 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[237] m03-pivot-shrink | t=12237.2ms | frame=1976 | iter=2 | dirDelta=0 | penDepth=0.0175 | pivotToTipLen=1.77 | pivotLocalY=1.77 | effLenBefore=1.77 | effLenAfter=1.74
+[238] m03-collision | t=12237.3ms | obj=前墙 | material=wall | distance=1.74 | cause=slide
+[239] m03-collision | t=12243.0ms | obj=前墙 | material=wall | distance=1.81 | cause=tip
+[240] m03-contact-hysteresis | t=12249.3ms | forceBeforeDecay=0.9926 | threshold=4
+[241] m03-idle | t=12261.4ms | frame=1980 | dt=6.3 | hysteresis=3 | contactForce=0.1241
+[242] m03-contact-end | t=12267.3ms | forceAtEnd=0.1241 | smoothedForce=0.0853 | hysteresisFrames=4
+[243] m03-shaft-pivot-detected | t=12443.1ms | frame=2010 | localY=1.8 | penDepth=0 | obj=前墙 | totalRadialHits=1
+[244] m03-shaft-pivot-detected | t=12443.2ms | frame=2010 | localY=1.8 | penDepth=0 | obj=前墙 | totalRadialHits=1
+[245] m03-idle | t=12625.0ms | frame=2040 | dt=5.9 | hysteresis=63 | contactForce=0
+[246] m03-idle | t=12988.6ms | frame=2100 | dt=6 | hysteresis=123 | contactForce=0
+[247] m03-idle | t=13352.4ms | frame=2160 | dt=6.2 | hysteresis=183 | contactForce=0
+[248] m03-collision | t=13449.2ms | obj=左墙 | material=wall | distance=1.81 | cause=tip
+[249] m03-contact | t=13473.5ms | frame=2180 | dt=6.2 | contactForce=0.128 | smoothedForce=0.4211 | hysteresis=0 | collisionType=tip | penetration=0.0037 | obj=左墙 | effectiveLength=1.8 | isAgainstWall=true
+[250] m03-contact-hysteresis | t=13479.6ms | forceBeforeDecay=0.128 | threshold=4
+[251] m03-contact-end | t=13497.8ms | forceAtEnd=0.016 | smoothedForce=0.0526 | hysteresisFrames=4
+[252] m03-idle | t=13715.9ms | frame=2220 | dt=6 | hysteresis=40 | contactForce=0
+[253] m03-idle | t=14079.7ms | frame=2280 | dt=6.1 | hysteresis=100 | contactForce=0
+[254] m03-idle | t=14443.1ms | frame=2340 | dt=6 | hysteresis=160 | contactForce=0
+[255] m03-collision | t=14588.4ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[256] m03-contact-hysteresis | t=14594.5ms | forceBeforeDecay=0.1856 | threshold=4
+[257] m03-contact-end | t=14612.6ms | forceAtEnd=0.0232 | smoothedForce=0.0139 | hysteresisFrames=4
+[258] m03-contact-hysteresis | t=14746.0ms | forceBeforeDecay=0.0083 | threshold=4
+[259] m03-contact-end | t=14764.1ms | forceAtEnd=0.001 | smoothedForce=0.0006 | hysteresisFrames=4
+[260] m03-contact-hysteresis | t=14806.8ms | forceBeforeDecay=0.0189 | threshold=4
+[261] m03-idle | t=14806.8ms | frame=2400 | dt=6.1 | hysteresis=1 | contactForce=0.0095
+[262] m03-contact-end | t=14824.8ms | forceAtEnd=0.0024 | smoothedForce=0.0014 | hysteresisFrames=4
+[263] m03-contact | t=14837.1ms | frame=2405 | dt=6.2 | contactForce=0.234 | smoothedForce=0.1404 | hysteresis=0 | collisionType=tip | penetration=0.007 | obj=地面 | effectiveLength=1.8 | isAgainstWall=true
+[264] m03-contact-hysteresis | t=14842.9ms | forceBeforeDecay=0.234 | threshold=4
+[265] m03-contact-end | t=14861.1ms | forceAtEnd=0.0292 | smoothedForce=0.0176 | hysteresisFrames=4
+[266] m03-idle | t=15170.2ms | frame=2460 | dt=6.1 | hysteresis=55 | contactForce=0
+[267] m03-collision | t=15509.7ms | obj=棕色椅子_靠背 | material=default | distance=1.57 | cause=slide
+[268] m03-pivot-deep-shrink | t=15522.0ms | frame=2518 | penDepth=0.0172 | localY=1.575 | effLenBefore=1.8 | effLenAfter=1.575 | obj=棕色椅子_靠背
+[269] m03-pivot-shrink | t=15527.9ms | frame=2519 | iter=1 | dirDelta=0 | penDepth=0.0219 | pivotToTipLen=1.575 | pivotLocalY=1.575 | effLenBefore=1.575 | effLenAfter=1.545
+[270] m03-contact-hysteresis | t=15528.1ms | forceBeforeDecay=0.5155 | threshold=4
+[271] m03-idle | t=15534.0ms | frame=2520 | dt=6.1 | hysteresis=2 | contactForce=0.1289
+[272] m03-contact-end | t=15546.2ms | forceAtEnd=0.0644 | smoothedForce=0.0472 | hysteresisFrames=4
+[273] m03-pivot-deep-shrink | t=15570.6ms | frame=2526 | penDepth=0.0474 | localY=1.557 | effLenBefore=1.779 | effLenAfter=1.557 | obj=棕色椅子_靠背
+[274] m03-contact-hysteresis | t=15576.4ms | forceBeforeDecay=1 | threshold=4
+[275] m03-contact-end | t=15594.6ms | forceAtEnd=0.125 | smoothedForce=0.075 | hysteresisFrames=4
+[276] m03-pivot-shrink | t=15800.6ms | frame=2564 | iter=1 | dirDelta=0 | penDepth=0.0134 | pivotToTipLen=1.8 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[277] m03-collision | t=15813.0ms | obj=棕色椅子_靠背 | material=default | distance=1.75 | cause=tip
+[278] m03-contact-hysteresis | t=15824.9ms | forceBeforeDecay=0.2805 | threshold=4
+[279] m03-pivot-shrink | t=15837.2ms | frame=2570 | iter=1 | dirDelta=0 | penDepth=0.0379 | pivotToTipLen=1.734 | pivotLocalY=1.734 | effLenBefore=1.734 | effLenAfter=1.704
+[280] m03-pivot-shrink | t=15842.9ms | frame=2571 | iter=1 | dirDelta=0 | penDepth=0.0347 | pivotToTipLen=1.733 | pivotLocalY=1.733 | effLenBefore=1.733 | effLenAfter=1.703
+[281] m03-contact-end | t=15843.0ms | forceAtEnd=0.0351 | smoothedForce=0.021 | hysteresisFrames=4
+[282] m03-pivot-shrink | t=15849.4ms | frame=2572 | iter=1 | dirDelta=0 | penDepth=0.0329 | pivotToTipLen=1.732 | pivotLocalY=1.732 | effLenBefore=1.732 | effLenAfter=1.702
+[283] m03-pivot-shrink | t=15855.3ms | frame=2573 | iter=1 | dirDelta=0 | penDepth=0.0299 | pivotToTipLen=1.731 | pivotLocalY=1.731 | effLenBefore=1.731 | effLenAfter=1.701
+[284] m03-pivot-shrink | t=15861.5ms | frame=2574 | iter=1 | dirDelta=0 | penDepth=0.0275 | pivotToTipLen=1.731 | pivotLocalY=1.731 | effLenBefore=1.731 | effLenAfter=1.701
+[285] m03-pivot-shrink | t=15867.4ms | frame=2575 | iter=1 | dirDelta=0 | penDepth=0.0262 | pivotToTipLen=1.731 | pivotLocalY=1.731 | effLenBefore=1.731 | effLenAfter=1.701
+[286] m03-collision | t=15873.4ms | obj=棕色椅子_座面 | material=default | distance=1.51 | cause=slide
+[287] m03-pivot-deep-shrink | t=15873.4ms | frame=2576 | penDepth=0.0159 | localY=1.514 | effLenBefore=1.73 | effLenAfter=1.514 | obj=棕色椅子_座面
+[288] m03-contact-hysteresis | t=15885.3ms | forceBeforeDecay=1 | threshold=4
+[289] m03-shaft-pivot-detected | t=15897.7ms | frame=2580 | localY=1.651 | penDepth=0.0175 | obj=棕色椅子_座面 | totalRadialHits=2
+[290] m03-pivot-shrink | t=15897.7ms | frame=2580 | iter=1 | dirDelta=0 | penDepth=0.0175 | pivotToTipLen=1.652 | pivotLocalY=1.651 | effLenBefore=1.651 | effLenAfter=1.621
+[291] m03-idle | t=15898.2ms | frame=2580 | dt=6.1 | hysteresis=3 | contactForce=0.125
+[292] m03-pivot-shrink | t=15903.7ms | frame=2581 | iter=1 | dirDelta=0 | penDepth=0.0326 | pivotToTipLen=1.675 | pivotLocalY=1.675 | effLenBefore=1.675 | effLenAfter=1.645
+[293] m03-pivot-shrink | t=15903.8ms | frame=2581 | iter=2 | dirDelta=0 | penDepth=0.013 | pivotToTipLen=1.645 | pivotLocalY=1.645 | effLenBefore=1.645 | effLenAfter=1.615
+[294] m03-contact-end | t=15904.0ms | forceAtEnd=0.125 | smoothedForce=0.075 | hysteresisFrames=4
+[295] m03-pivot-shrink | t=15909.9ms | frame=2582 | iter=1 | dirDelta=0 | penDepth=0.0289 | pivotToTipLen=1.671 | pivotLocalY=1.67 | effLenBefore=1.67 | effLenAfter=1.64
+[296] m03-pivot-shrink | t=15910.0ms | frame=2582 | iter=2 | dirDelta=0 | penDepth=0.0093 | pivotToTipLen=1.641 | pivotLocalY=1.64 | effLenBefore=1.64 | effLenAfter=1.61
+[297] m03-pivot-shrink | t=15916.0ms | frame=2583 | iter=1 | dirDelta=0 | penDepth=0.0261 | pivotToTipLen=1.667 | pivotLocalY=1.667 | effLenBefore=1.667 | effLenAfter=1.637
+[298] m03-pivot-shrink | t=15916.2ms | frame=2583 | iter=2 | dirDelta=0 | penDepth=0.0065 | pivotToTipLen=1.638 | pivotLocalY=1.637 | effLenBefore=1.637 | effLenAfter=1.607
+[299] m03-pivot-shrink | t=15921.9ms | frame=2584 | iter=1 | dirDelta=0 | penDepth=0.0234 | pivotToTipLen=1.665 | pivotLocalY=1.665 | effLenBefore=1.665 | effLenAfter=1.635
+[300] m03-pivot-shrink | t=15922.1ms | frame=2584 | iter=2 | dirDelta=0 | penDepth=0.0039 | pivotToTipLen=1.636 | pivotLocalY=1.635 | effLenBefore=1.635 | effLenAfter=1.605
+[301] m03-pivot-shrink | t=15927.9ms | frame=2585 | iter=1 | dirDelta=0 | penDepth=0.022 | pivotToTipLen=1.664 | pivotLocalY=1.664 | effLenBefore=1.664 | effLenAfter=1.634
+[302] m03-pivot-shrink | t=15928.0ms | frame=2585 | iter=2 | dirDelta=0 | penDepth=0.0024 | pivotToTipLen=1.634 | pivotLocalY=1.634 | effLenBefore=1.634 | effLenAfter=1.604
+[303] m03-pivot-shrink | t=15934.1ms | frame=2586 | iter=1 | dirDelta=0 | penDepth=0.0207 | pivotToTipLen=1.663 | pivotLocalY=1.663 | effLenBefore=1.663 | effLenAfter=1.633
+[304] m03-pivot-shrink | t=15934.3ms | frame=2586 | iter=2 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.633 | pivotLocalY=1.633 | effLenBefore=1.633 | effLenAfter=1.603
+[305] m03-pivot-shrink | t=15940.1ms | frame=2587 | iter=1 | dirDelta=0 | penDepth=0.0198 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[306] m03-pivot-shrink | t=15946.1ms | frame=2588 | iter=1 | dirDelta=0 | penDepth=0.0324 | pivotToTipLen=1.682 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[307] m03-pivot-shrink | t=15946.3ms | frame=2588 | iter=2 | dirDelta=0 | penDepth=0.0129 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[308] m03-pivot-shrink | t=15952.3ms | frame=2589 | iter=1 | dirDelta=0 | penDepth=0.0276 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[309] m03-pivot-shrink | t=15952.4ms | frame=2589 | iter=2 | dirDelta=0 | penDepth=0.0081 | pivotToTipLen=1.646 | pivotLocalY=1.646 | effLenBefore=1.646 | effLenAfter=1.616
+[310] m03-spring-deflect | t=15958.0ms | frame=2590 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.025 | deflectAngle=0.1695 | damping=0.3389
+[311] m03-pivot-shrink | t=15958.3ms | frame=2590 | iter=1 | dirDelta=0 | penDepth=0.0241 | pivotToTipLen=1.671 | pivotLocalY=1.671 | effLenBefore=1.671 | effLenAfter=1.641
+[312] m03-pivot-shrink | t=15958.4ms | frame=2590 | iter=2 | dirDelta=0 | penDepth=0.0046 | pivotToTipLen=1.642 | pivotLocalY=1.641 | effLenBefore=1.641 | effLenAfter=1.611
+[313] m03-pivot-shrink | t=15964.3ms | frame=2591 | iter=1 | dirDelta=0 | penDepth=0.0215 | pivotToTipLen=1.668 | pivotLocalY=1.668 | effLenBefore=1.668 | effLenAfter=1.638
+[314] m03-pivot-shrink | t=15964.4ms | frame=2591 | iter=2 | dirDelta=0 | penDepth=0.002 | pivotToTipLen=1.638 | pivotLocalY=1.638 | effLenBefore=1.638 | effLenAfter=1.608
+[315] m03-pivot-shrink | t=15970.4ms | frame=2592 | iter=1 | dirDelta=0 | penDepth=0.0195 | pivotToTipLen=1.666 | pivotLocalY=1.665 | effLenBefore=1.665 | effLenAfter=1.635
+[316] m03-pivot-shrink | t=15976.4ms | frame=2593 | iter=1 | dirDelta=0 | penDepth=0.0315 | pivotToTipLen=1.685 | pivotLocalY=1.685 | effLenBefore=1.685 | effLenAfter=1.655
+[317] m03-pivot-shrink | t=15976.5ms | frame=2593 | iter=2 | dirDelta=0 | penDepth=0.0121 | pivotToTipLen=1.655 | pivotLocalY=1.655 | effLenBefore=1.655 | effLenAfter=1.625
+[318] m03-pivot-shrink | t=15982.5ms | frame=2594 | iter=1 | dirDelta=0 | penDepth=0.0262 | pivotToTipLen=1.677 | pivotLocalY=1.677 | effLenBefore=1.677 | effLenAfter=1.647
+[319] m03-pivot-shrink | t=15982.7ms | frame=2594 | iter=2 | dirDelta=0 | penDepth=0.0068 | pivotToTipLen=1.648 | pivotLocalY=1.647 | effLenBefore=1.647 | effLenAfter=1.617
+[320] m03-pivot-shrink | t=15988.7ms | frame=2595 | iter=1 | dirDelta=0 | penDepth=0.0223 | pivotToTipLen=1.672 | pivotLocalY=1.672 | effLenBefore=1.672 | effLenAfter=1.642
+[321] m03-pivot-shrink | t=15988.8ms | frame=2595 | iter=2 | dirDelta=0 | penDepth=0.0029 | pivotToTipLen=1.643 | pivotLocalY=1.642 | effLenBefore=1.642 | effLenAfter=1.612
+[322] m03-pivot-shrink | t=15994.7ms | frame=2596 | iter=1 | dirDelta=0 | penDepth=0.0195 | pivotToTipLen=1.669 | pivotLocalY=1.668 | effLenBefore=1.668 | effLenAfter=1.638
+[323] m03-pivot-shrink | t=16001.2ms | frame=2597 | iter=1 | dirDelta=0 | penDepth=0.031 | pivotToTipLen=1.687 | pivotLocalY=1.687 | effLenBefore=1.687 | effLenAfter=1.657
+[324] m03-pivot-shrink | t=16001.3ms | frame=2597 | iter=2 | dirDelta=0 | penDepth=0.0117 | pivotToTipLen=1.657 | pivotLocalY=1.657 | effLenBefore=1.657 | effLenAfter=1.627
+[325] m03-pivot-shrink | t=16007.0ms | frame=2598 | iter=1 | dirDelta=0 | penDepth=0.0258 | pivotToTipLen=1.679 | pivotLocalY=1.679 | effLenBefore=1.679 | effLenAfter=1.649
+[326] m03-pivot-shrink | t=16007.2ms | frame=2598 | iter=2 | dirDelta=0 | penDepth=0.0065 | pivotToTipLen=1.649 | pivotLocalY=1.649 | effLenBefore=1.649 | effLenAfter=1.619
+[327] m03-pivot-shrink | t=16012.9ms | frame=2599 | iter=1 | dirDelta=0 | penDepth=0.022 | pivotToTipLen=1.673 | pivotLocalY=1.673 | effLenBefore=1.673 | effLenAfter=1.643
+[328] m03-pivot-shrink | t=16013.1ms | frame=2599 | iter=2 | dirDelta=0 | penDepth=0.0027 | pivotToTipLen=1.644 | pivotLocalY=1.643 | effLenBefore=1.643 | effLenAfter=1.613
+[329] m03-spring-deflect | t=16018.7ms | frame=2600 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0206 | deflectAngle=0.1573 | damping=0.3145
+[330] m03-pivot-shrink | t=16018.8ms | frame=2600 | iter=1 | dirDelta=0 | penDepth=0.0198 | pivotToTipLen=1.67 | pivotLocalY=1.669 | effLenBefore=1.669 | effLenAfter=1.639
+[331] m03-pivot-shrink | t=16025.0ms | frame=2601 | iter=1 | dirDelta=0 | penDepth=0.0312 | pivotToTipLen=1.688 | pivotLocalY=1.687 | effLenBefore=1.687 | effLenAfter=1.657
+[332] m03-pivot-shrink | t=16025.2ms | frame=2601 | iter=2 | dirDelta=0 | penDepth=0.0119 | pivotToTipLen=1.658 | pivotLocalY=1.657 | effLenBefore=1.657 | effLenAfter=1.627
+[333] m03-pivot-shrink | t=16031.1ms | frame=2602 | iter=1 | dirDelta=0 | penDepth=0.0261 | pivotToTipLen=1.679 | pivotLocalY=1.679 | effLenBefore=1.679 | effLenAfter=1.649
+[334] m03-pivot-shrink | t=16031.2ms | frame=2602 | iter=2 | dirDelta=0 | penDepth=0.0068 | pivotToTipLen=1.65 | pivotLocalY=1.649 | effLenBefore=1.649 | effLenAfter=1.619
+[335] m03-pivot-shrink | t=16037.0ms | frame=2603 | iter=1 | dirDelta=0 | penDepth=0.023 | pivotToTipLen=1.674 | pivotLocalY=1.673 | effLenBefore=1.673 | effLenAfter=1.643
+[336] m03-pivot-shrink | t=16037.2ms | frame=2603 | iter=2 | dirDelta=0 | penDepth=0.0037 | pivotToTipLen=1.644 | pivotLocalY=1.643 | effLenBefore=1.643 | effLenAfter=1.613
+[337] m03-pivot-shrink | t=16043.1ms | frame=2604 | iter=1 | dirDelta=0 | penDepth=0.0207 | pivotToTipLen=1.67 | pivotLocalY=1.669 | effLenBefore=1.669 | effLenAfter=1.639
+[338] m03-pivot-shrink | t=16043.2ms | frame=2604 | iter=2 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.64 | pivotLocalY=1.639 | effLenBefore=1.639 | effLenAfter=1.609
+[339] m03-pivot-shrink | t=16049.5ms | frame=2605 | iter=1 | dirDelta=0 | penDepth=0.0194 | pivotToTipLen=1.667 | pivotLocalY=1.667 | effLenBefore=1.667 | effLenAfter=1.637
+[340] m03-pivot-shrink | t=16055.2ms | frame=2606 | iter=1 | dirDelta=0 | penDepth=0.0317 | pivotToTipLen=1.686 | pivotLocalY=1.686 | effLenBefore=1.686 | effLenAfter=1.656
+[341] m03-pivot-shrink | t=16055.3ms | frame=2606 | iter=2 | dirDelta=0 | penDepth=0.0124 | pivotToTipLen=1.656 | pivotLocalY=1.656 | effLenBefore=1.656 | effLenAfter=1.626
+[342] m03-pivot-shrink | t=16061.2ms | frame=2607 | iter=1 | dirDelta=0 | penDepth=0.0273 | pivotToTipLen=1.678 | pivotLocalY=1.678 | effLenBefore=1.678 | effLenAfter=1.648
+[343] m03-pivot-shrink | t=16061.4ms | frame=2607 | iter=2 | dirDelta=0 | penDepth=0.008 | pivotToTipLen=1.648 | pivotLocalY=1.648 | effLenBefore=1.648 | effLenAfter=1.618
+[344] m03-pivot-shrink | t=16067.4ms | frame=2608 | iter=1 | dirDelta=0 | penDepth=0.024 | pivotToTipLen=1.673 | pivotLocalY=1.673 | effLenBefore=1.673 | effLenAfter=1.643
+[345] m03-pivot-shrink | t=16067.4ms | frame=2608 | iter=2 | dirDelta=0 | penDepth=0.0047 | pivotToTipLen=1.643 | pivotLocalY=1.643 | effLenBefore=1.643 | effLenAfter=1.613
+[346] m03-pivot-shrink | t=16073.5ms | frame=2609 | iter=1 | dirDelta=0 | penDepth=0.0221 | pivotToTipLen=1.669 | pivotLocalY=1.669 | effLenBefore=1.669 | effLenAfter=1.639
+[347] m03-pivot-shrink | t=16073.6ms | frame=2609 | iter=2 | dirDelta=0 | penDepth=0.0028 | pivotToTipLen=1.639 | pivotLocalY=1.639 | effLenBefore=1.639 | effLenAfter=1.609
+[348] m03-shaft-pivot-detected | t=16079.5ms | frame=2610 | localY=1.666 | penDepth=0.0214 | obj=棕色椅子_座面 | totalRadialHits=2
+[349] m03-spring-deflect | t=16079.5ms | frame=2610 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0214 | deflectAngle=0.1595 | damping=0.3191
+[350] m03-shaft-pivot-detected | t=16079.6ms | frame=2610 | localY=1.666 | penDepth=0.0206 | obj=棕色椅子_座面 | totalRadialHits=2
+[351] m03-pivot-shrink | t=16079.6ms | frame=2610 | iter=1 | dirDelta=0 | penDepth=0.0206 | pivotToTipLen=1.666 | pivotLocalY=1.666 | effLenBefore=1.666 | effLenAfter=1.636
+[352] m03-shaft-pivot-detected | t=16079.7ms | frame=2610 | localY=1.636 | penDepth=0.0013 | obj=棕色椅子_座面 | totalRadialHits=1
+[353] m03-pivot-shrink | t=16079.7ms | frame=2610 | iter=2 | dirDelta=0 | penDepth=0.0013 | pivotToTipLen=1.637 | pivotLocalY=1.636 | effLenBefore=1.636 | effLenAfter=1.606
+[354] m03-pivot-shrink | t=16085.7ms | frame=2611 | iter=1 | dirDelta=0 | penDepth=0.0202 | pivotToTipLen=1.665 | pivotLocalY=1.664 | effLenBefore=1.664 | effLenAfter=1.634
+[355] m03-pivot-shrink | t=16091.6ms | frame=2612 | iter=1 | dirDelta=0 | penDepth=0.0331 | pivotToTipLen=1.684 | pivotLocalY=1.684 | effLenBefore=1.684 | effLenAfter=1.654
+[356] m03-pivot-shrink | t=16091.7ms | frame=2612 | iter=2 | dirDelta=0 | penDepth=0.0139 | pivotToTipLen=1.654 | pivotLocalY=1.654 | effLenBefore=1.654 | effLenAfter=1.624
+[357] m03-pivot-shrink | t=16097.7ms | frame=2613 | iter=1 | dirDelta=0 | penDepth=0.0289 | pivotToTipLen=1.677 | pivotLocalY=1.677 | effLenBefore=1.677 | effLenAfter=1.647
+[358] m03-pivot-shrink | t=16097.8ms | frame=2613 | iter=2 | dirDelta=0 | penDepth=0.0097 | pivotToTipLen=1.647 | pivotLocalY=1.647 | effLenBefore=1.647 | effLenAfter=1.617
+[359] m03-pivot-shrink | t=16103.7ms | frame=2614 | iter=1 | dirDelta=0 | penDepth=0.0263 | pivotToTipLen=1.672 | pivotLocalY=1.672 | effLenBefore=1.672 | effLenAfter=1.642
+[360] m03-pivot-shrink | t=16103.9ms | frame=2614 | iter=2 | dirDelta=0 | penDepth=0.0072 | pivotToTipLen=1.642 | pivotLocalY=1.642 | effLenBefore=1.642 | effLenAfter=1.612
+[361] m03-pivot-shrink | t=16109.8ms | frame=2615 | iter=1 | dirDelta=0 | penDepth=0.0245 | pivotToTipLen=1.668 | pivotLocalY=1.668 | effLenBefore=1.668 | effLenAfter=1.638
+[362] m03-pivot-shrink | t=16109.8ms | frame=2615 | iter=2 | dirDelta=0 | penDepth=0.0053 | pivotToTipLen=1.639 | pivotLocalY=1.638 | effLenBefore=1.638 | effLenAfter=1.608
+[363] m03-pivot-shrink | t=16116.0ms | frame=2616 | iter=1 | dirDelta=0 | penDepth=0.0233 | pivotToTipLen=1.666 | pivotLocalY=1.666 | effLenBefore=1.666 | effLenAfter=1.636
+[364] m03-pivot-shrink | t=16116.2ms | frame=2616 | iter=2 | dirDelta=0 | penDepth=0.0041 | pivotToTipLen=1.636 | pivotLocalY=1.636 | effLenBefore=1.636 | effLenAfter=1.606
+[365] m03-pivot-shrink | t=16122.0ms | frame=2617 | iter=1 | dirDelta=0 | penDepth=0.0228 | pivotToTipLen=1.664 | pivotLocalY=1.664 | effLenBefore=1.664 | effLenAfter=1.634
+[366] m03-pivot-shrink | t=16122.1ms | frame=2617 | iter=2 | dirDelta=0 | penDepth=0.0037 | pivotToTipLen=1.635 | pivotLocalY=1.634 | effLenBefore=1.634 | effLenAfter=1.604
+[367] m03-pivot-shrink | t=16127.9ms | frame=2618 | iter=1 | dirDelta=0 | penDepth=0.0224 | pivotToTipLen=1.663 | pivotLocalY=1.663 | effLenBefore=1.663 | effLenAfter=1.633
+[368] m03-pivot-shrink | t=16128.1ms | frame=2618 | iter=2 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.633 | pivotLocalY=1.633 | effLenBefore=1.633 | effLenAfter=1.603
+[369] m03-pivot-shrink | t=16133.9ms | frame=2619 | iter=1 | dirDelta=0 | penDepth=0.0222 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[370] m03-pivot-shrink | t=16134.0ms | frame=2619 | iter=2 | dirDelta=0 | penDepth=0.0031 | pivotToTipLen=1.633 | pivotLocalY=1.632 | effLenBefore=1.632 | effLenAfter=1.602
+[371] m03-spring-deflect | t=16139.9ms | frame=2620 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0233 | deflectAngle=0.1648 | damping=0.3296
+[372] m03-pivot-shrink | t=16140.1ms | frame=2620 | iter=1 | dirDelta=0 | penDepth=0.0224 | pivotToTipLen=1.662 | pivotLocalY=1.661 | effLenBefore=1.661 | effLenAfter=1.631
+[373] m03-pivot-shrink | t=16140.3ms | frame=2620 | iter=2 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.632 | pivotLocalY=1.631 | effLenBefore=1.631 | effLenAfter=1.601
+[374] m03-pivot-shrink | t=16146.1ms | frame=2621 | iter=1 | dirDelta=0 | penDepth=0.0225 | pivotToTipLen=1.661 | pivotLocalY=1.661 | effLenBefore=1.661 | effLenAfter=1.631
+[375] m03-pivot-shrink | t=16146.3ms | frame=2621 | iter=2 | dirDelta=0 | penDepth=0.0034 | pivotToTipLen=1.632 | pivotLocalY=1.631 | effLenBefore=1.631 | effLenAfter=1.601
+[376] m03-pivot-shrink | t=16152.2ms | frame=2622 | iter=1 | dirDelta=0 | penDepth=0.0228 | pivotToTipLen=1.661 | pivotLocalY=1.661 | effLenBefore=1.661 | effLenAfter=1.631
+[377] m03-pivot-shrink | t=16152.3ms | frame=2622 | iter=2 | dirDelta=0 | penDepth=0.0038 | pivotToTipLen=1.631 | pivotLocalY=1.631 | effLenBefore=1.631 | effLenAfter=1.601
+[378] m03-pivot-shrink | t=16158.2ms | frame=2623 | iter=1 | dirDelta=0 | penDepth=0.0232 | pivotToTipLen=1.661 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[379] m03-pivot-shrink | t=16158.3ms | frame=2623 | iter=2 | dirDelta=0 | penDepth=0.0041 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[380] m03-pivot-shrink | t=16164.3ms | frame=2624 | iter=1 | dirDelta=0 | penDepth=0.0236 | pivotToTipLen=1.661 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[381] m03-pivot-shrink | t=16164.6ms | frame=2624 | iter=2 | dirDelta=0 | penDepth=0.0045 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[382] m03-pivot-shrink | t=16170.3ms | frame=2625 | iter=1 | dirDelta=0 | penDepth=0.0242 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[383] m03-pivot-shrink | t=16170.5ms | frame=2625 | iter=2 | dirDelta=0 | penDepth=0.0051 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[384] m03-pivot-shrink | t=16176.5ms | frame=2626 | iter=1 | dirDelta=0 | penDepth=0.0245 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[385] m03-pivot-shrink | t=16176.8ms | frame=2626 | iter=2 | dirDelta=0 | penDepth=0.0055 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[386] m03-pivot-shrink | t=16182.6ms | frame=2627 | iter=1 | dirDelta=0 | penDepth=0.0249 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[387] m03-pivot-shrink | t=16182.7ms | frame=2627 | iter=2 | dirDelta=0 | penDepth=0.0059 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[388] m03-pivot-shrink | t=16188.5ms | frame=2628 | iter=1 | dirDelta=0 | penDepth=0.0252 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[389] m03-pivot-shrink | t=16188.6ms | frame=2628 | iter=2 | dirDelta=0 | penDepth=0.0062 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[390] m03-pivot-shrink | t=16194.7ms | frame=2629 | iter=1 | dirDelta=0 | penDepth=0.0255 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[391] m03-pivot-shrink | t=16194.8ms | frame=2629 | iter=2 | dirDelta=0 | penDepth=0.0065 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[392] m03-spring-deflect | t=16200.6ms | frame=2630 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0269 | deflectAngle=0.1747 | damping=0.3493
+[393] m03-pivot-shrink | t=16200.7ms | frame=2630 | iter=1 | dirDelta=0 | penDepth=0.0259 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[394] m03-pivot-shrink | t=16200.9ms | frame=2630 | iter=2 | dirDelta=0 | penDepth=0.007 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[395] m03-pivot-shrink | t=16206.9ms | frame=2631 | iter=1 | dirDelta=0 | penDepth=0.0262 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[396] m03-pivot-shrink | t=16207.0ms | frame=2631 | iter=2 | dirDelta=0 | penDepth=0.0072 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[397] m03-pivot-shrink | t=16212.8ms | frame=2632 | iter=1 | dirDelta=0 | penDepth=0.0264 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[398] m03-pivot-shrink | t=16212.9ms | frame=2632 | iter=2 | dirDelta=0 | penDepth=0.0074 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[399] m03-pivot-shrink | t=16218.9ms | frame=2633 | iter=1 | dirDelta=0 | penDepth=0.0267 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[400] m03-pivot-shrink | t=16219.0ms | frame=2633 | iter=2 | dirDelta=0 | penDepth=0.0078 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[401] m03-pivot-shrink | t=16225.0ms | frame=2634 | iter=1 | dirDelta=0 | penDepth=0.0265 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[402] m03-pivot-shrink | t=16225.1ms | frame=2634 | iter=2 | dirDelta=0 | penDepth=0.0076 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[403] m03-pivot-shrink | t=16231.0ms | frame=2635 | iter=1 | dirDelta=0 | penDepth=0.0267 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[404] m03-pivot-shrink | t=16231.2ms | frame=2635 | iter=2 | dirDelta=0 | penDepth=0.0078 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[405] m03-pivot-shrink | t=16237.0ms | frame=2636 | iter=1 | dirDelta=0 | penDepth=0.0267 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[406] m03-pivot-shrink | t=16237.2ms | frame=2636 | iter=2 | dirDelta=0 | penDepth=0.0079 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[407] m03-pivot-shrink | t=16243.2ms | frame=2637 | iter=1 | dirDelta=0 | penDepth=0.0267 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[408] m03-pivot-shrink | t=16243.3ms | frame=2637 | iter=2 | dirDelta=0 | penDepth=0.0078 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[409] m03-pivot-shrink | t=16249.2ms | frame=2638 | iter=1 | dirDelta=0 | penDepth=0.0266 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[410] m03-pivot-shrink | t=16249.3ms | frame=2638 | iter=2 | dirDelta=0 | penDepth=0.0077 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[411] m03-pivot-shrink | t=16255.4ms | frame=2639 | iter=1 | dirDelta=0 | penDepth=0.0266 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[412] m03-pivot-shrink | t=16255.6ms | frame=2639 | iter=2 | dirDelta=0 | penDepth=0.0078 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[413] m03-shaft-pivot-detected | t=16261.1ms | frame=2640 | localY=1.66 | penDepth=0.0273 | obj=棕色椅子_座面 | totalRadialHits=3
+[414] m03-spring-deflect | t=16261.1ms | frame=2640 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0273 | deflectAngle=0.1759 | damping=0.3518
+[415] m03-shaft-pivot-detected | t=16261.2ms | frame=2640 | localY=1.66 | penDepth=0.0264 | obj=棕色椅子_座面 | totalRadialHits=2
+[416] m03-pivot-shrink | t=16261.2ms | frame=2640 | iter=1 | dirDelta=0 | penDepth=0.0264 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[417] m03-shaft-pivot-detected | t=16261.4ms | frame=2640 | localY=1.63 | penDepth=0.0076 | obj=棕色椅子_座面 | totalRadialHits=2
+[418] m03-pivot-shrink | t=16261.4ms | frame=2640 | iter=2 | dirDelta=0 | penDepth=0.0076 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[419] m03-idle | t=16261.5ms | frame=2640 | dt=6 | hysteresis=63 | contactForce=0
+[420] m03-pivot-shrink | t=16267.3ms | frame=2641 | iter=1 | dirDelta=0 | penDepth=0.0262 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[421] m03-pivot-shrink | t=16267.4ms | frame=2641 | iter=2 | dirDelta=0 | penDepth=0.0074 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[422] m03-pivot-shrink | t=16273.5ms | frame=2642 | iter=1 | dirDelta=0 | penDepth=0.0261 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[423] m03-pivot-shrink | t=16273.6ms | frame=2642 | iter=2 | dirDelta=0 | penDepth=0.0073 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[424] m03-pivot-shrink | t=16279.5ms | frame=2643 | iter=1 | dirDelta=0 | penDepth=0.026 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[425] m03-pivot-shrink | t=16279.6ms | frame=2643 | iter=2 | dirDelta=0 | penDepth=0.0073 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[426] m03-pivot-shrink | t=16285.7ms | frame=2644 | iter=1 | dirDelta=0 | penDepth=0.0257 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[427] m03-pivot-shrink | t=16285.8ms | frame=2644 | iter=2 | dirDelta=0 | penDepth=0.007 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[428] m03-pivot-shrink | t=16291.6ms | frame=2645 | iter=1 | dirDelta=0 | penDepth=0.0255 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[429] m03-pivot-shrink | t=16291.8ms | frame=2645 | iter=2 | dirDelta=0 | penDepth=0.0068 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[430] m03-pivot-shrink | t=16297.8ms | frame=2646 | iter=1 | dirDelta=0 | penDepth=0.0252 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[431] m03-pivot-shrink | t=16297.9ms | frame=2646 | iter=2 | dirDelta=0 | penDepth=0.0065 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[432] m03-pivot-shrink | t=16303.9ms | frame=2647 | iter=1 | dirDelta=0 | penDepth=0.0248 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[433] m03-pivot-shrink | t=16304.0ms | frame=2647 | iter=2 | dirDelta=0 | penDepth=0.006 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[434] m03-pivot-shrink | t=16309.7ms | frame=2648 | iter=1 | dirDelta=0 | penDepth=0.0245 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[435] m03-pivot-shrink | t=16309.9ms | frame=2648 | iter=2 | dirDelta=0 | penDepth=0.0058 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[436] m03-pivot-shrink | t=16315.9ms | frame=2649 | iter=1 | dirDelta=0 | penDepth=0.0242 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[437] m03-pivot-shrink | t=16316.0ms | frame=2649 | iter=2 | dirDelta=0 | penDepth=0.0055 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[438] m03-spring-deflect | t=16321.8ms | frame=2650 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0248 | deflectAngle=0.1688 | damping=0.3377
+[439] m03-pivot-shrink | t=16322.0ms | frame=2650 | iter=1 | dirDelta=0 | penDepth=0.0239 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[440] m03-pivot-shrink | t=16322.1ms | frame=2650 | iter=2 | dirDelta=0 | penDepth=0.0052 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[441] m03-pivot-shrink | t=16328.0ms | frame=2651 | iter=1 | dirDelta=0 | penDepth=0.0236 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[442] m03-pivot-shrink | t=16328.2ms | frame=2651 | iter=2 | dirDelta=0 | penDepth=0.0049 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[443] m03-pivot-shrink | t=16334.2ms | frame=2652 | iter=1 | dirDelta=0 | penDepth=0.0232 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[444] m03-pivot-shrink | t=16334.3ms | frame=2652 | iter=2 | dirDelta=0 | penDepth=0.0045 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[445] m03-pivot-shrink | t=16340.2ms | frame=2653 | iter=1 | dirDelta=0 | penDepth=0.0229 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[446] m03-pivot-shrink | t=16340.4ms | frame=2653 | iter=2 | dirDelta=0 | penDepth=0.0042 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[447] m03-pivot-shrink | t=16346.3ms | frame=2654 | iter=1 | dirDelta=0 | penDepth=0.0226 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[448] m03-pivot-shrink | t=16346.5ms | frame=2654 | iter=2 | dirDelta=0 | penDepth=0.004 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[449] m03-pivot-shrink | t=16352.2ms | frame=2655 | iter=1 | dirDelta=0 | penDepth=0.0223 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[450] m03-pivot-shrink | t=16352.3ms | frame=2655 | iter=2 | dirDelta=0 | penDepth=0.0036 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[451] m03-pivot-shrink | t=16358.3ms | frame=2656 | iter=1 | dirDelta=0 | penDepth=0.0219 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[452] m03-pivot-shrink | t=16358.5ms | frame=2656 | iter=2 | dirDelta=0 | penDepth=0.0033 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[453] m03-pivot-shrink | t=16364.4ms | frame=2657 | iter=1 | dirDelta=0 | penDepth=0.0216 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[454] m03-pivot-shrink | t=16364.5ms | frame=2657 | iter=2 | dirDelta=0 | penDepth=0.003 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[455] m03-pivot-shrink | t=16370.4ms | frame=2658 | iter=1 | dirDelta=0 | penDepth=0.0211 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[456] m03-pivot-shrink | t=16370.5ms | frame=2658 | iter=2 | dirDelta=0 | penDepth=0.0025 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[457] m03-pivot-shrink | t=16376.6ms | frame=2659 | iter=1 | dirDelta=0 | penDepth=0.0207 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[458] m03-pivot-shrink | t=16376.8ms | frame=2659 | iter=2 | dirDelta=0 | penDepth=0.0021 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[459] m03-spring-deflect | t=16382.5ms | frame=2660 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.021 | deflectAngle=0.1584 | damping=0.3167
+[460] m03-pivot-shrink | t=16382.6ms | frame=2660 | iter=1 | dirDelta=0 | penDepth=0.0203 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[461] m03-pivot-shrink | t=16382.7ms | frame=2660 | iter=2 | dirDelta=0 | penDepth=0.0017 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[462] m03-pivot-shrink | t=16388.4ms | frame=2661 | iter=1 | dirDelta=0 | penDepth=0.02 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[463] m03-pivot-shrink | t=16388.6ms | frame=2661 | iter=2 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.631 | pivotLocalY=1.63 | effLenBefore=1.63 | effLenAfter=1.6
+[464] m03-pivot-shrink | t=16394.6ms | frame=2662 | iter=1 | dirDelta=0 | penDepth=0.0195 | pivotToTipLen=1.66 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[465] m03-pivot-shrink | t=16400.7ms | frame=2663 | iter=1 | dirDelta=0 | penDepth=0.0319 | pivotToTipLen=1.681 | pivotLocalY=1.681 | effLenBefore=1.681 | effLenAfter=1.651
+[466] m03-pivot-shrink | t=16400.9ms | frame=2663 | iter=2 | dirDelta=0 | penDepth=0.0134 | pivotToTipLen=1.651 | pivotLocalY=1.651 | effLenBefore=1.651 | effLenAfter=1.621
+[467] m03-pivot-shrink | t=16406.8ms | frame=2664 | iter=1 | dirDelta=0 | penDepth=0.0275 | pivotToTipLen=1.675 | pivotLocalY=1.675 | effLenBefore=1.675 | effLenAfter=1.645
+[468] m03-pivot-shrink | t=16407.0ms | frame=2664 | iter=2 | dirDelta=0 | penDepth=0.009 | pivotToTipLen=1.645 | pivotLocalY=1.645 | effLenBefore=1.645 | effLenAfter=1.615
+[469] m03-pivot-shrink | t=16412.9ms | frame=2665 | iter=1 | dirDelta=0 | penDepth=0.0243 | pivotToTipLen=1.67 | pivotLocalY=1.67 | effLenBefore=1.67 | effLenAfter=1.64
+[470] m03-pivot-shrink | t=16413.0ms | frame=2665 | iter=2 | dirDelta=0 | penDepth=0.0058 | pivotToTipLen=1.641 | pivotLocalY=1.64 | effLenBefore=1.64 | effLenAfter=1.61
+[471] m03-pivot-shrink | t=16419.0ms | frame=2666 | iter=1 | dirDelta=0 | penDepth=0.022 | pivotToTipLen=1.667 | pivotLocalY=1.667 | effLenBefore=1.667 | effLenAfter=1.637
+[472] m03-pivot-shrink | t=16419.1ms | frame=2666 | iter=2 | dirDelta=0 | penDepth=0.0035 | pivotToTipLen=1.638 | pivotLocalY=1.637 | effLenBefore=1.637 | effLenAfter=1.607
+[473] m03-pivot-shrink | t=16425.0ms | frame=2667 | iter=1 | dirDelta=0 | penDepth=0.0202 | pivotToTipLen=1.665 | pivotLocalY=1.665 | effLenBefore=1.665 | effLenAfter=1.635
+[474] m03-pivot-shrink | t=16425.2ms | frame=2667 | iter=2 | dirDelta=0 | penDepth=0.0017 | pivotToTipLen=1.636 | pivotLocalY=1.635 | effLenBefore=1.635 | effLenAfter=1.605
+[475] m03-pivot-shrink | t=16431.0ms | frame=2668 | iter=1 | dirDelta=0 | penDepth=0.0189 | pivotToTipLen=1.664 | pivotLocalY=1.664 | effLenBefore=1.664 | effLenAfter=1.634
+[476] m03-pivot-shrink | t=16437.0ms | frame=2669 | iter=1 | dirDelta=0 | penDepth=0.0305 | pivotToTipLen=1.684 | pivotLocalY=1.683 | effLenBefore=1.683 | effLenAfter=1.653
+[477] m03-pivot-shrink | t=16437.2ms | frame=2669 | iter=2 | dirDelta=0 | penDepth=0.012 | pivotToTipLen=1.654 | pivotLocalY=1.653 | effLenBefore=1.653 | effLenAfter=1.623
+[478] m03-shaft-pivot-detected | t=16442.9ms | frame=2670 | localY=1.676 | penDepth=0.0265 | obj=棕色椅子_座面 | totalRadialHits=3
+[479] m03-spring-deflect | t=16443.0ms | frame=2670 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0265 | deflectAngle=0.1736 | damping=0.3472
+[480] m03-shaft-pivot-detected | t=16443.1ms | frame=2670 | localY=1.676 | penDepth=0.0257 | obj=棕色椅子_座面 | totalRadialHits=3
+[481] m03-pivot-shrink | t=16443.1ms | frame=2670 | iter=1 | dirDelta=0 | penDepth=0.0257 | pivotToTipLen=1.677 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[482] m03-shaft-pivot-detected | t=16443.3ms | frame=2670 | localY=1.646 | penDepth=0.0073 | obj=棕色椅子_座面 | totalRadialHits=2
+[483] m03-pivot-shrink | t=16443.3ms | frame=2670 | iter=2 | dirDelta=0 | penDepth=0.0073 | pivotToTipLen=1.647 | pivotLocalY=1.646 | effLenBefore=1.646 | effLenAfter=1.616
+[484] m03-pivot-shrink | t=16449.3ms | frame=2671 | iter=1 | dirDelta=0 | penDepth=0.0222 | pivotToTipLen=1.672 | pivotLocalY=1.672 | effLenBefore=1.672 | effLenAfter=1.642
+[485] m03-pivot-shrink | t=16449.4ms | frame=2671 | iter=2 | dirDelta=0 | penDepth=0.0038 | pivotToTipLen=1.642 | pivotLocalY=1.642 | effLenBefore=1.642 | effLenAfter=1.612
+[486] m03-pivot-shrink | t=16455.1ms | frame=2672 | iter=1 | dirDelta=0 | penDepth=0.0196 | pivotToTipLen=1.668 | pivotLocalY=1.668 | effLenBefore=1.668 | effLenAfter=1.638
+[487] m03-pivot-shrink | t=16455.2ms | frame=2672 | iter=2 | dirDelta=0 | penDepth=0.0012 | pivotToTipLen=1.639 | pivotLocalY=1.638 | effLenBefore=1.638 | effLenAfter=1.608
+[488] m03-pivot-shrink | t=16461.3ms | frame=2673 | iter=1 | dirDelta=0 | penDepth=0.0177 | pivotToTipLen=1.666 | pivotLocalY=1.666 | effLenBefore=1.666 | effLenAfter=1.636
+[489] m03-pivot-shrink | t=16467.2ms | frame=2674 | iter=1 | dirDelta=0 | penDepth=0.0289 | pivotToTipLen=1.685 | pivotLocalY=1.685 | effLenBefore=1.685 | effLenAfter=1.655
+[490] m03-pivot-shrink | t=16467.4ms | frame=2674 | iter=2 | dirDelta=0 | penDepth=0.0105 | pivotToTipLen=1.655 | pivotLocalY=1.655 | effLenBefore=1.655 | effLenAfter=1.625
+[491] m03-pivot-shrink | t=16473.5ms | frame=2675 | iter=1 | dirDelta=0 | penDepth=0.0239 | pivotToTipLen=1.678 | pivotLocalY=1.677 | effLenBefore=1.677 | effLenAfter=1.647
+[492] m03-pivot-shrink | t=16473.5ms | frame=2675 | iter=2 | dirDelta=0 | penDepth=0.0055 | pivotToTipLen=1.648 | pivotLocalY=1.647 | effLenBefore=1.647 | effLenAfter=1.617
+[493] m03-pivot-shrink | t=16479.6ms | frame=2676 | iter=1 | dirDelta=0 | penDepth=0.0201 | pivotToTipLen=1.672 | pivotLocalY=1.672 | effLenBefore=1.672 | effLenAfter=1.642
+[494] m03-pivot-shrink | t=16479.8ms | frame=2676 | iter=2 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.643 | pivotLocalY=1.642 | effLenBefore=1.642 | effLenAfter=1.612
+[495] m03-pivot-shrink | t=16485.7ms | frame=2677 | iter=1 | dirDelta=0 | penDepth=0.0175 | pivotToTipLen=1.669 | pivotLocalY=1.669 | effLenBefore=1.669 | effLenAfter=1.639
+[496] m03-pivot-shrink | t=16491.6ms | frame=2678 | iter=1 | dirDelta=0 | penDepth=0.0282 | pivotToTipLen=1.687 | pivotLocalY=1.687 | effLenBefore=1.687 | effLenAfter=1.657
+[497] m03-pivot-shrink | t=16491.8ms | frame=2678 | iter=2 | dirDelta=0 | penDepth=0.0098 | pivotToTipLen=1.657 | pivotLocalY=1.657 | effLenBefore=1.657 | effLenAfter=1.627
+[498] m03-pivot-shrink | t=16497.5ms | frame=2679 | iter=1 | dirDelta=0 | penDepth=0.0228 | pivotToTipLen=1.679 | pivotLocalY=1.679 | effLenBefore=1.679 | effLenAfter=1.649
+[499] m03-pivot-shrink | t=16497.7ms | frame=2679 | iter=2 | dirDelta=0 | penDepth=0.0044 | pivotToTipLen=1.65 | pivotLocalY=1.649 | effLenBefore=1.649 | effLenAfter=1.619
+[500] m03-spring-deflect | t=16503.6ms | frame=2680 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0195 | deflectAngle=0.1542 | damping=0.3084
+[501] m03-pivot-shrink | t=16503.7ms | frame=2680 | iter=1 | dirDelta=0 | penDepth=0.0188 | pivotToTipLen=1.674 | pivotLocalY=1.673 | effLenBefore=1.673 | effLenAfter=1.643
+[502] m03-pivot-shrink | t=16509.8ms | frame=2681 | iter=1 | dirDelta=0 | penDepth=0.0292 | pivotToTipLen=1.69 | pivotLocalY=1.69 | effLenBefore=1.69 | effLenAfter=1.66
+[503] m03-pivot-shrink | t=16510.0ms | frame=2681 | iter=2 | dirDelta=0 | penDepth=0.0103 | pivotToTipLen=1.661 | pivotLocalY=1.66 | effLenBefore=1.66 | effLenAfter=1.63
+[504] m03-pivot-shrink | t=16516.1ms | frame=2682 | iter=1 | dirDelta=0 | penDepth=0.0226 | pivotToTipLen=1.681 | pivotLocalY=1.681 | effLenBefore=1.681 | effLenAfter=1.651
+[505] m03-pivot-shrink | t=16516.2ms | frame=2682 | iter=2 | dirDelta=0 | penDepth=0.0043 | pivotToTipLen=1.652 | pivotLocalY=1.651 | effLenBefore=1.651 | effLenAfter=1.621
+[506] m03-pivot-shrink | t=16522.2ms | frame=2683 | iter=1 | dirDelta=0 | penDepth=0.0183 | pivotToTipLen=1.675 | pivotLocalY=1.675 | effLenBefore=1.675 | effLenAfter=1.645
+[507] m03-pivot-shrink | t=16528.0ms | frame=2684 | iter=1 | dirDelta=0 | penDepth=0.0303 | pivotToTipLen=1.691 | pivotLocalY=1.691 | effLenBefore=1.691 | effLenAfter=1.661
+[508] m03-pivot-shrink | t=16528.1ms | frame=2684 | iter=2 | dirDelta=0 | penDepth=0.0113 | pivotToTipLen=1.662 | pivotLocalY=1.661 | effLenBefore=1.661 | effLenAfter=1.631
+[509] m03-pivot-shrink | t=16534.2ms | frame=2685 | iter=1 | dirDelta=0 | penDepth=0.0225 | pivotToTipLen=1.682 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[510] m03-pivot-shrink | t=16534.3ms | frame=2685 | iter=2 | dirDelta=0 | penDepth=0.0042 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[511] m03-pivot-shrink | t=16540.3ms | frame=2686 | iter=1 | dirDelta=0 | penDepth=0.0181 | pivotToTipLen=1.676 | pivotLocalY=1.675 | effLenBefore=1.675 | effLenAfter=1.645
+[512] m03-pivot-shrink | t=16546.3ms | frame=2687 | iter=1 | dirDelta=0 | penDepth=0.0311 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[513] m03-pivot-shrink | t=16546.4ms | frame=2687 | iter=2 | dirDelta=0 | penDepth=0.011 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[514] m03-pivot-shrink | t=16552.3ms | frame=2688 | iter=1 | dirDelta=0 | penDepth=0.0222 | pivotToTipLen=1.682 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[515] m03-pivot-shrink | t=16552.5ms | frame=2688 | iter=2 | dirDelta=0 | penDepth=0.0039 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[516] m03-pivot-shrink | t=16558.5ms | frame=2689 | iter=1 | dirDelta=0 | penDepth=0.0177 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[517] m03-spring-deflect | t=16564.3ms | frame=2690 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0321 | deflectAngle=0.1891 | damping=0.3783
+[518] m03-pivot-shrink | t=16564.4ms | frame=2690 | iter=1 | dirDelta=0 | penDepth=0.031 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[519] m03-pivot-shrink | t=16564.7ms | frame=2690 | iter=2 | dirDelta=0 | penDepth=0.0106 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[520] m03-pivot-shrink | t=16570.6ms | frame=2691 | iter=1 | dirDelta=0 | penDepth=0.0218 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[521] m03-pivot-shrink | t=16570.6ms | frame=2691 | iter=2 | dirDelta=0 | penDepth=0.0035 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[522] m03-pivot-shrink | t=16576.7ms | frame=2692 | iter=1 | dirDelta=0 | penDepth=0.0173 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[523] m03-pivot-shrink | t=16582.8ms | frame=2693 | iter=1 | dirDelta=0 | penDepth=0.031 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[524] m03-pivot-shrink | t=16582.9ms | frame=2693 | iter=2 | dirDelta=0 | penDepth=0.0102 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[525] m03-pivot-shrink | t=16588.7ms | frame=2694 | iter=1 | dirDelta=0 | penDepth=0.0214 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[526] m03-pivot-shrink | t=16588.9ms | frame=2694 | iter=2 | dirDelta=0 | penDepth=0.0032 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[527] m03-pivot-shrink | t=16594.7ms | frame=2695 | iter=1 | dirDelta=0 | penDepth=0.0169 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[528] m03-pivot-shrink | t=16600.8ms | frame=2696 | iter=1 | dirDelta=0 | penDepth=0.0306 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[529] m03-pivot-shrink | t=16600.9ms | frame=2696 | iter=2 | dirDelta=0 | penDepth=0.0098 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[530] m03-pivot-shrink | t=16607.0ms | frame=2697 | iter=1 | dirDelta=0 | penDepth=0.0209 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[531] m03-pivot-shrink | t=16607.1ms | frame=2697 | iter=2 | dirDelta=0 | penDepth=0.0027 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[532] m03-pivot-shrink | t=16613.0ms | frame=2698 | iter=1 | dirDelta=0 | penDepth=0.0165 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[533] m03-pivot-shrink | t=16619.0ms | frame=2699 | iter=1 | dirDelta=0 | penDepth=0.0286 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[534] m03-pivot-shrink | t=16619.1ms | frame=2699 | iter=2 | dirDelta=0 | penDepth=0.0093 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[535] m03-shaft-pivot-detected | t=16625.0ms | frame=2700 | localY=1.682 | penDepth=0.0212 | obj=棕色椅子_座面 | totalRadialHits=4
+[536] m03-spring-deflect | t=16625.1ms | frame=2700 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0212 | deflectAngle=0.1588 | damping=0.3177
+[537] m03-shaft-pivot-detected | t=16625.2ms | frame=2700 | localY=1.682 | penDepth=0.0205 | obj=棕色椅子_座面 | totalRadialHits=4
+[538] m03-pivot-shrink | t=16625.2ms | frame=2700 | iter=1 | dirDelta=0 | penDepth=0.0205 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[539] m03-shaft-pivot-detected | t=16625.3ms | frame=2700 | localY=1.652 | penDepth=0.0023 | obj=棕色椅子_座面 | totalRadialHits=2
+[540] m03-pivot-shrink | t=16625.3ms | frame=2700 | iter=2 | dirDelta=0 | penDepth=0.0023 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[541] m03-idle | t=16625.6ms | frame=2700 | dt=6 | hysteresis=123 | contactForce=0
+[542] m03-pivot-shrink | t=16631.1ms | frame=2701 | iter=1 | dirDelta=0 | penDepth=0.016 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[543] m03-pivot-shrink | t=16637.2ms | frame=2702 | iter=1 | dirDelta=0 | penDepth=0.0271 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[544] m03-pivot-shrink | t=16637.4ms | frame=2702 | iter=2 | dirDelta=0 | penDepth=0.0088 | pivotToTipLen=1.662 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[545] m03-pivot-shrink | t=16643.3ms | frame=2703 | iter=1 | dirDelta=0 | penDepth=0.02 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[546] m03-pivot-shrink | t=16643.4ms | frame=2703 | iter=2 | dirDelta=0 | penDepth=0.0018 | pivotToTipLen=1.653 | pivotLocalY=1.652 | effLenBefore=1.652 | effLenAfter=1.622
+[547] m03-pivot-shrink | t=16649.2ms | frame=2704 | iter=1 | dirDelta=0 | penDepth=0.0156 | pivotToTipLen=1.676 | pivotLocalY=1.676 | effLenBefore=1.676 | effLenAfter=1.646
+[548] m03-pivot-shrink | t=16655.2ms | frame=2705 | iter=1 | dirDelta=0 | penDepth=0.0249 | pivotToTipLen=1.692 | pivotLocalY=1.692 | effLenBefore=1.692 | effLenAfter=1.662
+[549] m03-pivot-shrink | t=16655.3ms | frame=2705 | iter=2 | dirDelta=0 | penDepth=0.0067 | pivotToTipLen=1.663 | pivotLocalY=1.662 | effLenBefore=1.662 | effLenAfter=1.632
+[550] m03-pivot-shrink | t=16661.4ms | frame=2706 | iter=1 | dirDelta=0 | penDepth=0.0186 | pivotToTipLen=1.683 | pivotLocalY=1.682 | effLenBefore=1.682 | effLenAfter=1.652
+[551] m03-pivot-shrink | t=16667.4ms | frame=2707 | iter=1 | dirDelta=0 | penDepth=0.0277 | pivotToTipLen=1.697 | pivotLocalY=1.697 | effLenBefore=1.697 | effLenAfter=1.667
+[552] m03-pivot-shrink | t=16667.6ms | frame=2707 | iter=2 | dirDelta=0 | penDepth=0.0086 | pivotToTipLen=1.667 | pivotLocalY=1.667 | effLenBefore=1.667 | effLenAfter=1.637
+[553] m03-pivot-shrink | t=16673.4ms | frame=2708 | iter=1 | dirDelta=0 | penDepth=0.0196 | pivotToTipLen=1.686 | pivotLocalY=1.686 | effLenBefore=1.686 | effLenAfter=1.656
+[554] m03-pivot-shrink | t=16673.6ms | frame=2708 | iter=2 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.656 | pivotLocalY=1.656 | effLenBefore=1.656 | effLenAfter=1.626
+[555] m03-pivot-shrink | t=16679.5ms | frame=2709 | iter=1 | dirDelta=0 | penDepth=0.0147 | pivotToTipLen=1.678 | pivotLocalY=1.678 | effLenBefore=1.678 | effLenAfter=1.648
+[556] m03-spring-deflect | t=16685.4ms | frame=2710 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0243 | deflectAngle=0.1674 | damping=0.3348
+[557] m03-pivot-shrink | t=16685.6ms | frame=2710 | iter=1 | dirDelta=0 | penDepth=0.0235 | pivotToTipLen=1.694 | pivotLocalY=1.694 | effLenBefore=1.694 | effLenAfter=1.664
+[558] m03-pivot-shrink | t=16685.7ms | frame=2710 | iter=2 | dirDelta=0 | penDepth=0.0054 | pivotToTipLen=1.664 | pivotLocalY=1.664 | effLenBefore=1.664 | effLenAfter=1.634
+[559] m03-pivot-shrink | t=16691.8ms | frame=2711 | iter=1 | dirDelta=0 | penDepth=0.017 | pivotToTipLen=1.684 | pivotLocalY=1.684 | effLenBefore=1.684 | effLenAfter=1.654
+[560] m03-pivot-shrink | t=16697.9ms | frame=2712 | iter=1 | dirDelta=0 | penDepth=0.0249 | pivotToTipLen=1.698 | pivotLocalY=1.697 | effLenBefore=1.697 | effLenAfter=1.667
+[561] m03-pivot-shrink | t=16697.9ms | frame=2712 | iter=2 | dirDelta=0 | penDepth=0.0067 | pivotToTipLen=1.668 | pivotLocalY=1.667 | effLenBefore=1.667 | effLenAfter=1.637
+[562] m03-pivot-shrink | t=16703.9ms | frame=2713 | iter=1 | dirDelta=0 | penDepth=0.0176 | pivotToTipLen=1.687 | pivotLocalY=1.686 | effLenBefore=1.686 | effLenAfter=1.656
+[563] m03-pivot-shrink | t=16709.8ms | frame=2714 | iter=1 | dirDelta=0 | penDepth=0.025 | pivotToTipLen=1.7 | pivotLocalY=1.699 | effLenBefore=1.699 | effLenAfter=1.669
+[564] m03-pivot-shrink | t=16709.9ms | frame=2714 | iter=2 | dirDelta=0 | penDepth=0.0069 | pivotToTipLen=1.67 | pivotLocalY=1.669 | effLenBefore=1.669 | effLenAfter=1.639
+[565] m03-pivot-shrink | t=16716.0ms | frame=2715 | iter=1 | dirDelta=0 | penDepth=0.0175 | pivotToTipLen=1.688 | pivotLocalY=1.688 | effLenBefore=1.688 | effLenAfter=1.658
+[566] m03-pivot-shrink | t=16721.9ms | frame=2716 | iter=1 | dirDelta=0 | penDepth=0.0246 | pivotToTipLen=1.7 | pivotLocalY=1.7 | effLenBefore=1.7 | effLenAfter=1.67
+[567] m03-pivot-shrink | t=16722.0ms | frame=2716 | iter=2 | dirDelta=0 | penDepth=0.0065 | pivotToTipLen=1.671 | pivotLocalY=1.67 | effLenBefore=1.67 | effLenAfter=1.64
+[568] m03-pivot-shrink | t=16728.1ms | frame=2717 | iter=1 | dirDelta=0 | penDepth=0.0169 | pivotToTipLen=1.689 | pivotLocalY=1.688 | effLenBefore=1.688 | effLenAfter=1.658
+[569] m03-pivot-shrink | t=16734.1ms | frame=2718 | iter=1 | dirDelta=0 | penDepth=0.0239 | pivotToTipLen=1.701 | pivotLocalY=1.701 | effLenBefore=1.701 | effLenAfter=1.671
+[570] m03-pivot-shrink | t=16734.3ms | frame=2718 | iter=2 | dirDelta=0 | penDepth=0.0058 | pivotToTipLen=1.671 | pivotLocalY=1.671 | effLenBefore=1.671 | effLenAfter=1.641
+[571] m03-pivot-shrink | t=16740.2ms | frame=2719 | iter=1 | dirDelta=0 | penDepth=0.0161 | pivotToTipLen=1.689 | pivotLocalY=1.689 | effLenBefore=1.689 | effLenAfter=1.659
+[572] m03-spring-deflect | t=16746.1ms | frame=2720 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0238 | deflectAngle=0.1662 | damping=0.3323
+[573] m03-pivot-shrink | t=16746.3ms | frame=2720 | iter=1 | dirDelta=0 | penDepth=0.0231 | pivotToTipLen=1.701 | pivotLocalY=1.701 | effLenBefore=1.701 | effLenAfter=1.671
+[574] m03-pivot-shrink | t=16746.5ms | frame=2720 | iter=2 | dirDelta=0 | penDepth=0.005 | pivotToTipLen=1.672 | pivotLocalY=1.671 | effLenBefore=1.671 | effLenAfter=1.641
+[575] m03-pivot-shrink | t=16752.3ms | frame=2721 | iter=1 | dirDelta=0 | penDepth=0.0067 | pivotToTipLen=1.689 | pivotLocalY=1.689 | effLenBefore=1.689 | effLenAfter=1.659
+[576] m03-idle | t=16988.4ms | frame=2760 | dt=6.1 | hysteresis=183 | contactForce=0
+[577] m03-idle | t=17352.0ms | frame=2820 | dt=6.1 | hysteresis=243 | contactForce=0
+[578] m03-pivot-shrink | t=17370.3ms | frame=2823 | iter=1 | dirDelta=0 | penDepth=0.0042 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[579] m03-pivot-shrink | t=17394.3ms | frame=2827 | iter=1 | dirDelta=0 | penDepth=0.0116 | pivotToTipLen=1.793 | pivotLocalY=1.793 | effLenBefore=1.793 | effLenAfter=1.763
+[580] m03-pivot-shrink | t=17418.8ms | frame=2831 | iter=1 | dirDelta=0 | penDepth=0.0075 | pivotToTipLen=1.792 | pivotLocalY=1.791 | effLenBefore=1.791 | effLenAfter=1.761
+[581] m03-collision | t=17424.9ms | obj=棕色椅子_靠背 | material=default | distance=1.82 | cause=tip
+[582] m03-contact-hysteresis | t=17430.9ms | forceBeforeDecay=0.6866 | threshold=4
+[583] m03-contact-end | t=17449.1ms | forceAtEnd=0.0858 | smoothedForce=0.0515 | hysteresisFrames=4
+[584] m03-contact-hysteresis | t=17624.9ms | forceBeforeDecay=0.4282 | threshold=4
+[585] m03-contact-end | t=17642.9ms | forceAtEnd=0.0535 | smoothedForce=0.0321 | hysteresisFrames=4
+[586] m03-idle | t=17715.7ms | frame=2880 | dt=5.9 | hysteresis=16 | contactForce=0
+[587] m03-pivot-shrink | t=17885.4ms | frame=2908 | iter=1 | dirDelta=0 | penDepth=0.0081 | pivotToTipLen=1.8 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[588] m03-pivot-shrink | t=17891.4ms | frame=2909 | iter=1 | dirDelta=0 | penDepth=0.0063 | pivotToTipLen=1.78 | pivotLocalY=1.779 | effLenBefore=1.779 | effLenAfter=1.749
+[589] m03-collision | t=17897.5ms | obj=棕色椅子_座面 | material=default | distance=1.84 | cause=tip
+[590] m03-contact | t=17897.6ms | frame=2910 | dt=6 | contactForce=0.1353 | smoothedForce=0.0812 | hysteresis=0 | collisionType=tip | penetration=0.0039 | obj=棕色椅子_座面 | effectiveLength=1.775 | isAgainstWall=true
+[591] m03-contact-hysteresis | t=17903.8ms | forceBeforeDecay=0.1353 | threshold=4
+[592] m03-contact-end | t=17921.7ms | forceAtEnd=0.0169 | smoothedForce=0.0101 | hysteresisFrames=4
+[593] m03-shaft-pivot-detected | t=18079.3ms | frame=2940 | localY=1.8 | penDepth=0.0003 | obj=棕色椅子_座面 | totalRadialHits=1
+[594] m03-shaft-pivot-detected | t=18079.5ms | frame=2940 | localY=1.8 | penDepth=0.0003 | obj=棕色椅子_座面 | totalRadialHits=1
+[595] m03-idle | t=18079.5ms | frame=2940 | dt=5.9 | hysteresis=30 | contactForce=0
+[596] m03-idle | t=18442.9ms | frame=3000 | dt=6.2 | hysteresis=90 | contactForce=0
+[597] m03-idle | t=18806.5ms | frame=3060 | dt=6 | hysteresis=150 | contactForce=0
+[598] m03-idle | t=19170.1ms | frame=3120 | dt=5.9 | hysteresis=210 | contactForce=0
+[599] m03-collision | t=19194.4ms | obj=棕色椅子_靠背 | material=default | distance=1.84 | cause=tip
+[600] m03-contact-hysteresis | t=19200.5ms | forceBeforeDecay=0.0974 | threshold=4
+[601] m03-contact-end | t=19218.9ms | forceAtEnd=0.0122 | smoothedForce=0.0073 | hysteresisFrames=4
+[602] m03-pivot-shrink | t=19327.9ms | frame=3146 | iter=1 | dirDelta=0 | penDepth=0.0073 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[603] m03-pivot-shrink | t=19328.0ms | frame=3146 | iter=2 | dirDelta=0 | penDepth=0.0273 | pivotToTipLen=1.77 | pivotLocalY=1.77 | effLenBefore=1.77 | effLenAfter=1.74
+[604] m03-collision | t=19328.2ms | obj=棕色椅子_座面 | material=default | distance=1.74 | cause=slide
+[605] m03-contact-hysteresis | t=19333.9ms | forceBeforeDecay=0.0284 | threshold=4
+[606] m03-shaft-pivot-detected | t=19352.0ms | frame=3150 | localY=1.783 | penDepth=0.0002 | obj=棕色椅子_座面 | totalRadialHits=1
+[607] m03-contact-end | t=19352.0ms | forceAtEnd=0.0035 | smoothedForce=0.0021 | hysteresisFrames=4
+[608] m03-pivot-shrink | t=19358.1ms | frame=3151 | iter=1 | dirDelta=0 | penDepth=0.0028 | pivotToTipLen=1.788 | pivotLocalY=1.788 | effLenBefore=1.788 | effLenAfter=1.758
+[609] m03-pivot-shrink | t=19382.4ms | frame=3155 | iter=1 | dirDelta=0 | penDepth=0.0019 | pivotToTipLen=1.791 | pivotLocalY=1.79 | effLenBefore=1.79 | effLenAfter=1.76
+[610] m03-spring-deflect | t=19412.5ms | frame=3160 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0015 | deflectAngle=0.1042 | damping=0.2083
+[611] m03-pivot-shrink | t=19412.7ms | frame=3160 | iter=1 | dirDelta=0 | penDepth=0.0014 | pivotToTipLen=1.794 | pivotLocalY=1.793 | effLenBefore=1.793 | effLenAfter=1.763
+[612] m03-idle | t=19534.0ms | frame=3180 | dt=6.2 | hysteresis=34 | contactForce=0
+[613] m03-pivot-shrink | t=19552.0ms | frame=3183 | iter=1 | dirDelta=0 | penDepth=0.012 | pivotToTipLen=1.8 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[614] m03-pivot-shrink | t=19552.2ms | frame=3183 | iter=2 | dirDelta=0 | penDepth=0.0319 | pivotToTipLen=1.77 | pivotLocalY=1.77 | effLenBefore=1.77 | effLenAfter=1.74
+[615] m03-collision | t=19552.4ms | obj=棕色椅子_靠背 | material=default | distance=1.84 | cause=tip
+[616] m03-contact-hysteresis | t=19558.0ms | forceBeforeDecay=0.0012 | threshold=4
+[617] m03-contact-end | t=19576.2ms | forceAtEnd=0.0002 | smoothedForce=0.0001 | hysteresisFrames=4
+[618] m03-pivot-shrink | t=19600.6ms | frame=3191 | iter=1 | dirDelta=0 | penDepth=0.0015 | pivotToTipLen=1.792 | pivotLocalY=1.792 | effLenBefore=1.792 | effLenAfter=1.762
+[619] m03-pivot-shrink | t=19733.9ms | frame=3213 | iter=1 | dirDelta=0 | penDepth=0.0234 | pivotToTipLen=1.8 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[620] m03-pivot-shrink | t=19733.9ms | frame=3213 | iter=2 | dirDelta=0 | penDepth=0.043 | pivotToTipLen=1.77 | pivotLocalY=1.77 | effLenBefore=1.77 | effLenAfter=1.74
+[621] m03-contact-hysteresis | t=19740.1ms | forceBeforeDecay=0.0349 | threshold=4
+[622] m03-contact-end | t=19758.1ms | forceAtEnd=0.0044 | smoothedForce=0.0026 | hysteresisFrames=4
+[623] m03-idle | t=19897.5ms | frame=3240 | dt=6 | hysteresis=27 | contactForce=0
+[624] m03-pivot-shrink | t=19928.1ms | frame=3245 | iter=1 | dirDelta=0 | penDepth=0.004 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[625] m03-pivot-shrink | t=19928.2ms | frame=3245 | iter=2 | dirDelta=0 | penDepth=0.0467 | pivotToTipLen=1.77 | pivotLocalY=1.77 | effLenBefore=1.77 | effLenAfter=1.74
+[626] m03-collision | t=19928.4ms | obj=棕色椅子_靠背 | material=default | distance=1.84 | cause=tip
+[627] m03-contact | t=19928.5ms | frame=3245 | dt=6.2 | contactForce=0.0123 | smoothedForce=0.0074 | hysteresis=0 | collisionType=tip | penetration=0.0003 | obj=棕色椅子_靠背 | effectiveLength=1.705 | isAgainstWall=true
+[628] m03-contact-hysteresis | t=19933.8ms | forceBeforeDecay=0.0123 | threshold=4
+[629] m03-contact-end | t=19952.2ms | forceAtEnd=0.0015 | smoothedForce=0.0009 | hysteresisFrames=4
+[630] m03-contact | t=20110.0ms | frame=3275 | dt=6.2 | contactForce=0.0001 | smoothedForce=0.0001 | hysteresis=0 | collisionType=tip | penetration=0 | obj=棕色椅子_靠背 | effectiveLength=1.746 | isAgainstWall=true
+[631] m03-contact-hysteresis | t=20115.7ms | forceBeforeDecay=0.0001 | threshold=4
+[632] m03-contact-end | t=20133.9ms | forceAtEnd=0 | smoothedForce=0 | hysteresisFrames=4
+[633] m03-idle | t=20261.4ms | frame=3300 | dt=6.2 | hysteresis=25 | contactForce=0
+[634] m03-collision | t=20303.8ms | obj=棕色椅子_靠背 | material=default | distance=1.84 | cause=tip
+[635] m03-contact-hysteresis | t=20309.8ms | forceBeforeDecay=0.0342 | threshold=4
+[636] m03-contact-end | t=20327.9ms | forceAtEnd=0.0043 | smoothedForce=0.0026 | hysteresisFrames=4
+[637] m03-spring-deflect | t=20442.9ms | frame=3330 | recoveryT=0.477 | blockedBy=tip | penDepth=0.0024 | deflectAngle=0.1067 | damping=0.2134
+[638] m03-collision | t=20455.4ms | obj=棕色椅子_座面 | material=default | distance=1.57 | cause=slide
+[639] m03-pivot-deep-shrink | t=20455.4ms | frame=3332 | penDepth=0.0126 | localY=1.575 | effLenBefore=1.8 | effLenAfter=1.575 | obj=棕色椅子_座面
+[640] m03-contact-hysteresis | t=20461.2ms | forceBeforeDecay=0.0117 | threshold=4
+[641] m03-contact-end | t=20479.3ms | forceAtEnd=0.0015 | smoothedForce=0.0009 | hysteresisFrames=4
+[642] m03-idle | t=20624.9ms | frame=3360 | dt=6.1 | hysteresis=28 | contactForce=0
+[643] m03-pivot-constraint | t=20655.4ms | frame=3365 | localY=1.575 | penDepth=0.0158 | pivotDist=1.575 | pivotToTipLen=0.228 | method=projection | dirDelta=0.06147
+[644] m03-pivot-deep-shrink | t=20655.4ms | frame=3365 | penDepth=0.0158 | localY=1.575 | effLenBefore=1.8 | effLenAfter=1.575 | obj=棕色椅子_座面
+[645] m03-collision | t=20655.5ms | obj=棕色椅子_靠背 | material=default | distance=1.84 | cause=tip
+[646] m03-contact | t=20655.6ms | frame=3365 | dt=6.2 | contactForce=0.0058 | smoothedForce=0.0035 | hysteresis=0 | collisionType=tip | penetration=0.0002 | obj=棕色椅子_靠背 | effectiveLength=1.575 | isAgainstWall=true
+[647] m03-contact-hysteresis | t=20661.2ms | forceBeforeDecay=0.0058 | threshold=4
+[648] m03-contact-end | t=20679.8ms | forceAtEnd=0.0007 | smoothedForce=0.0004 | hysteresisFrames=4
+[649] m03-spring-deflect | t=20806.4ms | frame=3390 | recoveryT=0.332 | blockedBy=tip | penDepth=0.0011 | deflectAngle=0.103 | damping=0.2061
+[650] m03-spring-deflect | t=20867.2ms | frame=3400 | recoveryT=0.072 | blockedBy=tip | penDepth=0.0013 | deflectAngle=0.1036 | damping=0.2072
+[651] m03-pivot-shrink | t=20897.7ms | frame=3405 | iter=1 | dirDelta=0 | penDepth=0.0054 | pivotToTipLen=1.801 | pivotLocalY=1.8 | effLenBefore=1.8 | effLenAfter=1.77
+[652] m03-contact-hysteresis | t=20898.1ms | forceBeforeDecay=0.0286 | threshold=4
+[653] m03-contact-end | t=20915.6ms | forceAtEnd=0.0036 | smoothedForce=0.0021 | hysteresisFrames=4
+[654] m03-pivot-shrink | t=20921.9ms | frame=3409 | iter=1 | dirDelta=0 | penDepth=0.0011 | pivotToTipLen=1.793 | pivotLocalY=1.793 | effLenBefore=1.793 | effLenAfter=1.763
+[655] m03-idle | t=20988.4ms | frame=3420 | dt=6.1 | hysteresis=16 | contactForce=0
+[656] m03-spring-deflect | t=21109.8ms | frame=3440 | recoveryT=0.309 | blockedBy=tip | penDepth=0.0011 | deflectAngle=0.1032 | damping=0.2064
+[657] m03-idle | t=21351.9ms | frame=3480 | dt=6.1 | hysteresis=76 | contactForce=0
+[658] m03-idle | t=21715.6ms | frame=3540 | dt=6 | hysteresis=136 | contactForce=0
+[659] m03-idle | t=22079.2ms | frame=3600 | dt=6.1 | hysteresis=196 | contactForce=0
+[660] m03-idle | t=22442.7ms | frame=3660 | dt=6.1 | hysteresis=256 | contactForce=0
+[661] m03-idle | t=22806.3ms | frame=3720 | dt=5.8 | hysteresis=316 | contactForce=0
+[662] m03-collision | t=22842.8ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[663] m03-contact-hysteresis | t=22848.8ms | forceBeforeDecay=0.1089 | threshold=4
+[664] m03-contact-end | t=22866.9ms | forceAtEnd=0.0136 | smoothedForce=0.0082 | hysteresisFrames=4
+[665] m03-spring-deflect | t=23109.5ms | frame=3770 | recoveryT=0.059 | blockedBy=shaft | penDepth=0.0017 | deflectAngle=0.1047 | damping=0.2095
+[666] m03-shaft-pivot-detected | t=23170.1ms | frame=3780 | localY=1.35 | penDepth=0.0022 | obj=金属管B | totalRadialHits=1
+[667] m03-spring-deflect | t=23170.1ms | frame=3780 | recoveryT=0.21 | blockedBy=shaft | penDepth=0.0022 | deflectAngle=0.106 | damping=0.2121
+[668] m03-idle | t=23170.3ms | frame=3780 | dt=6 | hysteresis=54 | contactForce=0
+[669] m03-shaft-pivot-detected | t=23351.8ms | frame=3810 | localY=1.35 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[670] m03-shaft-pivot-detected | t=23352.0ms | frame=3810 | localY=1.35 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[671] m03-idle | t=23533.8ms | frame=3840 | dt=6.1 | hysteresis=114 | contactForce=0
+[672] m03-idle | t=23897.4ms | frame=3900 | dt=6.1 | hysteresis=174 | contactForce=0
+[673] m03-pivot-constraint | t=23988.3ms | frame=3915 | localY=1.35 | penDepth=0.0015 | pivotDist=1.351 | pivotToTipLen=0.453 | method=projection | dirDelta=0.05531
+[674] m03-collision | t=23988.3ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[675] m03-contact | t=23988.4ms | frame=3915 | dt=6 | contactForce=0.0522 | smoothedForce=0.0313 | hysteresis=0 | collisionType=shaft | penDepth=0.0015 | localY=1.35 | effectiveLength=1.8 | isAgainstWall=false
+[676] m03-contact-hysteresis | t=23994.2ms | forceBeforeDecay=0.0522 | threshold=4
+[677] m03-contact-end | t=24012.6ms | forceAtEnd=0.0065 | smoothedForce=0.0039 | hysteresisFrames=4
+[678] m03-spring-deflect | t=24200.5ms | frame=3950 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0018 | deflectAngle=0.105 | damping=0.2099
+[679] m03-shaft-pivot-detected | t=24261.0ms | frame=3960 | localY=1.35 | penDepth=0.0012 | obj=金属管B | totalRadialHits=1
+[680] m03-spring-deflect | t=24261.0ms | frame=3960 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0012 | deflectAngle=0.1033 | damping=0.2065
+[681] m03-shaft-pivot-detected | t=24261.2ms | frame=3960 | localY=1.35 | penDepth=0.0006 | obj=金属管B | totalRadialHits=1
+[682] m03-idle | t=24261.2ms | frame=3960 | dt=6 | hysteresis=45 | contactForce=0
+[683] m03-collision | t=24309.8ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[684] m03-contact-hysteresis | t=24315.4ms | forceBeforeDecay=0.0387 | threshold=4
+[685] m03-contact-end | t=24333.7ms | forceAtEnd=0.0048 | smoothedForce=0.0029 | hysteresisFrames=4
+[686] m03-spring-deflect | t=24382.2ms | frame=3980 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0017 | deflectAngle=0.1047 | damping=0.2095
+[687] m03-pivot-constraint | t=24382.4ms | frame=3980 | localY=1.35 | penDepth=0.0011 | pivotDist=1.351 | pivotToTipLen=0.453 | method=projection | dirDelta=0.00594
+[688] m03-contact | t=24382.4ms | frame=3980 | dt=6 | contactForce=0.0374 | smoothedForce=0.0224 | hysteresis=0 | collisionType=shaft | penDepth=0.0011 | localY=1.35 | effectiveLength=1.8 | isAgainstWall=false
+[689] m03-contact-hysteresis | t=24388.2ms | forceBeforeDecay=0.0374 | threshold=4
+[690] m03-contact-end | t=24406.5ms | forceAtEnd=0.0047 | smoothedForce=0.0028 | hysteresisFrames=4
+[691] m03-shaft-pivot-detected | t=24443.0ms | frame=3990 | localY=1.35 | penDepth=0.0006 | obj=金属管B | totalRadialHits=1
+[692] m03-shaft-pivot-detected | t=24443.2ms | frame=3990 | localY=1.35 | penDepth=0.0006 | obj=金属管B | totalRadialHits=1
+[693] m03-contact-hysteresis | t=24503.5ms | forceBeforeDecay=0.0378 | threshold=4
+[694] m03-contact-end | t=24521.7ms | forceAtEnd=0.0047 | smoothedForce=0.0028 | hysteresisFrames=4
+[695] m03-spring-deflect | t=24564.1ms | frame=4010 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0019 | deflectAngle=0.1052 | damping=0.2104
+[696] m03-pivot-constraint | t=24564.3ms | frame=4010 | localY=1.35 | penDepth=0.0011 | pivotDist=1.351 | pivotToTipLen=0.453 | method=projection | dirDelta=0.00596
+[697] m03-contact | t=24564.3ms | frame=4010 | dt=6.1 | contactForce=0.0398 | smoothedForce=0.0239 | hysteresis=0 | collisionType=shaft | penDepth=0.0011 | localY=1.35 | effectiveLength=1.8 | isAgainstWall=false
+[698] m03-contact-hysteresis | t=24570.1ms | forceBeforeDecay=0.0398 | threshold=4
+[699] m03-contact-end | t=24588.2ms | forceAtEnd=0.005 | smoothedForce=0.003 | hysteresisFrames=4
+[700] m03-shaft-pivot-detected | t=24624.6ms | frame=4020 | localY=1.35 | penDepth=0.0011 | obj=金属管B | totalRadialHits=1
+[701] m03-spring-deflect | t=24624.6ms | frame=4020 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0011 | deflectAngle=0.103 | damping=0.206
+[702] m03-idle | t=24624.7ms | frame=4020 | dt=6.1 | hysteresis=10 | contactForce=0
+[703] m03-spring-deflect | t=24685.2ms | frame=4030 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0015 | deflectAngle=0.104 | damping=0.2081
+[704] m03-collision | t=24721.8ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[705] m03-contact-hysteresis | t=24727.6ms | forceBeforeDecay=0.0389 | threshold=4
+[706] m03-contact-end | t=24745.7ms | forceAtEnd=0.0049 | smoothedForce=0.0029 | hysteresisFrames=4
+[707] m03-shaft-pivot-detected | t=24806.4ms | frame=4050 | localY=1.35 | penDepth=0.0012 | obj=金属管B | totalRadialHits=1
+[708] m03-spring-deflect | t=24806.4ms | frame=4050 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0012 | deflectAngle=0.1034 | damping=0.2068
+[709] m03-shaft-pivot-detected | t=24806.6ms | frame=4050 | localY=1.35 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[710] m03-contact-hysteresis | t=24836.8ms | forceBeforeDecay=0.0368 | threshold=4
+[711] m03-contact-end | t=24855.0ms | forceAtEnd=0.0046 | smoothedForce=0.0028 | hysteresisFrames=4
+[712] m03-contact-hysteresis | t=24891.2ms | forceBeforeDecay=0.0417 | threshold=4
+[713] m03-contact-end | t=24909.5ms | forceAtEnd=0.0052 | smoothedForce=0.0031 | hysteresisFrames=4
+[714] m03-spring-deflect | t=24927.7ms | frame=4070 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.002 | deflectAngle=0.1054 | damping=0.2109
+[715] m03-pivot-constraint | t=24927.9ms | frame=4070 | localY=1.35 | penDepth=0.0011 | pivotDist=1.351 | pivotToTipLen=0.453 | method=projection | dirDelta=0.0049
+[716] m03-contact | t=24927.9ms | frame=4070 | dt=5.8 | contactForce=0.0394 | smoothedForce=0.0237 | hysteresis=0 | collisionType=shaft | penDepth=0.0011 | localY=1.35 | effectiveLength=1.8 | isAgainstWall=false
+[717] m03-contact-hysteresis | t=24933.8ms | forceBeforeDecay=0.0394 | threshold=4
+[718] m03-contact-end | t=24952.0ms | forceAtEnd=0.0049 | smoothedForce=0.003 | hysteresisFrames=4
+[719] m03-shaft-pivot-detected | t=24988.2ms | frame=4080 | localY=1.35 | penDepth=0.0013 | obj=金属管B | totalRadialHits=1
+[720] m03-spring-deflect | t=24988.2ms | frame=4080 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0013 | deflectAngle=0.1037 | damping=0.2074
+[721] m03-shaft-pivot-detected | t=24988.5ms | frame=4080 | localY=1.35 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[722] m03-idle | t=24988.5ms | frame=4080 | dt=6.2 | hysteresis=10 | contactForce=0
+[723] m03-spring-deflect | t=25048.8ms | frame=4090 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0016 | deflectAngle=0.1043 | damping=0.2086
+[724] m03-collision | t=25073.2ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[725] m03-contact-hysteresis | t=25079.0ms | forceBeforeDecay=0.0414 | threshold=4
+[726] m03-contact-end | t=25097.6ms | forceAtEnd=0.0052 | smoothedForce=0.0031 | hysteresisFrames=4
+[727] m03-shaft-pivot-detected | t=25170.1ms | frame=4110 | localY=1.35 | penDepth=0.0012 | obj=金属管B | totalRadialHits=1
+[728] m03-spring-deflect | t=25170.1ms | frame=4110 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0012 | deflectAngle=0.1034 | damping=0.2068
+[729] m03-shaft-pivot-detected | t=25170.2ms | frame=4110 | localY=1.35 | penDepth=0.0002 | obj=金属管B | totalRadialHits=1
+[730] m03-spring-deflect | t=25230.5ms | frame=4120 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0011 | deflectAngle=0.1032 | damping=0.2064
+[731] m03-shaft-pivot-detected | t=25352.0ms | frame=4140 | localY=1.35 | penDepth=0.0018 | obj=金属管B | totalRadialHits=1
+[732] m03-spring-deflect | t=25352.0ms | frame=4140 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0018 | deflectAngle=0.105 | damping=0.21
+[733] m03-shaft-pivot-detected | t=25352.2ms | frame=4140 | localY=1.35 | penDepth=0.0001 | obj=金属管B | totalRadialHits=1
+[734] m03-idle | t=25352.2ms | frame=4140 | dt=5.9 | hysteresis=46 | contactForce=0
+[735] m03-spring-deflect | t=25412.7ms | frame=4150 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0016 | deflectAngle=0.1046 | damping=0.2091
+[736] m03-shaft-pivot-detected | t=25715.6ms | frame=4200 | localY=1.35 | penDepth=0.0234 | obj=金属管B | totalRadialHits=3
+[737] m03-spring-deflect | t=25715.6ms | frame=4200 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0234 | deflectAngle=0.1651 | damping=0.3301
+[738] m03-shaft-pivot-detected | t=25715.8ms | frame=4200 | localY=1.35 | penDepth=0.0184 | obj=金属管B | totalRadialHits=3
+[739] m03-pivot-constraint | t=25715.8ms | frame=4200 | localY=1.35 | penDepth=0.0184 | pivotDist=1.35 | pivotToTipLen=0.451 | method=projection | dirDelta=0.06814
+[740] m03-collision | t=25715.8ms | obj=金属管B | material=metal | distance=1.35 | cause=slide
+[741] m03-pivot-deep-shrink | t=25715.8ms | frame=4200 | penDepth=0.0184 | localY=1.35 | effLenBefore=1.8 | effLenAfter=1.35 | obj=金属管B
+[742] m03-contact | t=25716.0ms | frame=4200 | dt=6 | contactForce=0.5469 | smoothedForce=0.3281 | hysteresis=0 | collisionType=shaft | penDepth=0.0184 | localY=1.35 | effectiveLength=1.35 | isAgainstWall=false
+[743] m03-contact-hysteresis | t=25721.5ms | forceBeforeDecay=0.5469 | threshold=4
+[744] m03-contact-end | t=25739.8ms | forceAtEnd=0.0684 | smoothedForce=0.041 | hysteresisFrames=4
+[745] m03-pivot-deep-shrink | t=25752.1ms | frame=4206 | penDepth=0.0297 | localY=1.509 | effLenBefore=1.724 | effLenAfter=1.509 | obj=金属管B
+[746] m03-contact-hysteresis | t=25758.0ms | forceBeforeDecay=0.8012 | threshold=4
+[747] m03-contact-end | t=25776.1ms | forceAtEnd=0.1001 | smoothedForce=0.0603 | hysteresisFrames=4
+[748] m03-idle | t=26079.0ms | frame=4260 | dt=6 | hysteresis=54 | contactForce=0
+[749] m03-collision | t=26285.2ms | obj=金属管B | material=metal | distance=1.57 | cause=slide
+[750] m03-pivot-deep-shrink | t=26285.2ms | frame=4294 | penDepth=0.0331 | localY=1.575 | effLenBefore=1.8 | effLenAfter=1.575 | obj=金属管B
+[751] m03-contact-hysteresis | t=26291.4ms | forceBeforeDecay=0.87 | threshold=4
+[752] m03-pivot-shrink | t=26297.3ms | frame=4296 | iter=1 | dirDelta=0 | penDepth=0.041 | pivotToTipLen=1.643 | pivotLocalY=1.642 | effLenBefore=1.642 | effLenAfter=1.612
+[753] m03-pivot-shrink | t=26297.5ms | frame=4296 | iter=2 | dirDelta=0 | penDepth=0.043 | pivotToTipLen=1.613 | pivotLocalY=1.612 | effLenBefore=1.612 | effLenAfter=1.582
+[754] m03-contact-resume | t=26297.8ms | type=shaft | hysteresisFrames=1 | force=0.8013
+[755] m03-contact-resume-shrink | t=26297.8ms | frame=4296 | type=shaft | penDepth=0.0297 | localY=1.582 | effLenAfter=1.599
+[756] m03-contact-hysteresis | t=26303.3ms | forceBeforeDecay=0.8013 | threshold=4
+[757] m03-contact-end | t=26321.7ms | forceAtEnd=0.1002 | smoothedForce=0.0731 | hysteresisFrames=4
+[758] m03-idle | t=26442.9ms | frame=4320 | dt=6.2 | hysteresis=24 | contactForce=0
+[759] m03-idle | t=26806.3ms | frame=4380 | dt=5.9 | hysteresis=84 | contactForce=0
+[760] m03-collision | t=27163.9ms | obj=金属管B | material=metal | distance=0.9 | cause=slide
+[761] m03-contact-hysteresis | t=27169.9ms | forceBeforeDecay=0.1039 | threshold=4
+[762] m03-idle | t=27169.9ms | frame=4440 | dt=6 | hysteresis=1 | contactForce=0.0519
+[763] m03-contact-end | t=27188.1ms | forceAtEnd=0.013 | smoothedForce=0.0078 | hysteresisFrames=4
+[764] m03-contact-hysteresis | t=27230.6ms | forceBeforeDecay=0.0373 | threshold=4
+[765] m03-contact-end | t=27249.1ms | forceAtEnd=0.0047 | smoothedForce=0.0028 | hysteresisFrames=4
+[766] m03-contact-hysteresis | t=27273.0ms | forceBeforeDecay=0.036 | threshold=4
+[767] m03-contact-end | t=27291.3ms | forceAtEnd=0.0045 | smoothedForce=0.0027 | hysteresisFrames=4
+[768] m03-contact-hysteresis | t=27321.6ms | forceBeforeDecay=0.0377 | threshold=4
+[769] m03-contact-end | t=27339.8ms | forceAtEnd=0.0047 | smoothedForce=0.0028 | hysteresisFrames=4
+[770] m03-shaft-pivot-detected | t=27351.8ms | frame=4470 | localY=0.9 | penDepth=0.0006 | obj=金属管B | totalRadialHits=1
+[771] m03-shaft-pivot-detected | t=27352.1ms | frame=4470 | localY=0.9 | penDepth=0.0006 | obj=金属管B | totalRadialHits=1
+[772] m03-contact-hysteresis | t=27382.2ms | forceBeforeDecay=0.0356 | threshold=4
+[773] m03-contact-end | t=27400.3ms | forceAtEnd=0.0045 | smoothedForce=0.0027 | hysteresisFrames=4
+[774] m03-contact-hysteresis | t=27460.9ms | forceBeforeDecay=0.0359 | threshold=4
+[775] m03-contact-end | t=27479.1ms | forceAtEnd=0.0045 | smoothedForce=0.0027 | hysteresisFrames=4
+[776] m03-shaft-pivot-detected | t=27533.5ms | frame=4500 | localY=0.9 | penDepth=0.0014 | obj=金属管B | totalRadialHits=1
+[777] m03-spring-deflect | t=27533.6ms | frame=4500 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0014 | deflectAngle=0.1039 | damping=0.2079
+[778] m03-shaft-pivot-detected | t=27533.8ms | frame=4500 | localY=0.9 | penDepth=0.0009 | obj=金属管B | totalRadialHits=1
+[779] m03-idle | t=27533.8ms | frame=4500 | dt=5.9 | hysteresis=13 | contactForce=0
+[780] m03-collision | t=27539.9ms | obj=金属管B | material=metal | distance=0.9 | cause=slide
+[781] m03-contact-hysteresis | t=27545.8ms | forceBeforeDecay=0.0404 | threshold=4
+[782] m03-contact-end | t=27563.9ms | forceAtEnd=0.0051 | smoothedForce=0.003 | hysteresisFrames=4
+[783] m03-spring-deflect | t=27594.2ms | frame=4510 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0017 | deflectAngle=0.1047 | damping=0.2094
+[784] m03-contact-hysteresis | t=27606.3ms | forceBeforeDecay=0.0549 | threshold=4
+[785] m03-contact-resume | t=27618.6ms | type=shaft | hysteresisFrames=2 | force=0.0421
+[786] m03-contact-hysteresis | t=27624.6ms | forceBeforeDecay=0.0421 | threshold=4
+[787] m03-contact-end | t=27642.7ms | forceAtEnd=0.0053 | smoothedForce=0.0036 | hysteresisFrames=4
+[788] m03-contact-hysteresis | t=27654.8ms | forceBeforeDecay=0.0421 | threshold=4
+[789] m03-contact-end | t=27673.1ms | forceAtEnd=0.0053 | smoothedForce=0.0032 | hysteresisFrames=4
+[790] m03-shaft-pivot-detected | t=27715.5ms | frame=4530 | localY=0.9 | penDepth=0.0015 | obj=金属管B | totalRadialHits=1
+[791] m03-spring-deflect | t=27715.5ms | frame=4530 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0015 | deflectAngle=0.104 | damping=0.2081
+[792] m03-shaft-pivot-detected | t=27715.6ms | frame=4530 | localY=0.9 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[793] m03-spring-deflect | t=27776.1ms | frame=4540 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0011 | deflectAngle=0.103 | damping=0.206
+[794] m03-spring-deflect | t=27836.7ms | frame=4550 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0014 | deflectAngle=0.104 | damping=0.2079
+[795] m03-collision | t=27855.1ms | obj=金属管B | material=metal | distance=0.9 | cause=slide
+[796] m03-contact-hysteresis | t=27861.0ms | forceBeforeDecay=0.0357 | threshold=4
+[797] m03-contact-resume | t=27879.0ms | type=shaft | hysteresisFrames=3 | force=0.0377
+[798] m03-contact-hysteresis | t=27885.4ms | forceBeforeDecay=0.0377 | threshold=4
+[799] m03-shaft-pivot-detected | t=27897.4ms | frame=4560 | localY=0.9 | penDepth=0.0007 | obj=金属管B | totalRadialHits=1
+[800] m03-idle | t=27897.4ms | frame=4560 | dt=6.2 | hysteresis=3 | contactForce=0.0047
+[801] m03-contact-end | t=27903.2ms | forceAtEnd=0.0047 | smoothedForce=0.003 | hysteresisFrames=4
+[802] m03-spring-deflect | t=27957.9ms | frame=4570 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0024 | deflectAngle=0.1066 | damping=0.2131
+[803] m03-pivot-constraint | t=27958.0ms | frame=4570 | localY=0.9 | penDepth=0.0017 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00234
+[804] m03-contact | t=27958.0ms | frame=4570 | dt=5.8 | contactForce=0.061 | smoothedForce=0.0366 | hysteresis=0 | collisionType=shaft | penDepth=0.0017 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[805] m03-contact-hysteresis | t=27963.9ms | forceBeforeDecay=0.061 | threshold=4
+[806] m03-contact-resume | t=27970.1ms | type=shaft | hysteresisFrames=1 | force=0.0486
+[807] m03-contact-hysteresis | t=27976.1ms | forceBeforeDecay=0.0486 | threshold=4
+[808] m03-contact-hysteresis | t=27988.2ms | forceBeforeDecay=0.0613 | threshold=4
+[809] m03-contact-hysteresis | t=28000.3ms | forceBeforeDecay=0.0656 | threshold=4
+[810] m03-contact-hysteresis | t=28012.4ms | forceBeforeDecay=0.0428 | threshold=4
+[811] m03-pivot-constraint | t=28018.4ms | frame=4580 | localY=0.9 | penDepth=0.0012 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.0022
+[812] m03-contact | t=28018.4ms | frame=4580 | dt=6 | contactForce=0.0423 | smoothedForce=0.0325 | hysteresis=0 | collisionType=shaft | penDepth=0.0012 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[813] m03-contact-hysteresis | t=28024.4ms | forceBeforeDecay=0.0423 | threshold=4
+[814] m03-contact-hysteresis | t=28048.7ms | forceBeforeDecay=0.0385 | threshold=4
+[815] m03-shaft-pivot-detected | t=28079.2ms | frame=4590 | localY=0.9 | penDepth=0.0007 | obj=金属管B | totalRadialHits=1
+[816] m03-contact-hysteresis | t=28079.2ms | forceBeforeDecay=0.0516 | threshold=4
+[817] m03-contact-hysteresis | t=28091.2ms | forceBeforeDecay=0.0594 | threshold=4
+[818] m03-pivot-constraint | t=28109.3ms | frame=4595 | localY=0.9 | penDepth=0.001 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.0021
+[819] m03-contact | t=28109.3ms | frame=4595 | dt=5.8 | contactForce=0.0363 | smoothedForce=0.0478 | hysteresis=0 | collisionType=shaft | penDepth=0.001 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[820] m03-contact-hysteresis | t=28127.6ms | forceBeforeDecay=0.0475 | threshold=4
+[821] m03-pivot-constraint | t=28139.8ms | frame=4600 | localY=0.9 | penDepth=0.0013 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00213
+[822] m03-contact | t=28139.8ms | frame=4600 | dt=6.2 | contactForce=0.0478 | smoothedForce=0.0461 | hysteresis=0 | collisionType=shaft | penDepth=0.0013 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[823] m03-contact-hysteresis | t=28145.7ms | forceBeforeDecay=0.0478 | threshold=4
+[824] m03-contact-hysteresis | t=28157.9ms | forceBeforeDecay=0.0485 | threshold=4
+[825] m03-collision | t=28176.0ms | obj=金属管B | material=metal | distance=0.9 | cause=slide
+[826] m03-contact-hysteresis | t=28182.1ms | forceBeforeDecay=0.0674 | threshold=4
+[827] m03-contact-hysteresis | t=28194.3ms | forceBeforeDecay=0.0427 | threshold=4
+[828] m03-pivot-constraint | t=28200.1ms | frame=4610 | localY=0.9 | penDepth=0.0013 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00209
+[829] m03-contact | t=28200.2ms | frame=4610 | dt=6.1 | contactForce=0.0444 | smoothedForce=0.0335 | hysteresis=0 | collisionType=shaft | penDepth=0.0013 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[830] m03-contact-hysteresis | t=28206.4ms | forceBeforeDecay=0.0444 | threshold=4
+[831] m03-contact-hysteresis | t=28218.5ms | forceBeforeDecay=0.0555 | threshold=4
+[832] m03-contact-hysteresis | t=28230.7ms | forceBeforeDecay=0.0427 | threshold=4
+[833] m03-contact-hysteresis | t=28254.8ms | forceBeforeDecay=0.0644 | threshold=4
+[834] m03-shaft-pivot-detected | t=28261.0ms | frame=4620 | localY=0.9 | penDepth=0.0015 | obj=金属管B | totalRadialHits=1
+[835] m03-pivot-constraint | t=28261.1ms | frame=4620 | localY=0.9 | penDepth=0.0015 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00211
+[836] m03-contact | t=28261.1ms | frame=4620 | dt=6.2 | contactForce=0.0544 | smoothedForce=0.0407 | hysteresis=0 | collisionType=shaft | penDepth=0.0015 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[837] m03-contact-hysteresis | t=28267.2ms | forceBeforeDecay=0.0544 | threshold=4
+[838] m03-contact-hysteresis | t=28285.3ms | forceBeforeDecay=0.0554 | threshold=4
+[839] m03-contact-hysteresis | t=28303.4ms | forceBeforeDecay=0.0463 | threshold=4
+[840] m03-pivot-constraint | t=28321.5ms | frame=4630 | localY=0.9 | penDepth=0.0016 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00211
+[841] m03-contact | t=28321.5ms | frame=4630 | dt=5.9 | contactForce=0.0581 | smoothedForce=0.0365 | hysteresis=0 | collisionType=shaft | penDepth=0.0016 | localY=0.9 | effectiveLength=1.8 | isAgainstWall=false
+[842] m03-contact-hysteresis | t=28327.5ms | forceBeforeDecay=0.0581 | threshold=4
+[843] m03-contact-hysteresis | t=28339.8ms | forceBeforeDecay=0.0488 | threshold=4
+[844] m03-contact-hysteresis | t=28364.0ms | forceBeforeDecay=0.0605 | threshold=4
+[845] m03-contact-hysteresis | t=28376.1ms | forceBeforeDecay=0.0509 | threshold=4
+[846] m03-pivot-shrink | t=28394.2ms | frame=4642 | iter=1 | dirDelta=0.002 | penDepth=0.0012 | pivotToTipLen=0.901 | pivotLocalY=0.9 | effLenBefore=1.8 | effLenAfter=0.92
+[847] m03-contact-resume-shrink | t=28394.6ms | frame=4642 | type=shaft | penDepth=0.0067 | localY=0.805 | effLenAfter=0.928
+[848] m03-contact-hysteresis | t=28400.2ms | forceBeforeDecay=0.2241 | threshold=4
+[849] m03-contact-end | t=28418.4ms | forceAtEnd=0.028 | smoothedForce=0.017 | hysteresisFrames=4
+[850] m03-spring-deflect | t=28564.0ms | frame=4670 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0017 | deflectAngle=0.1047 | damping=0.2094
+[851] m03-pivot-shrink | t=28582.3ms | frame=4673 | iter=1 | dirDelta=0.00197 | penDepth=0.0014 | pivotToTipLen=0.901 | pivotLocalY=0.9 | effLenBefore=1.8 | effLenAfter=0.92
+[852] m03-collision | t=28582.6ms | obj=金属管B | material=metal | distance=0.8 | cause=slide
+[853] m03-pivot-deep-shrink | t=28582.6ms | frame=4673 | penDepth=0.0106 | localY=0.805 | effLenBefore=0.92 | effLenAfter=0.805 | obj=金属管B
+[854] m03-contact-hysteresis | t=28588.2ms | forceBeforeDecay=0.3383 | threshold=4
+[855] m03-contact-end | t=28606.8ms | forceAtEnd=0.0423 | smoothedForce=0.0254 | hysteresisFrames=4
+[856] m03-shaft-pivot-detected | t=28624.5ms | frame=4680 | localY=0.841 | penDepth=0.0036 | obj=金属管B | totalRadialHits=1
+[857] m03-spring-deflect | t=28624.5ms | frame=4680 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0036 | deflectAngle=0.1101 | damping=0.2202
+[858] m03-shaft-pivot-detected | t=28624.7ms | frame=4680 | localY=0.841 | penDepth=0.0025 | obj=金属管B | totalRadialHits=1
+[859] m03-pivot-constraint | t=28624.7ms | frame=4680 | localY=0.841 | penDepth=0.0025 | pivotDist=0.843 | pivotToTipLen=0.843 | method=projection | dirDelta=0.00738
+[860] m03-contact | t=28624.7ms | frame=4680 | dt=6.2 | contactForce=0.0885 | smoothedForce=0.0534 | hysteresis=0 | collisionType=shaft | penDepth=0.0025 | localY=0.841 | effectiveLength=1.7 | isAgainstWall=false
+[861] m03-contact-hysteresis | t=28630.5ms | forceBeforeDecay=0.0885 | threshold=4
+[862] m03-contact-end | t=28648.8ms | forceAtEnd=0.0111 | smoothedForce=0.0067 | hysteresisFrames=4
+[863] m03-pivot-shrink | t=28782.3ms | frame=4706 | iter=1 | dirDelta=0.00191 | penDepth=0.0014 | pivotToTipLen=0.901 | pivotLocalY=0.9 | effLenBefore=1.8 | effLenAfter=0.92
+[864] m03-pivot-deep-shrink | t=28782.6ms | frame=4706 | penDepth=0.0127 | localY=0.805 | effLenBefore=0.92 | effLenAfter=0.805 | obj=金属管B
+[865] m03-contact-hysteresis | t=28788.2ms | forceBeforeDecay=0.3987 | threshold=4
+[866] m03-contact-end | t=28806.6ms | forceAtEnd=0.0498 | smoothedForce=0.0299 | hysteresisFrames=4
+[867] m03-contact-hysteresis | t=28830.6ms | forceBeforeDecay=0.2151 | threshold=4
+[868] m03-contact-end | t=28848.9ms | forceAtEnd=0.0269 | smoothedForce=0.0162 | hysteresisFrames=4
+[869] m03-spring-deflect | t=28927.3ms | frame=4730 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0017 | deflectAngle=0.1046 | damping=0.2092
+[870] m03-pivot-constraint | t=28958.0ms | frame=4735 | localY=0.9 | penDepth=0.0019 | pivotDist=0.901 | pivotToTipLen=0.901 | method=projection | dirDelta=0.00184
+[871] m03-pivot-shrink | t=28958.0ms | frame=4735 | iter=1 | dirDelta=0.00184 | penDepth=0.0019 | pivotToTipLen=0.901 | pivotLocalY=0.9 | effLenBefore=1.8 | effLenAfter=0.92
+[872] m03-pivot-constraint | t=28958.3ms | frame=4735 | localY=0.805 | penDepth=0.0204 | pivotDist=0.806 | pivotToTipLen=0.119 | method=projection | dirDelta=0.07976
+[873] m03-collision | t=28958.3ms | obj=金属管B | material=metal | distance=0.8 | cause=slide
+[874] m03-pivot-deep-shrink | t=28958.3ms | frame=4735 | penDepth=0.0204 | localY=0.805 | effLenBefore=0.92 | effLenAfter=0.805 | obj=金属管B
+[875] m03-contact | t=28958.3ms | frame=4735 | dt=6.1 | contactForce=0.5955 | smoothedForce=0.3573 | hysteresis=0 | collisionType=shaft | penDepth=0.0204 | localY=0.805 | effectiveLength=0.805 | isAgainstWall=false
+[876] m03-contact-hysteresis | t=28963.9ms | forceBeforeDecay=0.5955 | threshold=4
+[877] m03-contact-end | t=28982.3ms | forceAtEnd=0.0744 | smoothedForce=0.0447 | hysteresisFrames=4
+[878] m03-idle | t=28988.5ms | frame=4740 | dt=5.9 | hysteresis=5 | contactForce=0
+[879] m03-contact-hysteresis | t=29006.3ms | forceBeforeDecay=0.1395 | threshold=4
+[880] m03-contact-end | t=29024.4ms | forceAtEnd=0.0174 | smoothedForce=0.0105 | hysteresisFrames=4
+[881] m03-shaft-pivot-detected | t=29351.7ms | frame=4800 | localY=0.9 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[882] m03-shaft-pivot-detected | t=29351.8ms | frame=4800 | localY=0.9 | penDepth=0.0004 | obj=金属管B | totalRadialHits=1
+[883] m03-idle | t=29351.8ms | frame=4800 | dt=6.1 | hysteresis=58 | contactForce=0
+[884] m03-shaft-pivot-detected | t=29533.7ms | frame=4830 | localY=0.9 | penDepth=0.0013 | obj=金属管B | totalRadialHits=1
+[885] m03-spring-deflect | t=29533.7ms | frame=4830 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.0013 | deflectAngle=0.1036 | damping=0.2072
+[886] m03-collision | t=29679.2ms | obj=金属管B | material=metal | distance=0.9 | cause=slide
+[887] m03-pivot-deep-shrink | t=29679.2ms | frame=4854 | penDepth=0.0286 | localY=0.9 | effLenBefore=1.8 | effLenAfter=0.9 | obj=金属管B
+[888] m03-pivot-shrink | t=29685.1ms | frame=4855 | iter=1 | dirDelta=0 | penDepth=0.0118 | pivotToTipLen=0.901 | pivotLocalY=0.9 | effLenBefore=0.9 | effLenAfter=0.87
+[889] m03-contact-hysteresis | t=29685.4ms | forceBeforeDecay=0.7786 | threshold=4
+[890] m03-pivot-deep-shrink | t=29691.3ms | frame=4856 | penDepth=0.0102 | localY=1.005 | effLenBefore=1.149 | effLenAfter=1.005 | obj=金属管B
+[891] m03-contact-resume | t=29691.3ms | type=shaft | hysteresisFrames=1 | force=0.3282
+[892] m03-contact-hysteresis | t=29697.1ms | forceBeforeDecay=0.3282 | threshold=4
+[893] m03-contact-end | t=29715.3ms | forceAtEnd=0.041 | smoothedForce=0.0363 | hysteresisFrames=4
+[894] m03-idle | t=29715.3ms | frame=4860 | dt=6 | hysteresis=4 | contactForce=0
+[895] m03-idle | t=30079.1ms | frame=4920 | dt=6.1 | hysteresis=64 | contactForce=0
+[896] m03-collision | t=30333.7ms | obj=金属管B | material=metal | distance=1.13 | cause=slide
+[897] m03-contact-hysteresis | t=30339.8ms | forceBeforeDecay=0.2678 | threshold=4
+[898] m03-contact-end | t=30357.9ms | forceAtEnd=0.0335 | smoothedForce=0.0201 | hysteresisFrames=4
+[899] m03-idle | t=30442.8ms | frame=4980 | dt=6.1 | hysteresis=18 | contactForce=0
+[900] m03-idle | t=30806.2ms | frame=5040 | dt=6.1 | hysteresis=78 | contactForce=0
+[901] m03-idle | t=31170.1ms | frame=5100 | dt=6 | hysteresis=138 | contactForce=0
+[902] m03-idle | t=31533.4ms | frame=5160 | dt=6 | hysteresis=198 | contactForce=0
+[903] m03-idle | t=31897.5ms | frame=5220 | dt=6.1 | hysteresis=258 | contactForce=0
+[904] m03-idle | t=32260.5ms | frame=5280 | dt=6 | hysteresis=318 | contactForce=0
+[905] m03-idle | t=32624.5ms | frame=5340 | dt=6 | hysteresis=378 | contactForce=0
+[906] m03-idle | t=32988.0ms | frame=5400 | dt=6 | hysteresis=438 | contactForce=0
+[907] m03-idle | t=33351.5ms | frame=5460 | dt=6.1 | hysteresis=498 | contactForce=0
+[908] m03-collision | t=33424.3ms | obj=地面 | material=default | distance=1.83 | cause=tip
+[909] m03-contact-hysteresis | t=33430.2ms | forceBeforeDecay=0.5477 | threshold=4
+[910] m03-contact-end | t=33448.4ms | forceAtEnd=0.0685 | smoothedForce=0.0411 | hysteresisFrames=4
+[911] m03-contact | t=33594.0ms | frame=5500 | dt=6.1 | contactForce=0.0281 | smoothedForce=0.0169 | hysteresis=0 | collisionType=tip | penetration=0.0008 | obj=地面 | effectiveLength=1.8 | isAgainstWall=true
+[912] m03-contact-hysteresis | t=33600.0ms | forceBeforeDecay=0.0281 | threshold=4
+[913] m03-contact-end | t=33618.1ms | forceAtEnd=0.0035 | smoothedForce=0.0021 | hysteresisFrames=4
+[914] m03-idle | t=33715.3ms | frame=5520 | dt=5.5 | hysteresis=20 | contactForce=0
+[915] m03-collision | t=33739.8ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[916] m03-contact-hysteresis | t=33745.4ms | forceBeforeDecay=0.0193 | threshold=4
+[917] m03-contact-end | t=33763.6ms | forceAtEnd=0.0024 | smoothedForce=0.0014 | hysteresisFrames=4
+[918] m03-contact-hysteresis | t=33878.8ms | forceBeforeDecay=0.0095 | threshold=4
+[919] m03-contact-end | t=33896.9ms | forceAtEnd=0.0012 | smoothedForce=0.0007 | hysteresisFrames=4
+[920] m03-collision | t=34078.8ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[921] m03-contact | t=34078.9ms | frame=5580 | dt=6.1 | contactForce=0.0054 | smoothedForce=0.0033 | hysteresis=0 | collisionType=tip | penetration=0.0002 | obj=地面 | effectiveLength=1.8 | isAgainstWall=true
+[922] m03-contact-hysteresis | t=34084.7ms | forceBeforeDecay=0.0054 | threshold=4
+[923] m03-contact-end | t=34103.0ms | forceAtEnd=0.0007 | smoothedForce=0.0004 | hysteresisFrames=4
+[924] m03-contact | t=34200.2ms | frame=5600 | dt=6.1 | contactForce=0.0334 | smoothedForce=0.0201 | hysteresis=0 | collisionType=tip | penetration=0.0009 | obj=地面 | effectiveLength=1.8 | isAgainstWall=true
+[925] m03-contact-hysteresis | t=34206.0ms | forceBeforeDecay=0.0334 | threshold=4
+[926] m03-contact-end | t=34224.2ms | forceAtEnd=0.0042 | smoothedForce=0.0025 | hysteresisFrames=4
+[927] m03-collision | t=34345.7ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[928] m03-contact-hysteresis | t=34351.5ms | forceBeforeDecay=0.0041 | threshold=4
+[929] m03-contact-end | t=34369.8ms | forceAtEnd=0.0005 | smoothedForce=0.0003 | hysteresisFrames=4
+[930] m03-idle | t=34442.7ms | frame=5640 | dt=6.2 | hysteresis=16 | contactForce=0
+[931] m03-spring-deflect | t=34502.9ms | frame=5650 | recoveryT=0.371 | blockedBy=tip | penDepth=0.0038 | deflectAngle=0.1107 | damping=0.2213
+[932] m03-contact-hysteresis | t=34527.3ms | forceBeforeDecay=0.0226 | threshold=4
+[933] m03-contact-end | t=34545.5ms | forceAtEnd=0.0028 | smoothedForce=0.0017 | hysteresisFrames=4
+[934] m03-collision | t=34782.0ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[935] m03-contact-hysteresis | t=34788.3ms | forceBeforeDecay=0.0016 | threshold=4
+[936] m03-contact-end | t=34806.1ms | forceAtEnd=0.0002 | smoothedForce=0.0001 | hysteresisFrames=4
+[937] m03-idle | t=34806.1ms | frame=5700 | dt=6 | hysteresis=4 | contactForce=0
+[938] m03-spring-deflect | t=34927.3ms | frame=5720 | recoveryT=0.267 | blockedBy=tip | penDepth=0.0031 | deflectAngle=0.1087 | damping=0.2175
+[939] m03-spring-deflect | t=34988.4ms | frame=5730 | recoveryT=0.05 | blockedBy=tip | penDepth=0.001 | deflectAngle=0.1028 | damping=0.2056
+[940] m03-contact-hysteresis | t=35012.0ms | forceBeforeDecay=0.0031 | threshold=4
+[941] m03-contact-end | t=35030.4ms | forceAtEnd=0.0004 | smoothedForce=0.0002 | hysteresisFrames=4
+[942] m03-spring-deflect | t=35109.1ms | frame=5750 | recoveryT=0.05 | blockedBy=tip | penDepth=0.0089 | deflectAngle=0.1248 | damping=0.2497
+[943] m03-collision | t=35109.1ms | obj=地面 | material=default | distance=1.84 | cause=tip
+[944] m03-contact | t=35109.2ms | frame=5750 | dt=6.1 | contactForce=0.1812 | smoothedForce=0.1087 | hysteresis=0 | collisionType=tip | penetration=0.0054 | obj=地面 | effectiveLength=1.8 | isAgainstWall=true
+[945] m03-contact-hysteresis | t=35115.1ms | forceBeforeDecay=0.1812 | threshold=4
+[946] m03-contact-resume | t=35133.4ms | type=tip | hysteresisFrames=3 | force=0.5641
+[947] m03-contact-resume-shrink | t=35133.4ms | frame=5754 | penetration=0.0191 | shrinkTarget=1.726 | effLenAfter=1.763
+[948] m03-contact-hysteresis | t=35139.4ms | forceBeforeDecay=0.5641 | threshold=4
+[949] m03-contact-resume-shrink | t=35151.7ms | frame=5757 | penetration=0.0064 | shrinkTarget=1.739 | effLenAfter=1.763
+[950] m03-contact-hysteresis | t=35157.5ms | forceBeforeDecay=0.2145 | threshold=4
+[951] m03-idle | t=35169.9ms | frame=5760 | dt=6.2 | hysteresis=3 | contactForce=0.0268
+[952] m03-contact-end | t=35175.7ms | forceAtEnd=0.0268 | smoothedForce=0.0204 | hysteresisFrames=4
+[953] m03-idle | t=35533.4ms | frame=5820 | dt=6.2 | hysteresis=63 | contactForce=0
+[954] m03-idle | t=35896.8ms | frame=5880 | dt=6.1 | hysteresis=123 | contactForce=0
+[955] m03-idle | t=36260.6ms | frame=5940 | dt=6.1 | hysteresis=183 | contactForce=0
+[956] m03-collision | t=36405.9ms | obj=金属管B | material=metal | distance=1.13 | cause=slide
+[957] m03-contact-hysteresis | t=36411.9ms | forceBeforeDecay=0.0903 | threshold=4
+[958] m03-contact-end | t=36430.3ms | forceAtEnd=0.0113 | smoothedForce=0.0068 | hysteresisFrames=4
+[959] m03-shaft-pivot-detected | t=36442.5ms | frame=5970 | localY=1.125 | penDepth=0.001 | obj=金属管B | totalRadialHits=2
+[960] m03-spring-deflect | t=36442.5ms | frame=5970 | recoveryT=0.05 | blockedBy=shaft | penDepth=0.001 | deflectAngle=0.1029 | damping=0.2058
+[961] m03-shaft-pivot-detected | t=36442.7ms | frame=5970 | localY=1.125 | penDepth=0.0007 | obj=金属管B | totalRadialHits=2
+[962] m03-contact-hysteresis | t=36454.4ms | forceBeforeDecay=0.0669 | threshold=4
+[963] m03-contact-end | t=36472.7ms | forceAtEnd=0.0084 | smoothedForce=0.005 | hysteresisFrames=4
+[964] m03-contact-hysteresis | t=36484.8ms | forceBeforeDecay=0.0412 | threshold=4
+[965] m03-contact-end | t=36503.1ms | forceAtEnd=0.0052 | smoothedForce=0.0032 | hysteresisFrames=4
+[966] m03-shaft-pivot-detected | t=36624.0ms | frame=6000 | localY=1.125 | penDepth=0.0003 | obj=金属管B | totalRadialHits=1
+[967] m03-shaft-pivot-detected | t=36624.3ms | frame=6000 | localY=1.125 | penDepth=0.0003 | obj=金属管B | totalRadialHits=1
+[968] m03-idle | t=36624.3ms | frame=6000 | dt=6.1 | hysteresis=24 | contactForce=0
+[969] m03-collision | t=36763.7ms | obj=金属管B | material=metal | distance=1.13 | cause=slide
+[970] m03-pivot-deep-shrink | t=36763.7ms | frame=6023 | penDepth=0.0347 | localY=1.125 | effLenBefore=1.8 | effLenAfter=1.125 | obj=金属管B
+[971] m03-pivot-shrink | t=36769.6ms | frame=6024 | iter=1 | dirDelta=0 | penDepth=0.0092 | pivotToTipLen=1.126 | pivotLocalY=1.125 | effLenBefore=1.125 | effLenAfter=1.095
+[972] m03-contact-hysteresis | t=36769.8ms | forceBeforeDecay=0.9007 | threshold=4
+[973] m03-contact-end | t=36787.7ms | forceAtEnd=0.1126 | smoothedForce=0.0676 | hysteresisFrames=4
+[974] m03-pivot-deep-shrink | t=36794.2ms | frame=6028 | penDepth=0.0462 | localY=1.223 | effLenBefore=1.631 | effLenAfter=1.223 | obj=金属管B
+[975] m03-contact-hysteresis | t=36800.0ms | forceBeforeDecay=1 | threshold=4
+[976] m03-contact-end | t=36818.3ms | forceAtEnd=0.125 | smoothedForce=0.076 | hysteresisFrames=4
+[977] m03-idle | t=36988.0ms | frame=6060 | dt=6 | hysteresis=32 | contactForce=0
+[978] m03-idle | t=37351.7ms | frame=6120 | dt=6 | hysteresis=92 | contactForce=0
+[979] m03-collision | t=37357.4ms | obj=金属管B | material=metal | distance=1.13 | cause=slide
+[980] m03-pivot-deep-shrink | t=37357.4ms | frame=6121 | penDepth=0.0325 | localY=1.125 | effLenBefore=1.8 | effLenAfter=1.125 | obj=金属管B
+[981] m03-pivot-shrink | t=37363.6ms | frame=6122 | iter=1 | dirDelta=0 | penDepth=0.0131 | pivotToTipLen=1.126 | pivotLocalY=1.125 | effLenBefore=1.125 | effLenAfter=1.095
+[982] m03-contact-hysteresis | t=37363.8ms | forceBeforeDecay=0.8589 | threshold=4
+[983] m03-contact-end | t=37382.0ms | forceAtEnd=0.1074 | smoothedForce=0.0644 | hysteresisFrames=4
+[984] m03-idle | t=37715.4ms | frame=6180 | dt=6 | hysteresis=59 | contactForce=0
+[985] m03-collision | t=37721.4ms | obj=金属管B | material=metal | distance=1.13 | cause=slide
+[986] m03-pivot-deep-shrink | t=37721.5ms | frame=6181 | penDepth=0.0389 | localY=1.125 | effLenBefore=1.8 | effLenAfter=1.125 | obj=金属管B
+[987] m03-contact-hysteresis | t=37727.2ms | forceBeforeDecay=0.9807 | threshold=4
+[988] m03-contact-end | t=37745.6ms | forceAtEnd=0.1226 | smoothedForce=0.0736 | hysteresisFrames=4
+[989] m03-contact-hysteresis | t=38000.0ms | forceBeforeDecay=0.3059 | threshold=4
+[990] m03-pivot-deep-shrink | t=38005.9ms | frame=6228 | penDepth=0.0231 | localY=1.125 | effLenBefore=1.8 | effLenAfter=1.125 | obj=金属管B
+[991] m03-contact-resume | t=38005.9ms | type=shaft | hysteresisFrames=1 | force=0.6587
+[992] m03-pivot-shrink | t=38012.0ms | frame=6229 | iter=1 | dirDelta=0 | penDepth=0.0029 | pivotToTipLen=1.126 | pivotLocalY=1.125 | effLenBefore=1.125 | effLenAfter=1.095
+[993] m03-contact-hysteresis | t=38012.2ms | forceBeforeDecay=0.6587 | threshold=4
+[994] m03-pivot-constraint | t=38018.1ms | frame=6230 | localY=1.143 | penDepth=0.0452 | pivotDist=1.143 | pivotToTipLen=0.163 | method=projection | dirDelta=0.0793
+[995] m03-pivot-deep-shrink | t=38018.1ms | frame=6230 | penDepth=0.0452 | localY=1.143 | effLenBefore=1.306 | effLenAfter=1.143 | obj=金属管B
+[996] m03-contact | t=38018.1ms | frame=6230 | dt=6.1 | contactForce=1 | smoothedForce=0.6864 | hysteresis=0 | collisionType=shaft | penDepth=0.0452 | localY=1.143 | effectiveLength=1.143 | isAgainstWall=false
+[997] m03-pivot-shrink | t=38024.0ms | frame=6231 | iter=1 | dirDelta=0 | penDepth=0.0287 | pivotToTipLen=1.143 | pivotLocalY=1.143 | effLenBefore=1.143 | effLenAfter=1.113
+[998] m03-pivot-shrink | t=38024.2ms | frame=6231 | iter=2 | dirDelta=0 | penDepth=0.0147 | pivotToTipLen=1.114 | pivotLocalY=1.113 | effLenBefore=1.113 | effLenAfter=1.083
+[999] m03-contact-hysteresis | t=38024.4ms | forceBeforeDecay=1 | threshold=4
+[1000] m03-contact-end | t=38042.5ms | forceAtEnd=0.125 | smoothedForce=0.0858 | hysteresisFrames=4
+[1001] m03-pivot-constraint | t=38048.6ms | frame=6235 | localY=1.221 | penDepth=0.0183 | pivotDist=1.221 | pivotToTipLen=0.408 | method=projection | dirDelta=0.01223
+[1002] m03-collision | t=38048.6ms | obj=金属管B | material=metal | distance=1.22 | cause=slide
+[1003] m03-pivot-deep-shrink | t=38048.6ms | frame=6235 | penDepth=0.0183 | localY=1.221 | effLenBefore=1.628 | effLenAfter=1.221 | obj=金属管B
+[1004] m03-contact | t=38048.7ms | frame=6235 | dt=6.2 | contactForce=0.5424 | smoothedForce=0.3357 | hysteresis=0 | collisionType=shaft | penDepth=0.0183 | localY=1.221 | effectiveLength=1.221 | isAgainstWall=false
+[1005] m03-contact-hysteresis | t=38054.4ms | forceBeforeDecay=0.5424 | threshold=4
+[1006] m03-contact-end | t=38072.7ms | forceAtEnd=0.0678 | smoothedForce=0.042 | hysteresisFrames=4
+[1007] m03-idle | t=38078.9ms | frame=6240 | dt=6.1 | hysteresis=5 | contactForce=0
+[1008] m03-idle | t=38442.3ms | frame=6300 | dt=6.1 | hysteresis=65 | contactForce=0
+[1009] m03-idle | t=38812.0ms | frame=6360 | dt=6 | hysteresis=125 | contactForce=0
+[1010] m03-idle | t=39175.5ms | frame=6420 | dt=6 | hysteresis=185 | contactForce=0

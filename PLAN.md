@@ -392,6 +392,29 @@ localY=1.05, effectiveLength=1.2 — 支点穿透 2cm 未缩短。
 4. 新增日志：`m03-pivot-deep-shrink`（深穿透直接缩短）、
    `m03-contact-resume-shrink`（resume 快速截断）
 
+#### v5.11 (2026-06-17) — 迭代投影深穿透直接截断 + contact-resume 直接赋值消除双缩循环
+**v5.10 遗留问题**（日志驱动分析）：
+
+**问题 A — 密集 pivot-shrink 双迭代循环（穿模+跳动）**：
+盲杖被椅子座面卡住时，每帧 iter=1(penDepth 2-3cm)→shrink 3cm→iter=2(penDepth 0.5-0.8cm)
+→shrink 3cm→下帧 penDepth 又 2-3cm→循环。持续 138+ 帧（~830ms）。
+日志证据：frame 2581~2719。
+
+根因：迭代投影时 penDepth > 3cm，但 shrink 只缩 MARGIN=3cm，需要多帧才能消除穿透。
+同时下帧 handPos 移动后支点又出现在原位置，形成循环。
+
+**问题 B — contact-resume-shrink lerp 0.5 不够快**：
+resume 时 penDepth=2.97cm，但 lerp 0.5 只缩了 1.7cm（effLen 1.582→1.599），
+残留穿透仍 1cm+。日志证据：frame 29691。
+
+**v5.11 修复**：
+1. 迭代投影深穿透直接截断：penDepth > 1.5cm 时直接缩到 localY，不依赖多帧 margin
+2. 浅穿透改进：增加 TINY_MARGIN=1.5cm 分支，替代固定的 3cm margin
+3. contact-resume-shrink（tip/shaft 两处）：lerp 0.5 → 直接赋值，彻底消除阶梯式跳动
+
+
+
+
 
 
 

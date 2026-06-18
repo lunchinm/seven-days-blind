@@ -163,21 +163,39 @@ class RippleSystem {
 
     ripple.mesh.visible = true;
 
-    // [RIPPLE-DIAG] 记录 trigger 调用
+    // [RIPPLE-DIAG] 记录 trigger 调用 — 端到端可见性追踪
     if (window.DiagLogger) {
-      const typicalDist = useMode === 1 ? (0.5 * initScale / Math.max(initScale, 0.001)) : 'N/A';
-      DiagLogger.log('trigger', {
+      // Mode 1: 计算预测可见时间
+      // shader 中球面顶点 worldDist ≈ meshScale * 0.5 (SphereGeometry 半径 0.5)
+      // 归一化 dist = worldDist / uWorldRadius ≈ 0.5（因 uWorldRadius = meshScale）
+      // ring 在 dist ≈ uRadius 时可见 → 需要 uRadius ≈ 0.5
+      // uRadius 从 initRadius 线性插值到 1.0，速率为 (1.0-initRadius)/lifetime per秒
+      let predVisibleSec = 'N/A';
+      let predVisibleFrames = 'N/A';
+      if (useMode === 1) {
+        const targetURadius = 0.5; // 球面顶点归一化距离 ≈ 0.5
+        const growRate = (1.0 - initRadius) / this._lifetime; // uRadius 增长速度（/秒）
+        if (growRate > 0 && initRadius < targetURadius) {
+          predVisibleSec = ((targetURadius - initRadius) / growRate);
+          predVisibleFrames = Math.ceil(predVisibleSec * 60); // 假设 60fps
+        } else if (initRadius >= targetURadius) {
+          predVisibleSec = 0;
+          predVisibleFrames = 1; // 首帧即见
+        }
+      }
+
+      DiagLogger.log('m04-trigger', {
         mode: useMode,
         force: clampedForce.toFixed(4),
-        initRadius: initRadius.toFixed(4),
-        initScale: initScale.toFixed(4),
-        uWorldRadius: useMode === 1 ? initScale.toFixed(4) : 'N/A',
-        uRadius: initRadius.toFixed(4),
-        uAlpha: '1.0',
-        // [DIAG] 全方向延迟: shader中dist≈0.5, uRadius从initRadius→1.0而非0→1.0
-        omniDistVsRadius: useMode === 1
-          ? `typicalDist≈${typicalDist.toFixed(4)}, uRadiusStart=${initRadius.toFixed(4)}, gap=${(Number(typicalDist) - initRadius).toFixed(4)}`
-          : 'N/A',
+        initRadius: initRadius.toFixed(4),       // uRadius 起始值
+        lifetime: this._lifetime.toFixed(2),
+        born: ripple.born.toFixed(4),             // 触发时间戳
+        // Mode 1 延迟预测
+        predVisibleSec: typeof predVisibleSec === 'number' ? predVisibleSec.toFixed(4) : predVisibleSec,
+        predVisibleFrames: typeof predVisibleFrames === 'number' ? String(predVisibleFrames) : predVisibleFrames,
+        note: useMode === 1
+          ? `sphereDist≈0.5, uRadius:${initRadius.toFixed(3)}→1.0, need≈${(Math.max(0, 0.5-initRadius)).toFixed(3)} to reach 0.5`
+          : 'plane UV mode',
         activeCount: this._active.length,
       });
     }
@@ -224,38 +242,76 @@ class RippleSystem {
         ripple.material.uniforms.uWorldRadius.value = worldRadius;
       }
 
-      // [RIPPLE-DIAG] 波纹首帧日志（每波纹只记录一次）
-      if (!ripple._diagLogged && progress < 0.02) {
+      // [RIPPLE-DIAG] 波纹首帧 + 首次可见帧日志
+      if (!ripple._diagLogged && progress < 0.05) {
         ripple._diagLogged = true;
+
+        // 计算首次可见帧（Mode 1: 球面 dist≈0.5, ring 在 uRadius≈0.5 可见）
+        // 追踪从 born 到首次 ringMatch 的帧数
+        if (ripple.mode === 1) {
+          const meshScale = ripple.mesh.scale.x;
+          const worldRadius = radius * ripple.maxRadius;
+          const typicalVertexDist = meshScale > 0.001
+            ? (0.5 * meshScale) / Math.max(worldRadius, 0.001)
+            : 999;
+          const ringVisible = Math.abs(typicalVertexDist - radius) < 0.15; // 15% 容差
+          ripple._firstVisibleFrame = ringVisible ? 1 : null; // 标记是否首帧可见
+          ripple._firstVisibleAge = ringVisible ? age : null;
+        }
+
         if (window.DiagLogger) {
-          DiagLogger.log('update-first', {
-            age: age.toFixed(4),
+          DiagLogger.log('m04-update-first', {
+            age: age.toFixed(4),              // 从 born 到首帧的秒数
             progress: progress.toFixed(4),
             alpha: alpha.toFixed(4),
             uRadius: radius.toFixed(4),
-            uWorldRadius: ripple.mode === 1 ? worldRadius.toFixed(4) : 'N/A',
+            uWorldRadius: ripple.mode === 1 ? (radius * ripple.maxRadius).toFixed(4) : 'N/A',
             meshScale: ripple.mode === 1 ? ripple.mesh.scale.x.toFixed(4) : 'N/A',
             born: ripple.born.toFixed(4),
             now: now.toFixed(4),
-            // [DIAG] 分析可见性: dist≈worldDist/uWorldRadius
-            // 球面顶点worldDist ≈ meshScale (scale*0.5), 所以dist≈0.5
-            // uRadius从0线性增长, 需要dist≈uRadius才可见
-            visibilityNote: ripple.mode === 1
-              ? `sphereVtxDist≈0.5, uRadius=${radius.toFixed(4)}, ringVisibleWhen_uRadius≈0.5`
+            firstFrameLatency: age.toFixed(4), // 首帧延迟 = 触发到首帧的秒数
+            ringVisibleFirst: ripple.mode === 1
+              ? (ripple._firstVisibleFrame !== null ? (ripple._firstVisibleFrame ? 'YES' : 'NO') : 'N/A')
               : 'N/A',
           });
         }
       }
 
-      // [RIPPLE-DIAG] 每30帧输出所有活跃波纹状态（周期性采样）
+      // [RIPPLE-DIAG] 追踪首次可见帧（仅 Mode 1，在首帧之后检测）
+      if (ripple.mode === 1 && ripple._firstVisibleFrame === null && progress > 0.05) {
+        const meshScale = ripple.mesh.scale.x;
+        const worldRadius = radius * ripple.maxRadius;
+        const typicalVertexDist = meshScale > 0.001
+          ? (0.5 * meshScale) / Math.max(worldRadius, 0.001)
+          : 999;
+        const ringVisible = Math.abs(typicalVertexDist - radius) < 0.15;
+        if (ringVisible) {
+          ripple._firstVisibleFrame = Math.round(progress * this._lifetime * 60); // 估算帧数
+          ripple._firstVisibleAge = age;
+          if (window.DiagLogger) {
+            DiagLogger.log('m04-first-visible', {
+              age: age.toFixed(4),            // 从触发到首次可见的秒数
+              estFrame: String(ripple._firstVisibleFrame),
+              uRadius: radius.toFixed(4),
+              typicalVertexDist: typicalVertexDist.toFixed(4),
+              gap: (Math.abs(typicalVertexDist - radius)).toFixed(4),
+              note: 'ring首次命中球面顶点',
+            });
+          }
+        }
+      }
+
+      // [RIPPLE-DIAG] 每 30 帧采样活跃波纹状态（周期性快照）
       if (!ripple._frameCounter) ripple._frameCounter = 0;
       ripple._frameCounter++;
-      if (ripple.mode === 1 && ripple._frameCounter % 30 === 0) {
+      if (ripple._frameCounter % 30 === 0) {
         if (window.DiagLogger) {
           const meshScale = ripple.mesh.scale.x;
-          // 球面上典型顶点的 worldDist ≈ meshScale * 0.5 (SphereGeometry半径0.5)
+          const worldRadius = radius * ripple.maxRadius;
+          // 球面上典型顶点的 worldDist ≈ meshScale * 0.5 (SphereGeometry 半径 0.5)
           const typicalDist = meshScale > 0.001 ? (0.5 * meshScale) / Math.max(worldRadius, 0.001) : 999;
-          DiagLogger.log('update-sample', {
+          const ringMatch = Math.abs(typicalDist - radius) < 0.15;
+          DiagLogger.log('m04-update-sample', {
             age: age.toFixed(4),
             progress: progress.toFixed(4),
             alpha: alpha.toFixed(4),
@@ -263,14 +319,33 @@ class RippleSystem {
             uWorldRadius: worldRadius.toFixed(4),
             meshScale: meshScale.toFixed(4),
             typicalVertexDist: typicalDist.toFixed(4),
-            ringMatch: Math.abs(typicalDist - radius) < 0.2 ? 'YES' : 'NO',
-            visible: ripple.mesh.visible,
+            ringVisible: ringMatch ? 'YES' : 'NO',
+            gap: Math.abs(typicalDist - radius).toFixed(4),
+            mode: ripple.mode,
           });
         }
       }
 
       // 回收已完成的波纹
       if (progress >= 1.0) {
+        // [RIPPLE-DIAG] 波纹生命周期结束日志
+        if (window.DiagLogger && ripple._diagLogged) {
+          DiagLogger.log('m04-update-done', {
+            totalAge: age.toFixed(4),           // 总存活时间
+            lifetime: ripple.lifetime.toFixed(2),
+            firstVisibleAge: ripple._firstVisibleAge !== undefined
+              ? (ripple._firstVisibleAge !== null ? ripple._firstVisibleAge.toFixed(4) : 'never')
+              : 'mode0',
+            firstVisibleFrame: ripple._firstVisibleFrame !== undefined
+              ? (ripple._firstVisibleFrame !== null ? String(ripple._firstVisibleFrame) : 'never')
+              : 'mode0',
+            visibleRatio: ripple._firstVisibleAge !== null && ripple._firstVisibleAge !== undefined
+              ? ((age - ripple._firstVisibleAge) / age).toFixed(4)
+              : 'N/A',
+            mode: ripple.mode,
+            brightness: ripple.brightness.toFixed(2),
+          });
+        }
         this._recycle(ripple, i);
       }
     }

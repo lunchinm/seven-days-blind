@@ -135,7 +135,7 @@ class FPSController {
 
 ---
 
-### M03：导盲杖系统（Cane System） ✅ 已完成
+### M03：导盲杖系统（Cane System） 🟡 准完成（已知穿模问题，待后续修复）
 
 **目标**：3D 导盲杖模型、射线碰撞检测、滚轮长度调节、左键敲击动画。
 
@@ -229,11 +229,30 @@ class CaneSystem {
 
 ---
 
-### M04：波纹效果（Ripple Effect） ✅ 已完成
+### M04：波纹效果（Ripple Effect） 🔧 开发中 — 延迟诊断
 
 **目标**：使用 ShaderMaterial 实现碰撞点波纹扩散，支持沿表面和全方向两种模式。
 
 **依赖**：M01 核心引擎、M03 导盲杖系统（通过 `cane.contactPoint` + `cane.contactForce` + `cane.onCollision`）
+
+**当前问题**：波纹出现有可见延迟（Mode 1 全方向模式），需要诊断日志定位根因。
+
+#### 诊断日志节点 (v6.1r+)
+>- **`m04-contact`**（30帧周期）：接触状态快照 — force/position/normal/mode/sustainedTimer/activeRipples
+>- **`m04-contact-start`**（首次接触）：triggerTime/force/position/normal/mode → trigger 调用
+>- **`m04-contact-sustained`**（持续接触触发）：sustainedForce/mode/activeRipples
+>- **`m04-contact-end`**（接触结束）：activeRipples
+>- **`m04-trigger`**（RippleSystem.trigger）：mode/force/initRadius/lifetime/born/predVisibleSec(预测可见时间)/predVisibleFrames(预测可见帧数)/note(延迟分析)
+>- **`m04-update-first`**（波纹首帧）：age/progress/alpha/uRadius/uWorldRadius/meshScale/born/now/firstFrameLatency/ringVisibleFirst
+>- **`m04-first-visible`**（首次 ring 命中球面顶点）：age/estFrame/uRadius/typicalVertexDist/gap
+>- **`m04-update-sample`**（30帧周期）：age/progress/alpha/uRadius/uWorldRadius/meshScale/typicalVertexDist/ringVisible/gap
+>- **`m04-update-done`**（波纹结束）：totalAge/lifetime/firstVisibleAge/firstVisibleFrame/visibleRatio(可见时间占比)
+
+**延迟分析关键指标**：
+- `m04-trigger.predVisibleSec`：预测 uRadius 从 initRadius 增长到 0.5 需要的秒数
+- `m04-update-first.firstFrameLatency`：触发到首帧渲染的实际延迟
+- `m04-first-visible.age`：触发到 ring 首次可见的实际秒数
+- `m04-update-done.visibleRatio`：波纹生命周期中可见时间占比
 
 **与 M03 对接**：
 

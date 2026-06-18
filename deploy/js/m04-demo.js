@@ -333,13 +333,30 @@ engine.startLoop((dt) => {
     const force = cane.contactForce;
     const normal = cane.contactNormal;
 
-    if (!wasContacting) {
-      // [RIPPLE-DIAG] 记录首次接触
-      DiagLogger.log('demo', {
+    // [RIPPLE-DIAG] 每次接触状态都记录 contact 数据（低频率，每 30 帧一次）
+    if (!cane._diagContactFrame) cane._diagContactFrame = 0;
+    cane._diagContactFrame++;
+    if (cane._diagContactFrame % 30 === 0) {
+      DiagLogger.log('m04-contact', {
         force: force.toFixed(4),
         px: pos.x.toFixed(3), py: pos.y.toFixed(3), pz: pos.z.toFixed(3),
         nx: normal.x.toFixed(3), ny: normal.y.toFixed(3), nz: normal.z.toFixed(3),
         mode: currentMode,
+        sustainedTimer: sustainedContactTimer.toFixed(4),
+        activeRipples: ripple.getActiveCount(),
+      });
+    }
+
+    if (!wasContacting) {
+      // [RIPPLE-DIAG] 记录首次接触 → 触发波纹
+      const triggerTime = performance.now() / 1000;
+      DiagLogger.log('m04-contact-start', {
+        triggerTime: triggerTime.toFixed(4),
+        force: force.toFixed(4),
+        px: pos.x.toFixed(3), py: pos.y.toFixed(3), pz: pos.z.toFixed(3),
+        nx: normal.x.toFixed(3), ny: normal.y.toFixed(3), nz: normal.z.toFixed(3),
+        mode: currentMode,
+        note: 'contactStart → trigger',
       });
 
       // 刚接触 → 触发初始波纹
@@ -352,10 +369,21 @@ engine.startLoop((dt) => {
         sustainedContactTimer -= SUSTAINED_INTERVAL;
         // 持续接触波纹更小但保证最小可见力度（force 取 40%，最低 0.15）
         const sustainedForce = Math.max(force * 0.4, 0.15);
+        DiagLogger.log('m04-contact-sustained', {
+          sustainedForce: sustainedForce.toFixed(4),
+          mode: currentMode,
+          activeRipples: ripple.getActiveCount(),
+        });
         ripple.trigger(pos.clone(), normal, sustainedForce, currentMode);
       }
     }
   } else {
+    if (wasContacting) {
+      DiagLogger.log('m04-contact-end', {
+        activeRipples: ripple.getActiveCount(),
+        note: 'contact ended',
+      });
+    }
     sustainedContactTimer = 0;
   }
 

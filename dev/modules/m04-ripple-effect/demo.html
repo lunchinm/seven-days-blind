@@ -91,9 +91,8 @@
       <p>点击下方按钮进入，然后 <span>点击画面</span> 锁定鼠标</p>
       <p><span>WASD</span> 移动 | <span>鼠标</span> 旋转视角</p>
       <p><span>左键</span> 敲击导盲杖 → 碰撞点触发波纹</p>
-      <p><span>数字 1</span> 沿表面模式 | <span>数字 2</span> 全方向模式</p>
       <p style="color:#FFD93D; font-size:12px; margin-top:8px;">
-        青色波纹从碰撞点扩散，模拟声波在水面传播！
+        青色波纹沿碰撞面扩散，揭示物体轮廓！
       </p>
       <button class="btn-start" id="btn-start">🚀 进入演示</button>
     </div>
@@ -110,9 +109,9 @@
 
   <!-- 模式指示器 -->
   <div id="mode-indicator">
-    <span id="mode-icon">🌐</span>
-    <span id="mode-name">全方向模式</span>
-    <span id="mode-hint">按 1/2 切换</span>
+    <span id="mode-icon">〰️</span>
+    <span id="mode-name">沿表面模式</span>
+    <span id="mode-hint">波纹沿碰撞面扩散</span>
   </div>
 
   <!-- 碰撞提示 -->
@@ -121,43 +120,37 @@
   <!-- 着色器脚本 -->
   <script type="x-shader/x-vertex" id="ripple-vertex-shader">
     varying vec2 vUv;
-    varying vec3 vWorldNormal;
-    varying vec3 vWorldPos;
     void main() {
         vUv = uv;
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vWorldPos = worldPos.xyz;
-        vWorldNormal = normalize(mat3(modelMatrix) * normal);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
     }
   </script>
   <script type="x-shader/x-fragment" id="ripple-fragment-shader">
     varying vec2 vUv;
-    varying vec3 vWorldNormal;
-    varying vec3 vWorldPos;
     uniform float uRadius;
+    uniform float uMaxRadius;
     uniform float uAlpha;
     uniform float uRingWidth;
     uniform vec3 uColor;
-    uniform int uMode;
-    uniform vec3 uCenter;
-    uniform float uWorldRadius;
+    uniform int uRingCount;
+    uniform float uRingSpacing;
     void main() {
-        float dist;
-        float edgeFade = 1.0;
-        float innerFade = 1.0;
-        if (uMode == 0) {
-            dist = length(vUv - 0.5) * 2.0;
-            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
-            innerFade = smoothstep(0.0, 0.02, dist);
-        } else {
-            float worldDist = length(vWorldPos - uCenter);
-            dist = worldDist / max(uWorldRadius, 0.001);
-            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
-            innerFade = smoothstep(0.0, 0.02, dist);
+        float uvDist = length(vUv - 0.5) * 2.0;
+        float normRadius = uRadius / max(uMaxRadius, 0.001);
+        float ringWidthUV = uRingWidth / max(uMaxRadius, 0.001);
+        float ring = 1.0 - smoothstep(0.0, ringWidthUV, abs(uvDist - normRadius));
+        float ringTotal = ring;
+        if (uRingCount >= 2) {
+            float ring2Radius = normRadius - uRingSpacing / max(uMaxRadius, 0.001);
+            if (ring2Radius > 0.0) {
+                float r2 = 1.0 - smoothstep(0.0, ringWidthUV * 0.8, abs(uvDist - ring2Radius));
+                ringTotal += r2 * 0.5;
+            }
         }
-        float ring = 1.0 - smoothstep(0.0, uRingWidth, abs(dist - uRadius));
-        float alpha = ring * edgeFade * innerFade * uAlpha;
+        float edgeFade = 1.0 - smoothstep(normRadius - 0.03, normRadius + 0.08, uvDist);
+        float innerFade = smoothstep(0.0, 0.02, uvDist);
+        float alpha = ringTotal * edgeFade * innerFade * uAlpha;
+        alpha = min(alpha, 0.9);
         gl_FragColor = vec4(uColor, alpha);
     }
   </script>

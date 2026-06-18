@@ -1,12 +1,12 @@
 /**
- * M04 波纹效果系统 Demo
+ * M04 波纹效果系统 Demo v3.0
  * 集成 M01 CoreEngine + M02 FPSController + M03 CaneSystem + M04 RippleSystem
  *
  * 验证内容：
- * - 左键敲击物体，碰撞点产生青色波纹
- * - 按 1 键切换为沿表面传播模式
- * - 按 2 键切换为全方向传播模式
- * - 波纹持续时间约 1.5 秒，逐渐淡出
+ * - 左键敲击物体，碰撞点产生青色波纹（大波纹，双环效果）
+ * - 持续接触物体，定期产生微弱小波纹
+ * - 波纹沿表面传播，垂直于碰撞面
+ * - 波纹零延迟出现，逐渐淡出
  * - 使用 AdditiveBlending 实现发光效果
  */
 
@@ -25,8 +25,6 @@ const elCollisionHint = document.getElementById('collision-hint');
 
 // ==================== 诊断日志 ====================
 
-// 使用 M10 DiagLogger 模块（全局 DiagLogger 由 m10-diag.js 提供）
-// M10 init 默认 autoCreateButton=true，自动在左下角创建导出按钮
 DiagLogger.init({
   serverUrl: 'http://localhost:3001',
   maxLogs: 10000,
@@ -224,19 +222,12 @@ const cane = new CaneSystem(camera, scene, {
 
 cane.addColliders(collisionObjects);
 
-// ── 边沿检测：追踪碰撞状态变化 ──
-let wasContacting = false;
-
-// ── 持续接触计时器：沿表面模式持续接触时定期产生小波纹 ──
-let sustainedContactTimer = 0;
-const SUSTAINED_INTERVAL = 0.15; // 持续接触时每 0.15s 产生一个小波纹
-
+// 碰撞回调（仅用于 UI 提示）
 cane.onCollision((data) => {
   const objName = data.object.name || '(未命名)';
   elHit.textContent = `${objName} (${data.material})`;
   elHit.style.color = '#FFD93D';
 
-  // 显示碰撞提示
   elCollisionHint.classList.add('show');
   clearTimeout(cane._hintTimeout);
   cane._hintTimeout = setTimeout(() => {
@@ -250,9 +241,7 @@ cane.onCollision((data) => {
   }, 3000);
 });
 
-cane.onTapStart((action) => {
-  // 敲击开始时不做特殊处理，波纹由更新循环中的轮询触发
-});
+cane.onTapStart(() => {});
 cane.onTapEnd(() => {});
 
 console.log('[M04 Demo] CaneSystem 初始化完成');
@@ -260,42 +249,28 @@ console.log('[M04 Demo] CaneSystem 初始化完成');
 // ==================== M04 波纹系统 ====================
 
 const ripple = new RippleSystem(scene, {
-  maxRipples: 25,
-  lifetime: 1.5,
+  maxRipples: 30,
   maxRadius: 1.5,
   color: '#4ECDC4',
-  ringWidth: 0.08,
-  mode: 1, // 默认全方向
-  sphereSegments: 32,
+  ringWidth: 0.06,
+  sustainedInterval: 0.15,
+  sustainedMinIntensity: 0.05,
 });
 
-// 加载着色器（从 DOM script 标签读取）
 ripple.loadShaders();
 
-console.log('[M04 Demo] RippleSystem 初始化完成');
-
-// ==================== 状态变量 ====================
-
-let currentMode = 1; // 0=沿表面, 1=全方向
-
-function updateModeUI() {
-  if (currentMode === 0) {
-    elMode.textContent = '沿表面';
-    elModeIcon.textContent = '〰️';
-    elModeName.textContent = '沿表面模式';
-  } else {
-    elMode.textContent = '全方向';
-    elModeIcon.textContent = '🌐';
-    elModeName.textContent = '全方向模式';
-  }
-  ripple.setMode(currentMode);
-}
+console.log('[M04 Demo] RippleSystem v3.0 初始化完成');
 
 // ==================== 更新循环 ====================
 
 let frameCount = 0;
 let fpsAccum = 0;
 let currentFPS = 0;
+
+// 更新 UI 显示
+elMode.textContent = '沿表面';
+elModeIcon.textContent = '〰️';
+elModeName.textContent = '沿表面模式';
 
 engine.startLoop((dt) => {
   // FPS 统计
@@ -316,85 +291,28 @@ engine.startLoop((dt) => {
   cane.update(dt);
 
   // ═══════════════════════════════════════════
-  // M04 波纹触发（核心逻辑）
+  // M04 波纹触发 — 使用 v3.0 接口
   // ═══════════════════════════════════════════
-  // 所有参数（位置、力度、法线）完全由 M03 的公开接口驱动：
-  //   - cane.contactPoint   → 接触点世界坐标（每帧更新）
-  //   - cane.contactForce   → 归一化穿透力度 0~1（每帧更新）
-  //   - cane.contactNormal  → 接触面法线（每帧更新）
-  // 不再依赖 onCollision 回调（有 0.25s 防抖），零延迟。
 
   const isContacting = cane.contactPoint !== null
     && cane.contactForce > 0.01
     && cane.contactNormal !== null;
 
   if (isContacting) {
-    const pos = cane.contactPoint;
-    const force = cane.contactForce;
-    const normal = cane.contactNormal;
-
-    // [RIPPLE-DIAG] 每次接触状态都记录 contact 数据（低频率，每 30 帧一次）
-    if (!cane._diagContactFrame) cane._diagContactFrame = 0;
-    cane._diagContactFrame++;
-    if (cane._diagContactFrame % 30 === 0) {
-      DiagLogger.log('m04-contact', {
-        force: force.toFixed(4),
-        px: pos.x.toFixed(3), py: pos.y.toFixed(3), pz: pos.z.toFixed(3),
-        nx: normal.x.toFixed(3), ny: normal.y.toFixed(3), nz: normal.z.toFixed(3),
-        mode: currentMode,
-        sustainedTimer: sustainedContactTimer.toFixed(4),
-        activeRipples: ripple.getActiveCount(),
-      });
-    }
-
-    if (!wasContacting) {
-      // [RIPPLE-DIAG] 记录首次接触 → 触发波纹
-      const triggerTime = performance.now() / 1000;
-      DiagLogger.log('m04-contact-start', {
-        triggerTime: triggerTime.toFixed(4),
-        force: force.toFixed(4),
-        px: pos.x.toFixed(3), py: pos.y.toFixed(3), pz: pos.z.toFixed(3),
-        nx: normal.x.toFixed(3), ny: normal.y.toFixed(3), nz: normal.z.toFixed(3),
-        mode: currentMode,
-        note: 'contactStart → trigger',
-      });
-
-      // 刚接触 → 触发初始波纹
-      ripple.trigger(pos.clone(), normal, force, currentMode);
-      sustainedContactTimer = 0;
-    } else {
-      // 持续接触：两种模式都定期产生小波纹
-      sustainedContactTimer += dt;
-      if (sustainedContactTimer >= SUSTAINED_INTERVAL) {
-        sustainedContactTimer -= SUSTAINED_INTERVAL;
-        // 持续接触波纹更小但保证最小可见力度（force 取 40%，最低 0.15）
-        const sustainedForce = Math.max(force * 0.4, 0.15);
-        DiagLogger.log('m04-contact-sustained', {
-          sustainedForce: sustainedForce.toFixed(4),
-          mode: currentMode,
-          activeRipples: ripple.getActiveCount(),
-        });
-        ripple.trigger(pos.clone(), normal, sustainedForce, currentMode);
-      }
-    }
+    ripple.updateContact({
+      position: cane.contactPoint,
+      normal: cane.contactNormal,
+      intensity: cane.contactForce,
+    }, dt);
   } else {
-    if (wasContacting) {
-      DiagLogger.log('m04-contact-end', {
-        activeRipples: ripple.getActiveCount(),
-        note: 'contact ended',
-      });
-    }
-    sustainedContactTimer = 0;
+    ripple.updateContact(null, dt);
   }
-
-  wasContacting = isContacting;
 
   // M04 更新
   ripple.update(dt);
 
   // 更新 UI
-  const len = cane.getCurrentLength();
-  elLen.textContent = len.toFixed(2) + 'm';
+  elLen.textContent = cane.getCurrentLength().toFixed(2) + 'm';
   elRipple.textContent = ripple.getActiveCount();
 });
 
@@ -415,16 +333,6 @@ fps.onLockChange((locked) => {
 
 window.addEventListener('keydown', (event) => {
   switch (event.code) {
-    case 'Digit1':
-      currentMode = 0;
-      updateModeUI();
-      console.log('[M04 Demo] 模式切换: 沿表面传播 (Mode 0)');
-      break;
-    case 'Digit2':
-      currentMode = 1;
-      updateModeUI();
-      console.log('[M04 Demo] 模式切换: 全方向传播 (Mode 1)');
-      break;
     case 'KeyR':
       camera.position.set(0, 1.7, 5);
       const euler = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -434,5 +342,5 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-console.log('[M04 Demo] 就绪。点击"进入演示"开始。');
-console.log('[M04 Demo] 操作提示: WASD移动 | 鼠标旋转 | 左键敲击触发波纹 | 1/2切换模式');
+console.log('[M04 Demo v3.0] 就绪。点击"进入演示"开始。');
+console.log('[M04 Demo] 操作提示: WASD移动 | 鼠标旋转 | 左键敲击触发波纹');

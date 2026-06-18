@@ -590,7 +590,35 @@ class CaneSystem {
     if (dist >= radius) return null;
 
     const penetration = radius - dist;
-    const localNormal = dist > 0.0001 ? distVec.normalize() : new THREE.Vector3(0, 1, 0);
+
+    // 法线：当胶囊体深深嵌入（dist≈0）时，distVec 不可靠
+    // 改用各轴穿透分量推断最近的面方向
+    let localNormal;
+    if (dist > 0.0001) {
+      localNormal = distVec.normalize();
+    } else {
+      // 计算 localContact 到 AABB 各面的有符号距离
+      const dxMin = localContact.x - bb.min.x;
+      const dxMax = bb.max.x - localContact.x;
+      const dyMin = localContact.y - bb.min.y;
+      const dyMax = bb.max.y - localContact.y;
+      const dzMin = localContact.z - bb.min.z;
+      const dzMax = bb.max.z - localContact.z;
+
+      // 找最近的面（距离最小的轴）
+      const minDistX = Math.min(dxMin, dxMax);
+      const minDistY = Math.min(dyMin, dyMax);
+      const minDistZ = Math.min(dzMin, dzMax);
+
+      localNormal = new THREE.Vector3();
+      if (minDistX <= minDistY && minDistX <= minDistZ) {
+        localNormal.set(dxMin < dxMax ? -1 : 1, 0, 0);
+      } else if (minDistY <= minDistX && minDistY <= minDistZ) {
+        localNormal.set(0, dyMin < dyMax ? -1 : 1, 0);
+      } else {
+        localNormal.set(0, 0, dzMin < dzMax ? -1 : 1);
+      }
+    }
 
     // 转换回世界空间
     const worldContactOnCapsule = localContact.clone().applyMatrix4(worldMatrix);

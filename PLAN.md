@@ -16,9 +16,9 @@
 - **导盲杖交互**：鼠标左键向前轻点，滚轮调节长度（有上限），触碰物体时发出音效
 - **声波波纹**：盲杖触碰物体时，接触点产生波纹扩散，揭示物体轮廓
 - **三档难度**：
-  - 最高：全黑，仅见盲杖；波纹沿表面传播
-  - 中等：波纹全方向传播，短暂显示范围内物体 + 字幕提示
-  - 最低：模糊可见光亮和物体
+  - 最易：模糊可见光亮和物体 + 波纹（沿表面） + 声音提示
+  - 中等：波纹（沿表面） + 声音提示
+  - 最难：仅波纹（沿表面），全黑无其他提示
 - **7天叙事**：每天一个场景、任务线和剧情字幕
 
 ---
@@ -229,38 +229,46 @@ class CaneSystem {
 
 ---
 
-### M04：波纹效果（Ripple Effect） 🔧 开发中 — 延迟诊断
+### M04：波纹效果（Ripple Effect） ✅ v3.0 — 沿表面模式
 
-**目标**：使用 ShaderMaterial 实现碰撞点波纹扩散，支持沿表面和全方向两种模式。
+**目标**：使用 ShaderMaterial 实现碰撞点波纹扩散，仅支持沿表面传播模式。盲杖触碰墙面时在墙面产生垂直于墙面的波纹平面。碰撞时产生大波纹，持续接触时产生微弱波纹。
 
-**依赖**：M01 核心引擎、M03 导盲杖系统（通过 `cane.contactPoint` + `cane.contactForce` + `cane.onCollision`）
+**依赖**：M01 核心引擎、M03 导盲杖系统（通过 `cane.contactPoint` + `cane.contactForce` + `cane.contactNormal`）
 
-**当前问题**：波纹出现有可见延迟（Mode 1 全方向模式），需要诊断日志定位根因。
+**核心设计**：
+- **沿表面传播**：PlaneGeometry 平贴碰撞面，UV 径向环从接触点向外扩散
+- **碰撞法线对齐**：`trigger()` 使用 `setFromUnitVectors` 将平面法线旋转到碰撞面法线方向，实现垂直于墙面的波纹
+- **统一强度值**：`intensity` 直接透传 M03 的 `contactForce` (0~1)，M04 和 M06 共用同一数据源
+- **碰撞波纹**：首次接触/敲击时触发，半径 0.3~1.5m（由 intensity 决定），高强度产生双环
+- **持续波纹**：持续接触时每 0.15s 自动产生小波纹，半径 0.1~0.4m，亮度低
 
-#### 诊断日志节点 (v6.1r+)
->- **`m04-contact`**（30帧周期）：接触状态快照 — force/position/normal/mode/sustainedTimer/activeRipples
->- **`m04-contact-start`**（首次接触）：triggerTime/force/position/normal/mode → trigger 调用
->- **`m04-contact-sustained`**（持续接触触发）：sustainedForce/mode/activeRipples
->- **`m04-contact-end`**（接触结束）：activeRipples
->- **`m04-trigger`**（RippleSystem.trigger）：mode/force/initRadius/lifetime/born/predVisibleSec(预测可见时间)/predVisibleFrames(预测可见帧数)/note(延迟分析)
->- **`m04-update-first`**（波纹首帧）：age/progress/alpha/uRadius/uWorldRadius/meshScale/born/now/firstFrameLatency/ringVisibleFirst
->- **`m04-first-visible`**（首次 ring 命中球面顶点）：age/estFrame/uRadius/typicalVertexDist/gap
->- **`m04-update-sample`**（30帧周期）：age/progress/alpha/uRadius/uWorldRadius/meshScale/typicalVertexDist/ringVisible/gap
->- **`m04-update-done`**（波纹结束）：totalAge/lifetime/firstVisibleAge/firstVisibleFrame/visibleRatio(可见时间占比)
+#### M04 修改记录
 
-**延迟分析关键指标**：
-- `m04-trigger.predVisibleSec`：预测 uRadius 从 initRadius 增长到 0.5 需要的秒数
-- `m04-update-first.firstFrameLatency`：触发到首帧渲染的实际延迟
-- `m04-first-visible.age`：触发到 ring 首次可见的实际秒数
-- `m04-update-done.visibleRatio`：波纹生命周期中可见时间占比
+#### v3.0 (2026-06-18) — 简化为仅沿表面模式 + 难度配置重构 🔴
+- **重大简化**：删除 Mode 1（全方向球体）全部代码、几何体、对象池
+- **仅保留 Mode 0**：PlaneGeometry 平贴碰撞面，UV 径向环从接触点向外扩散
+- **法线对齐修复**：`trigger()` 使用 `setFromUnitVectors(planeNormal, collisionNormal)` 将波纹平面旋转到垂直于墙面的方向，确保触碰墙壁时波纹沿墙面传播
+- **Shader 简化**：fragment shader 删除 Mode 1 分支（worldDist 计算、多重环、innerFade/edgeFade/beyondFade），仅保留 UV 径向环逻辑
+- **Vertex shader 简化**：删除 `vWorldPos`/`vWorldNormal` varying（Mode 0 不需要）
+- **JS 简化**：
+  - 删除 `_sphereGeometry`、`_poolOmni`、`_sphereSegments`
+  - 删除 `setMode()`/`getMode()` 方法
+  - 删除 `trigger()` 的 `mode` 参数
+  - 删除 `_getOrCreateMesh()` 的 mode 分支
+  - 删除 `update()` 中的 Mode 1 诊断采样
+- **三档难度重新定义**：
+  - 最易：模糊可见光亮和物体 + 波纹 + 声音
+  - 中等：波纹 + 声音
+  - 最难：仅波纹，全黑无其他提示
+- dev 和 deploy 已同步
 
 **与 M03 对接**：
 
 | M03 暴露接口 | M04 使用方式 |
 |---|---|
-| `cane.contactPoint` (Vector3) | `ripple.trigger(position, ...)` — 波纹触发位置 |
-| `cane.contactForce` (0~1) | 控制波纹初始半径和亮度强度 |
-| `cane.onCollision` 回调中的 `normal` | `ripple.trigger(..., normal, mode)` — 传播方向 |
+| `cane.contactPoint` (Vector3) | `updateContact({ position })` — 波纹触发位置 |
+| `cane.contactForce` (0~1) | `updateContact({ intensity })` — 统一强度，控制波纹大小/亮度/生命周期 |
+| `cane.contactNormal` (Vector3) | `updateContact({ normal })` — Mode 0 朝向对齐 |
 
 **输出文件**：
 - `modules/m04-ripple-effect/m04-ripple.js` — 波纹系统
@@ -273,19 +281,29 @@ class CaneSystem {
 ```javascript
 class RippleSystem {
   constructor(scene, options);
-  trigger(position, normal, mode);  // 触发波纹（0=沿表面, 1=全方向）
-  update(deltaTime);                // 更新所有活跃波纹
-  clear();                          // 清除所有波纹
-  dispose();                        // 释放资源
+  loadShaders(vertexSrc, fragmentSrc);  // 加载着色器
+  trigger(position, normal, opts);      // 直接触发波纹（沿表面）
+  updateContact(contact);               // 更新接触状态（内化调度，推荐）
+  update(deltaTime);                    // 更新所有活跃波纹
+  clear();                              // 清除所有波纹
+  getActiveCount();                     // 活跃波纹数
+  dispose();                            // 释放资源
 }
+
+// trigger opts:
+// { intensity: 0~1, isSustained: bool }
+
+// updateContact 参数:
+// null → 结束接触
+// { position: Vector3, normal: Vector3, intensity: 0~1 }
 ```
 
 **验证内容**：
-- 左键敲击物体，碰撞点产生青色波纹
-- 按 `1` 键切换为沿表面传播模式（波纹像水波沿物体表面扩散）
-- 按 `2` 键切换为全方向传播模式（波纹像球面扩散）
-- 波纹持续时间约 1.5 秒，逐渐淡出
-- 使用 AdditiveBlending 实现发光效果
+- 左键敲击物体，碰撞点立即产生青色大波纹（零延迟），高强度出现双环
+- 持续接触物体，每 0.15s 自动产生微弱小波纹
+- 波纹沿碰撞面表面扩散（PlaneGeometry 平贴碰撞面，法线对齐）
+- 盲杖触碰墙壁时，波纹垂直于墙面扩散
+- 波纹逐渐淡出，使用 AdditiveBlending 实现发光效果
 
 ---
 
@@ -317,15 +335,16 @@ class DifficultySystem {
 
 **三档难度配置**：
 
-| 参数 | 最高 (HARD) | 中等 (MEDIUM) | 最低 (EASY) |
+| 参数 | 最难 (HARD) | 中等 (MEDIUM) | 最易 (EASY) |
 |------|-------------|---------------|-------------|
-| 环境光 | 0.0 | 0.05 | 0.3 |
-| 方向光 | 0.0 | 0.1 | 0.4 |
+| 环境光 | 0.0 | 0.0 | 0.3 |
+| 方向光 | 0.0 | 0.0 | 0.4 |
 | 雾密度 | 0.15 | 0.08 | 0.02 |
-| 物体透明度 | 0.0 | 0.05 | 0.3 |
-| 波纹模式 | 沿表面 (0) | 全方向 (1) | 全方向 (1) |
-| 物体名称提示 | 否 | 是 | 是 |
-| 场景亮度 | 0.0 | 0.1 | 0.4 |
+| 物体透明度 | 0.0 | 0.0 | 0.3 |
+| 波纹（沿表面） | ✅ | ✅ | ✅ |
+| 声音提示 | ❌ | ✅ | ✅ |
+| 物体可见 | ❌ | ❌ | ✅（模糊光亮） |
+| 场景亮度 | 0.0 | 0.0 | 0.4 |
 
 **验证内容**：
 - 场景包含多种物体（墙、桌子、椅子、金属管等）
@@ -522,7 +541,7 @@ class UISystem {
 
 ---
 
-### M10：诊断日志模块（Diag Logger） ✅ 已完成
+### M10：诊断日志模块（Diag Logger） ✅ 已完成 (v2.1)
 
 **目标**：提供通用诊断日志 API，支持浏览器下载和本地服务器保存，任意模块可直接调用记录结构化日志。
 
@@ -539,39 +558,41 @@ class UISystem {
 // 全局对象 DiagLogger，无需 new
 DiagLogger.init(options)          // 初始化，配置服务器地址、最大日志数等
 DiagLogger.log(node, params)      // 记录一条日志（node=来源标识, params=键值对）
-DiagLogger.debug(node, params)    // 记录 DEBUG 级别日志（仅在 minLevel='DEBUG' 时写入）
+DiagLogger.debug(node, params)    // 记录 DEBUG 级别日志
 DiagLogger.warn(node, params)     // 记录 WARN 级别日志
 DiagLogger.error(node, params)    // 记录 ERROR 级别日志
 DiagLogger.export(options)        // 导出日志（优先服务器保存，降级浏览器下载）
 DiagLogger.clear()                // 清空所有日志
 DiagLogger.getLogs()              // 获取全部日志条目数组
 DiagLogger.getCount()             // 获取当前日志条数
-DiagLogger.setLevel(level)        // 设置最低日志等级 ('DEBUG'|'INFO'|'WARN'|'ERROR')
-DiagLogger.showHUD(show)          // 显示/隐藏实时日志 HUD 浮层
-DiagLogger.toggleHUD()            // 切换 HUD 显示
 DiagLogger.query({node,tag,level,lastN}) // 按条件查询日志
 DiagLogger.detectOscillation(node, key, windowFrames) // 趋势分析
+DiagLogger.removeButton()         // 移除自动创建的导出按钮
 ```
+
+**v2.1 变更**：
+- 去掉等级过滤：所有日志直接全部记录，不再按等级过滤
+- 去掉 HUD 浮层：不再显示实时诊断 HUD，不再有 `setLevel`/`showHUD`/`toggleHUD` API
+- 保留趋势分析 API（检测 oscillation 模式）
+- 保留 query 查询 API
 
 **使用方式**：
 ```javascript
 // 1. 在 HTML 中引入 <script src="m10-diag.js"></script>
-// 2. 初始化（自动创建导出按钮，无需手动注册快捷键）
+// 2. 初始化（默认 autoCreateButton=true，自动在左下角创建导出按钮）
 DiagLogger.init({
   serverUrl: 'http://localhost:3001',
-  maxLogs: 20000,
-  exportPrefix: 'cane-diag',
-  minLevel: 'INFO',              // 默认 INFO
-  showHUD: true,                 // 开启实时 HUD
-  hudMaxLines: 15,
+  maxLogs: 10000,
+  exportPrefix: 'ripple-diag',    // 导出文件名前缀
+  // autoCreateButton: true       // 默认 true，自动创建导出按钮
 });
 
 // 3. 记录日志（任意模块直接调用）
-DiagLogger.log('m03-physics', { frame: 120, springAngleDeg: 3.5, contactForce: 0.85 });
-DiagLogger.warn('m03-warn', { type: 'deep-penetration', penMm: 35.2 });
+DiagLogger.log('m04-trigger', { mode: 1, force: 0.85, initRadius: 0.12 });
+DiagLogger.warn('m04-warn', { type: 'shader-not-loaded' });
 
 // 4. 导出日志
-//    点击左下角按钮 → DiagLogger.export({ prefix: 'cane-diag' })
+//    点击左下角按钮 → DiagLogger.export({ prefix: exportPrefix })
 //    或手动调用 → DiagLogger.export({ prefix: 'my-module' })
 ```
 
@@ -579,14 +600,11 @@ DiagLogger.warn('m03-warn', { type: 'deep-penetration', penMm: 35.2 });
 
 | 方式 | 功能 | 说明 |
 |--------|------|------|
-| **左下角按钮** | 导出日志 | 优先保存到本地服务器 `logs/` 目录，不可达时降级为浏览器下载 |
-| **Ctrl+H** | 切换 HUD | 右上角弹出/隐藏实时诊断日志浮层（显示最近 15 条 INFO+ 日志） |
-| **Ctrl+L** | 切换日志等级 | INFO ↔ DEBUG。INFO 只记录关键节点，DEBUG 额外记录详细调试信息 |
+| **左下角按钮** | 导出日志 | M10 自动创建，点击即导出；优先保存到本地服务器 `logs/` 目录，不可达时降级为浏览器下载 |
 
 **设计决策**：
-- **左下角导出按钮**：M10 自动创建，点击即导出；Pointer Lock 状态下需先 Esc 退出
-- **Ctrl+H/L 组合键**：Ctrl 键不用于游戏移动，组合键安全无冲突
-- `autoCreateButton` 默认 `true`，不需要按钮时设 `false`
+- **左下角导出按钮**：M10 自动创建（`autoCreateButton` 默认 `true`），点击即导出；Pointer Lock 状态下需先 Esc 退出
+- 不需要按钮时设置 `autoCreateButton: false`（如上线环境或不需要 UI 的场景）
 - 线上部署时不加载 M10 脚本即可移除所有调试功能
 
 **导出策略**：

@@ -151,43 +151,37 @@
   <!-- M04 波纹着色器 -->
   <script type="x-shader/x-vertex" id="ripple-vertex-shader">
     varying vec2 vUv;
-    varying vec3 vWorldNormal;
-    varying vec3 vWorldPos;
     void main() {
         vUv = uv;
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vWorldPos = worldPos.xyz;
-        vWorldNormal = normalize(mat3(modelMatrix) * normal);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
     }
   </script>
   <script type="x-shader/x-fragment" id="ripple-fragment-shader">
     varying vec2 vUv;
-    varying vec3 vWorldNormal;
-    varying vec3 vWorldPos;
     uniform float uRadius;
+    uniform float uMaxRadius;
     uniform float uAlpha;
     uniform float uRingWidth;
     uniform vec3 uColor;
-    uniform int uMode;
-    uniform vec3 uCenter;
-    uniform float uWorldRadius;
+    uniform int uRingCount;
+    uniform float uRingSpacing;
     void main() {
-        float dist;
-        float edgeFade = 1.0;
-        float innerFade = 1.0;
-        if (uMode == 0) {
-            dist = length(vUv - 0.5) * 2.0;
-            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
-            innerFade = smoothstep(0.0, 0.02, dist);
-        } else {
-            float worldDist = length(vWorldPos - uCenter);
-            dist = worldDist / max(uWorldRadius, 0.001);
-            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
-            innerFade = smoothstep(0.0, 0.02, dist);
+        float uvDist = length(vUv - 0.5) * 2.0;
+        float normRadius = uRadius / max(uMaxRadius, 0.001);
+        float ringWidthUV = uRingWidth / max(uMaxRadius, 0.001);
+        float ring = 1.0 - smoothstep(0.0, ringWidthUV, abs(uvDist - normRadius));
+        float ringTotal = ring;
+        if (uRingCount >= 2) {
+            float ring2Radius = normRadius - uRingSpacing / max(uMaxRadius, 0.001);
+            if (ring2Radius > 0.0) {
+                float r2 = 1.0 - smoothstep(0.0, ringWidthUV * 0.8, abs(uvDist - ring2Radius));
+                ringTotal += r2 * 0.5;
+            }
         }
-        float ring = 1.0 - smoothstep(0.0, uRingWidth, abs(dist - uRadius));
-        float alpha = ring * edgeFade * innerFade * uAlpha;
+        float edgeFade = 1.0 - smoothstep(normRadius - 0.03, normRadius + 0.08, uvDist);
+        float innerFade = smoothstep(0.0, 0.02, uvDist);
+        float alpha = ringTotal * edgeFade * innerFade * uAlpha;
+        alpha = min(alpha, 0.9);
         gl_FragColor = vec4(uColor, alpha);
     }
   </script>

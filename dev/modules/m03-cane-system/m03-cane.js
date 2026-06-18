@@ -60,6 +60,17 @@ class CaneSystem {
     this._currentHandPos = null;    // 手部位置
     this._angularVelocity = 0;      // 当前角速度大小（标量，用于阻尼）
 
+    // ── Ghosting 修正持久化记忆（方案3：多帧累积修正，避免单帧大幅跳跃）──
+    this._ghostMemory = {
+      active: false,       // 是否正在累积修正
+      axis: null,          // 推出旋转轴（单位向量）
+      targetAngle: 0,      // 累计需要的总修正角度
+      appliedAngle: 0,     // 已应用的角度
+      objName: null,       // 穿模的物体名（用于判断是否同一障碍物）
+      decayTimer: 0,       // 连续未检测到 ghosting 的帧数
+      maxPerFrame: 0.087,  // 单帧最大修正 ~5°（平滑累积）
+    };
+
     // ── 动画状态 ──
     this._animBaseQuat = null;
     this._animBaseLength = 0;
@@ -403,16 +414,33 @@ class CaneSystem {
 
       // ── 穿模检测 + 修正：多采样点扫描 ──
       // 在盲杖上取 N+1 个均匀采样点（含两端），检测是否有中间段穿过物体
-      // 如果检测到 ghosting，返回旋转修正，合并到 totalCorrection
+      // 如果检测到 ghosting，更新持久化记忆（多帧累积修正，避免单帧大幅跳跃）
       const ghostCorrection = this._checkGhosting(
         capsuleA, capsuleB, capsuleRadius, handPos, v.springDir
       );
-      if (ghostCorrection && !totalCorrection) {
-        totalCorrection = ghostCorrection;
-      } else if (ghostCorrection && totalCorrection) {
+      if (ghostCorrection) {
+        this._updateGhostMemory(ghostCorrection);
+      } else {
+        this._decayGhostMemory();
+      }
+    }
+
+    // ================================================================
+    // Step 2.5: 从 ghosting 记忆中取出本帧应应用的修正
+    // ================================================================
+    //
+    // ghosting 修正采用多帧累积策略：每帧只应用一小部分（~5°），
+    // 避免单帧 ~30° 的突变导致方向跳跃。
+    // 普通碰撞修正仍然直接应用（一次性推出穿透）。
+    //
+    const ghostApply = this._getGhostApplyCorrection();
+    if (ghostApply) {
+      if (!totalCorrection) {
+        totalCorrection = ghostApply;
+      } else {
         // 合并：取需要更大旋转角度的修正
-        if (Math.abs(ghostCorrection.angle) > Math.abs(totalCorrection.angle)) {
-          totalCorrection = ghostCorrection;
+        if (Math.abs(ghostApply.angle) > Math.abs(totalCorrection.angle)) {
+          totalCorrection = ghostApply;
         }
       }
     }
@@ -956,6 +984,93 @@ class CaneSystem {
     }
 
     return null;
+  }
+
+  // ====================================================================
+  // Ghosting 修正持久化记忆（方案3：多帧累积）
+  // ====================================================================
+  //
+  // 问题：单帧 ghosting 修正角度可达 ~29°，直接应用造成方向跳跃。
+  // 解决：将修正拆分为多帧累积，每帧只应用一小部分（~5°），
+  //       同时记录目标角度，确保最终修正到位。
+  // ====================================================================
+
+  /**
+   * 更新 ghosting 修正记忆
+   *
+   * 当检测到 ghosting 时调用，记录本帧的修正需求。
+   * 如果与记忆中的障碍物相同（旋转轴方向接近），累加 targetAngle；
+   * 如果是新的障碍物，重置记忆。
+   *
+   * @param {{ axis: THREE.Vector3, angle: number, blockAxis: THREE.Vector3 }} ghostCorrection
+   */
+  _updateGhostMemory(ghostCorrection) {
+    const gm = this._ghostMemory;
+    const absAngle = Math.abs(ghostCorrection.angle);
+
+    if (!gm.active) {
+      // 首次激活记忆
+      gm.active = true;
+      gm.axis = ghostCorrection.axis.clone();
+      gm.targetAngle = absAngle;
+      gm.appliedAngle = 0;
+      gm.objName = null; // 可通过 ghostCorrection 扩展
+      gm.decayTimer = 0;
+    } else {
+      // 检查是否是同一障碍物（旋转轴方向接近）
+      const axisDot = gm.axis.dot(ghostCorrection.axis);
+      if (axisDot > 0.7) {
+        // 同一障碍物 → 累加目标角度
+        gm.targetAngle = Math.max(gm.targetAngle, absAngle);
+        gm.decayTimer = 0;
+      } else {
+        // 不同障碍物 → 重置记忆
+        gm.axis.copy(ghostCorrection.axis);
+        gm.targetAngle = absAngle;
+        gm.appliedAngle = 0;
+        gm.decayTimer = 0;
+      }
+    }
+  }
+
+  /**
+   * ghosting 记忆衰减
+   *
+   * 连续多帧未检测到 ghosting 时调用，逐步清除记忆。
+   */
+  _decayGhostMemory() {
+    const gm = this._ghostMemory;
+    if (!gm.active) return;
+
+    gm.decayTimer++;
+    // 连续 8 帧未检测到 ghosting → 清除记忆
+    if (gm.decayTimer > 8) {
+      gm.active = false;
+      gm.targetAngle = 0;
+      gm.appliedAngle = 0;
+      gm.axis = null;
+      gm.objName = null;
+    }
+  }
+
+  /**
+   * 从 ghosting 记忆中取出本帧应应用的修正
+   *
+   * @returns {{ axis: THREE.Vector3, angle: number }|null}
+   */
+  _getGhostApplyCorrection() {
+    const gm = this._ghostMemory;
+    if (!gm.active || gm.targetAngle <= 0 || gm.appliedAngle >= gm.targetAngle) {
+      return null;
+    }
+
+    // 计算本帧应应用的修正：不超过 maxPerFrame 和剩余角度
+    const remaining = gm.targetAngle - gm.appliedAngle;
+    const applyAngle = Math.min(remaining, gm.maxPerFrame);
+
+    gm.appliedAngle += applyAngle;
+
+    return { axis: gm.axis.clone(), angle: applyAngle };
   }
 
   // ====================================================================

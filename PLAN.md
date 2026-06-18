@@ -208,13 +208,17 @@ class CaneSystem {
   - `m03-collision` 增强：增加碰撞点坐标
   - 删除旧版日志节点（`m03-direction-trace`、`m03-force-deflect`、`m03-pivot-deep-shrink` 等旧 pipeline 专用节点）
 
-#### v6.3 (2026-06-18) — Ghosting 弹簧抑制（方案1）
->- **根因**：v6.2 的 ghosting 修正被弹簧系统抵消——每帧 ghosting 产生 ~8.6° 推出旋转，但弹簧累积角速度在下一帧把盲杖拉回穿模位置，形成拉锯战（direction-jump 从 9→43）
->- **修复**：引入 ghosting 预检测 + 弹簧抑制机制
->  - **Step 0**（新增）：在弹簧计算之前，用 `_currentDir` 做一次 ghosting 预检测，获取 `blockAxis`（障碍物方向旋转轴）
->  - **Step 1 弹簧**：如果弹簧旋转方向与 `blockAxis` 相反（`dot < -0.5`，即弹簧把盲杖拉向障碍物内部），衰减角速度 85%，小角速度直接清零
->  - `_checkGhosting` 返回值新增 `blockAxis` 字段：修正旋转轴的反方向（推出障碍物的方向）
->- **效果预期**：弹簧不再把盲杖拉回穿模位置，ghosting 修正能稳定生效；direction-jump 应显著减少
+#### v6.4 (2026-06-18) — Ghosting 多帧累积修正（方案1+3）
+>- **v6.3 问题**：弹簧抑制成功消除 ghosting（240→4），但碰撞修正失去弹簧阻尼后每帧 ~30° 突变，direction-jump 反而从 43→56（平均 22.6°）
+>- **根因**：方案1 抑制了弹簧向障碍物的拉力，但碰撞修正仍然每帧一次性大幅旋转（上限 35°），无弹簧阻尼平滑
+>- **修复**：叠加方案3（ghosting 修正持久化记忆）+ 保留方案1（弹簧抑制）
+>  - 新增 `_ghostMemory` 状态：`{ active, axis, targetAngle, appliedAngle, decayTimer, maxPerFrame: 0.087 }`
+>  - `_updateGhostMemory(ghostCorrection)`：检测到 ghosting 时更新记忆（同轴累加 targetAngle，异轴重置）
+>  - `_decayGhostMemory()`：连续 8 帧无 ghosting 则清除记忆
+>  - `_getGhostApplyCorrection()`：从记忆中取出本帧修正 = `min(remaining, maxPerFrame)` ≈ 每帧最多 ~5°
+>  - Step 2 中 ghosting 修正不再直接合并到 totalCorrection，改为更新记忆
+>  - Step 2.5（新增）：从记忆中取出累积修正，合并到 totalCorrection
+>- **效果预期**：ghosting 修正从单帧 ~29° 突变 → 多帧 5°/帧 平滑累积；普通碰撞修正不受影响（仍一次性推出）
 
 #### v6.2 (2026-06-18) — 穿模修复：ghosting 修正 + 圆管深度穿透增强
 - **`_checkGhosting` 从纯诊断升级为诊断+修正**：检测到中段穿模（ghosting）时，不仅记录日志，还生成旋转修正返回给调用者合并到 `totalCorrection`

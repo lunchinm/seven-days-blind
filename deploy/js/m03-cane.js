@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.24 穿模修复（多 Agent 协作）
+ * M03 导盲杖系统 (CaneSystem) — v6.0 切线投影（取消法向分量，沿表面滑动）
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -87,6 +87,23 @@
  *       修复：_shrinkRecoveryWindow>0 时，迭代投影不缩 effLen（只做方向投影）
  *    C. 恢复竞赛：contact-end 后无碰撞分支 lerp 恢复 effLen 与 pivot-shrink 竞赛
  *       修复：无碰撞分支也检查 _contactHysteresis 和 _shrinkRecoveryWindow，最近脱离时限制恢复
+ *
+ * v5.23 (2026-06-18) — 径向采样增强 + 推出力度加大（多 Agent 协作修复）
+ *
+ * 问题 A — 杖身碰圆管时仍穿模（用户反馈 + 日志分析）：
+ *   - 用户反馈：盲杖伸向金属管B（半径 0.06m）时仍穿模
+ *   - 根因1：径向采样 16 方向对圆管曲面检测精度仍不足，部分角度下射线仍穿过面段间隙
+ *   - 根因2：_resolvePivotConstraint 的安全边距不足，推出后盲杖仍靠近穿透区
+ *   - 修复A — 径向方向 16→24（角度间隙 22.5°→15°）：
+ *     - 动态生成 24 个径向方向（for 循环 + cos/sin），覆盖管壁曲面更完整
+ *   - 修复B — 安全边距加大：penDepth 阈值 0.005→0.003，系数 1.5→2.0，上限 0.08→0.10
+ *     - 更深的安全边距确保盲杖完全离开穿透区，特别对抗圆管曲面
+ *
+ * 问题 B — 跳动问题（滞回期间力度跳变）：
+ *   - 日志证据：contactForce 在滞回期间出现跳变（forceBeforeDecay 突然变大）
+ *   - 根因：弹簧刚度在碰撞期间仍过大（虽已设为 0，但恢复期间拉回力度仍强）
+ *   - 修复：已在 v5.3 中将碰撞/滞回期间刚度设为 0，本版本无额外修复
+ *   - 后续：需在 _updateContactInfo 中添加滞回期间的力度跳变检测（DiagLogger.warn）
  */
 class CaneSystem {
   constructor(camera, scene, options = {}) {
@@ -212,7 +229,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v5.24 (penetration fix: shaftSamples=16, detectRadius+0.10, baseMargin=0.025) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v6.0 (tangent projection: cancel normal force, slide along surface) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -361,46 +378,28 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3: 理想方向弹簧（Ideal Direction Spring）
+    // Step 3: 理想方向弹簧（Ideal Direction Spring）— v6.0 简化
     // ═══════════════════════════════════════════
     //
-    // v5.3 核心修复：碰撞/滞回期间弹簧目标 = _currentDir（不拉），
-    // 让碰撞响应完全控制方向，切断"弹簧拉回→再穿透→再推出"对抗循环
+    // v6.0 核心重构：
+    //   旧算法：碰撞时刚度=0（不拉）→ 碰撞响应推出 → 弹簧恢复拉回 → 再穿透（振荡）
+    //         本质是"弹回"模型：先允许进入再推出，导致推拉对抗
     //
-    // 旧算法问题：即使刚度降到 15%/30%，弹簧力仍能把盲杖拉回穿透区
-    //   弹簧方向 = slerp(_currentDir, lookDir, ...) 可能穿过物体
-    //   导致每帧：碰撞推出 → 弹簧拉回 → 再穿透 → 再推出（跳动）
+    //   新算法：始终拉向 lookDir，但通过 Step 3.5 的切线投影，
+    //         直接屏蔽掉指向物体内部的速度分量，盲杖沿表面滑动而不弹回。
+    //         理解：不是"弹回来"，而是"进不去"——垂直于表面的力被直接取消。
     //
-    // 新算法：碰撞/滞回中弹簧锁定 _currentDir，不向 lookDir 拉
-    //   滞回结束后从碰撞响应方向平滑恢复到 lookDir
+    //   - 接触时刚度降为 50%，确保沿表面滑动平滑不卡手
+    //   - 不再需要 _stiffnessRecoveryT 渐进恢复，切线投影自然保证稳定性
     const cosAngle = THREE.MathUtils.clamp(this._currentDir.dot(lookDir), -1, 1);
     const angle = Math.acos(cosAngle);
 
     const isInContact = this._contactHysteresis < this._contactHysteresisThreshold;
-    let effectiveStiffness;
-    let springTarget; // v5.3: 弹簧目标方向（可能是 lookDir 或 _currentDir）
-
-    if (isInContact) {
-      // v5.3: 碰撞/滞回中：弹簧目标 = _currentDir（即不拉向 lookDir）
-      //   让碰撞响应完全控制方向，彻底切断对抗循环
-      effectiveStiffness = 0;
-      springTarget = this._currentDir;
-      this._stiffnessRecoveryT = 0;
-    } else {
-      // v5.3: 滞回结束后：从 _currentDir 平滑恢复到 lookDir
-      //   恢复速度由指数平滑控制，避免跳变
-      if (!this._stiffnessRecoveryT) this._stiffnessRecoveryT = 0;
-      this._stiffnessRecoveryT = Math.min(1, this._stiffnessRecoveryT + dtClamped * 6); // ~167ms 恢复
-      // 弹簧目标：从 _currentDir 到 lookDir 的插值
-      const recoverT = this._stiffnessRecoveryT;
-      const recoverQ = new THREE.Quaternion().setFromUnitVectors(this._currentDir, lookDir);
-      const stepQ = new THREE.Quaternion().identity().slerp(recoverQ, recoverT);
-      springTarget = this._currentDir.clone().applyQuaternion(stepQ).normalize();
-      effectiveStiffness = this.springStiffness * recoverT; // 刚度随恢复进度增加
-    }
+    // v6.0: 接触时刚度减半（而非清零），保留切向拉力让盲杖沿表面滑动
+    const effectiveStiffness = isInContact ? this.springStiffness * 0.5 : this.springStiffness;
+    const springTarget = lookDir;
 
     // 弹簧步进 = stiffness * angle * dt，但有上限避免过冲
-    // v5.3: angle 是 _currentDir 到 springTarget 的角度
     const springAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
     const springStep = Math.min(effectiveStiffness * springAngle * dtClamped, springAngle * 0.95);
 
@@ -417,121 +416,44 @@ class CaneSystem {
     }
 
     // ═══════════════════════════════════════════
-    // Step 3.5: v5.19 弹簧恢复碰撞预检测（方向推出 + 阻尼优化）
+    // Step 3.5: 表面切线投影（Surface Tangent Projection）— v6.0
     // ═══════════════════════════════════════════
     //
-    // v5.18 遗留问题：
-    //   - oscillating 时 stiffness=10% 仍太慢，方向偏转 20°+ 后恢复极慢 → 卡手
-    //   - 非 oscillating 时 recoveryT 回退太激进（deflectAngle*2）→ 弹簧恢复被反复打断
-    //   - 穿模：偏转角 5×atan2+0.1 不够大，无法真正推出穿透区
+    // 核心思路（替代旧弹回模型）：
+    //   不是检测到穿模后"弹开"，而是在弹簧方向指向物体内部时，
+    //   直接取消法线分量（垂直于表面的力），仅保留切线分量（沿表面滑动的力）
     //
-    // v5.19 修复：
-    //   - oscillating 时 stiffness=25%（提升 2.5×），更快沿表面滑动脱离穿透区
-    //   - 非 oscillating 时 stiffness 保持 50%（不变），恢复速度已够
-    //   - recoveryT 回退阻尼 deflectAngle*2→1.2（减轻过度阻尼）
-    //   - deflectAngle 系数 5→8（更大的偏转角）
-    //   - 振荡退出 60→40 帧（更快恢复正常弹簧）
+    //   数学：springDir' = normalize(springDir - (springDir·normal) * normal)
+    //   效果：盲杖沿表面自然滑动，不会弹回、不会振荡
     //
-    // v5.20: 振荡退出检测修复
-    //   v5.18~v5.19 bug：firstFrame 在每次 deflect 时被重置为当前帧，
-    //   导致 framesSinceLastDeflect 永远 < 40，振荡从未退出。
-    //   日志证据：frame 300~5400，deflectOscillating 始终 true，deflectCount=31 不减少。
-    //   修复：新增 _lastDeflectFrame 独立追踪最后一次 deflect 帧号，
-    //   firstFrame 仅用于窗口计数（60帧窗口内 deflect 累积）。
-    if (this._deflectHistory && this._deflectHistory.count > 0) {
-      const lastDeflectFrame = this._lastDeflectFrame || this._deflectHistory.firstFrame;
-      const framesSinceLastDeflect = this._diagFrameCount - lastDeflectFrame;
-      // v5.20: 30 帧无 deflect → 清除振荡历史（缩短到 30 帧，更快恢复）
-      if (framesSinceLastDeflect > 30) {
-        this._deflectHistory = { count: 0, firstFrame: this._diagFrameCount };
-        this._lastDeflectFrame = 0;
-      }
-    }
+    //   与旧 Step 3.5 的区别：
+    //   - 旧：旋转偏转 → 可能有残余法线分量 → 需要振荡检测、刚度调节 → 复杂且不稳定
+    //   - 新：直接投影 → 法线分量归零 → 无需任何额外调节 → 简单且稳定
+    const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
+    const preCheckShaft = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
 
-    if (!isInContact && this._stiffnessRecoveryT > 0 && this._stiffnessRecoveryT < 1) {
-      // 弹簧正在恢复中，用 springDir 做预检测
-      const preCheckTip = this._sphereSweepTip(handPos, springDir, this._length);
-      const preCheckShaft = this._detectShaftPivot(handPos, springDir, this._effectiveLength);
+    if (preCheckTip || preCheckShaft) {
+      const hitNormal = preCheckShaft?.hitNormal || preCheckTip?.hitNormal || null;
+      if (hitNormal && hitNormal.lengthSq() > 0.001) {
+        const intoSurface = springDir.dot(hitNormal);
+        if (intoSurface < 0) {
+          // 取消垂直于表面的分量 → 盲杖沿表面切线滑动
+          const projected = springDir.clone()
+            .addScaledVector(hitNormal, -intoSurface)
+            .normalize();
+          springDir.copy(projected);
 
-      if (preCheckTip || preCheckShaft) {
-        // 获取穿透点的碰撞法线
-        const hitNormal = preCheckShaft?.hitNormal || preCheckTip?.hitNormal || null;
-        const penDepth = preCheckShaft?.penDepth || preCheckTip?.penetration || 0;
+          // 刷新接触滞回，让接触状态正确反映
+          this._contactHysteresis = 0;
 
-        if (hitNormal && penDepth > 0.001) {
-          // v5.14: 摆动检测 — 如果短时间内连续多次 spring-deflect，
-          //   说明处于"偏转-恢复-偏转"振荡状态
-          if (!this._deflectHistory) {
-            this._deflectHistory = { count: 0, firstFrame: 0 };
-          }
-          // v5.20: 记录最后一次 deflect 帧号（用于退出检测）
-          this._lastDeflectFrame = this._diagFrameCount;
-          if (this._diagFrameCount - this._deflectHistory.firstFrame > 60) {
-            this._deflectHistory = { count: 1, firstFrame: this._diagFrameCount };
-          } else {
-            this._deflectHistory.count++;
-          }
-          const isOscillating = this._deflectHistory.count >= 3;
-
-          // v5.19: 偏转角度放大 — 系数 5→8，+0.1→+0.12 基础偏转
-          //   1cm 穿透 → 0.17rad≈9.7°（v5.18: 0.14rad≈8°）
-          //   3cm 穿透 → 0.30rad≈17°（v5.18: 0.23rad≈13°）
-          const deflectAngle = Math.min(0.55, Math.atan2(penDepth, this._length) * 8 + 0.12);
-
-          // 旋转轴 = springDir × hitNormal（法线方向推出）
-          const axis = new THREE.Vector3().crossVectors(springDir, hitNormal).normalize();
-          if (axis.length() > 0.001) {
-            const deflectQ = new THREE.Quaternion().setFromAxisAngle(axis, deflectAngle);
-            const deflectedDir = springDir.clone().applyQuaternion(deflectQ).normalize();
-
-            // v5.19: 振荡时 stiffness=25%（v5.18 的 2.5×），更快沿表面滑动
-            //   非振荡时 stiffness=50%（不变），保持正常恢复速度
-            if (isOscillating) {
-              springTarget = deflectedDir;
-              effectiveStiffness *= 0.25;  // v5.19: 25% 刚度（v5.18: 10%）
-            } else {
-              springTarget = deflectedDir;
-              effectiveStiffness *= 0.5;   // 保持 50%
-            }
-
-            // v5.19: recoveryT 回退阻尼减轻 — deflectAngle*2→1.2
-            //   避免弹簧恢复被反复打断导致卡手
-            if (!isOscillating) {
-              const dampingAmount = deflectAngle * 1.2;
-              this._stiffnessRecoveryT = Math.max(0.05, this._stiffnessRecoveryT - dampingAmount);
-            }
-
-            const newSpringAngle = Math.acos(THREE.MathUtils.clamp(this._currentDir.dot(springTarget), -1, 1));
-            const newSpringStep = Math.min(effectiveStiffness * newSpringAngle * dtClamped, newSpringAngle * 0.95);
-
-            if (newSpringAngle < 0.0001 || newSpringStep < 0.0001) {
-              springDir = this._currentDir.clone();
-            } else {
-              const t2 = Math.min(newSpringStep / newSpringAngle, 1.0);
-              const springQ2 = new THREE.Quaternion().setFromUnitVectors(this._currentDir, springTarget);
-              const stepQ2 = new THREE.Quaternion().identity().slerp(springQ2, t2);
-              springDir = this._currentDir.clone().applyQuaternion(stepQ2).normalize();
-            }
-
-            if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 10 === 0) {
-              const curToSpringAngle = this._currentDir.angleTo(springDir) * 57.3;
-              const springToLookAngle = springDir.angleTo(lookDir) * 57.3;
-              DiagLogger.log('m03-spring-deflect', {
-                frame: this._diagFrameCount,
-                recoveryT: +this._stiffnessRecoveryT.toFixed(3),
-                blockedBy: preCheckTip ? 'tip' : 'shaft',
-                penDepth: +penDepth.toFixed(4),
-                deflectAngle: +deflectAngle.toFixed(4),
-                damping: isOscillating ? 0 : +(deflectAngle * 1.2).toFixed(4),
-                oscillating: isOscillating,
-                deflectCount: this._deflectHistory ? this._deflectHistory.count : 0,
-                stiffness: +(effectiveStiffness).toFixed(2),
-                cur2springDeg: +curToSpringAngle.toFixed(2),
-                spring2lookDeg: +springToLookAngle.toFixed(2),
-                effLen: +this._effectiveLength.toFixed(3),
-                obj: preCheckShaft?.hitObject?.name || preCheckTip?.hitObject?.name || '(unknown)',
-              });
-            }
+          if (this._diagEnabled && window.DiagLogger && this._diagFrameCount % 30 === 0) {
+            DiagLogger.log('m03-tangent-project', {
+              frame: this._diagFrameCount,
+              blockedBy: preCheckTip ? 'tip' : 'shaft',
+              intoSurface: +intoSurface.toFixed(4),
+              normal: [hitNormal.x.toFixed(3), hitNormal.y.toFixed(3), hitNormal.z.toFixed(3)],
+              obj: preCheckShaft?.hitObject?.name || preCheckTip?.hitObject?.name || '(unknown)',
+            });
           }
         }
       }
@@ -1463,7 +1385,7 @@ class CaneSystem {
     //   日志显示 penDepth 可达 0.036m（3.6cm），1cm 边距不够
     //   圆管曲面：推出后弹簧恢复容易再次穿透，需要更大余量
     const baseMargin = 0.025; // v5.24 fix: 0.015→0.025（基础 2.5cm），确保推出后完全离开穿透区
-    // v5.5: 穿透深度超过 0.003m 时，边距 = penDepth * 1.5（至少 1.5cm）
+    // v5.5: 穿透深度超过 0.005m 时，边距 = penDepth * 1.5（至少 1.5cm）
     // v5.22: penDepth 阈值 0.005→0.003，系数 1.5→2.0，上限 0.08→0.10
     const adaptiveMargin = penDepth > 0.003
       ? Math.max(0.015, penDepth * 2.0)
@@ -2021,8 +1943,8 @@ class CaneSystem {
     // 保留即时 console 输出便于实时调试
     if (this._diagVerbose) {
       console.log(
-        `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}"`, +
-        ` 材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
+        `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
+        `材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
       );
     }
     for (const cb of this._collisionCallbacks) {
@@ -2397,7 +2319,7 @@ class CaneSystem {
 
   dumpState() {
     const s = {
-      version: '5.24',
+      version: '4.0',
       _length: this._length,
       _effectiveLength: this._effectiveLength,
       _isAnimating: this._isAnimating,
@@ -2423,9 +2345,9 @@ class CaneSystem {
       contactPoint: this.contactPoint ? this.contactPoint.toArray() : null,
       contactForce: this.contactForce,
     };
-    console.log('[M03-DIAG] ===== 完整状态快照 =====');
+    console.log('[M03-DIAG] ====== 完整状态快照 ======');
     console.log(JSON.stringify(s, null, 2));
-    console.log('[M03-DIAG] ===== 快照结束 =====');
+    console.log('[M03-DIAG] ====== 快照结束 ======');
     return s;
   }
 

@@ -57,12 +57,9 @@
     if (window.DiagLogger) {
       DiagLogger.init({
         exportPrefix: 'cane-diag',
-        minLevel: 'INFO',           // 默认 INFO，Ctrl+L 切换 INFO↔DEBUG
-        showHUD: true,              // 开启实时 HUD，Ctrl+H 切换显示/隐藏
-        hudMaxLines: 15,
         maxLogs: 20000,
       });
-      console.log('[M10] DiagLogger 已初始化 (v2.0)');
+      console.log('[M10] DiagLogger 已初始化 (v1.3)');
     }
 
     // 1. M01: 初始化核心引擎
@@ -130,7 +127,7 @@
     GameState.isPlaying = true;
     console.log('[M10] 游戏初始化完成 ✓');
     console.log('[M10] 已注册模块:', ModuleRegistry.list().join(', '));
-    console.log('[M10] 调试快捷键: P=导出日志 | Ctrl+H=切换HUD | Ctrl+L=切换日志等级');
+    console.log('[M10] 日志导出: 点击左下角按钮或调用 DiagLogger.export()');
   }
 
   // ==================== 游戏主循环 ====================
@@ -149,29 +146,7 @@
 
   // ==================== 调试快捷键 ====================
 
-  // P 键导出日志 + Ctrl组合键切换HUD/日志等级
-  window.addEventListener('keydown', (event) => {
-    if (!window.DiagLogger) return;
-
-    // P: 导出日志
-    if (event.key === 'p' || event.key === 'P') {
-      DiagLogger.export({ prefix: 'cane-diag' });
-      event.preventDefault();
-    }
-    // Ctrl+H: 切换 HUD 显示
-    if (event.key === 'h' && event.ctrlKey) {
-      DiagLogger.toggleHUD();
-      event.preventDefault();
-    }
-    // Ctrl+L: 切换 INFO ↔ DEBUG 日志等级
-    if (event.key === 'l' && event.ctrlKey) {
-      const current = DiagLogger._config.minLevel;
-      const next = current === 'INFO' ? 'DEBUG' : 'INFO';
-      DiagLogger.setLevel(next);
-      console.log(`[M10] 日志等级切换: ${current} → ${next}`);
-      event.preventDefault();
-    }
-  });
+  // 不注册键盘快捷键，通过左下角按钮导出日志（M10 自动创建）
 
   // ==================== 碰撞处理 ====================
 

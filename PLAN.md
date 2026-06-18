@@ -527,13 +527,13 @@ DiagLogger.detectOscillation(node, key, windowFrames) // 趋势分析
 **使用方式**：
 ```javascript
 // 1. 在 HTML 中引入 <script src="m10-diag.js"></script>
-// 2. 初始化（P 键导出日志 + Ctrl组合键切换，不创建页面按钮）
+// 2. 初始化（自动创建导出按钮，无需手动注册快捷键）
 DiagLogger.init({
   serverUrl: 'http://localhost:3001',
   maxLogs: 20000,
   exportPrefix: 'cane-diag',
-  minLevel: 'INFO',              // 默认 INFO，Ctrl+L 切换 INFO↔DEBUG
-  showHUD: true,                 // 开启实时 HUD，Ctrl+H 切换显示/隐藏
+  minLevel: 'INFO',              // 默认 INFO
+  showHUD: true,                 // 开启实时 HUD
   hudMaxLines: 15,
 });
 
@@ -542,23 +542,22 @@ DiagLogger.log('m03-physics', { frame: 120, springAngleDeg: 3.5, contactForce: 0
 DiagLogger.warn('m03-warn', { type: 'deep-penetration', penMm: 35.2 });
 
 // 4. 导出日志
-//    P 键 → DiagLogger.export({ prefix: 'cane-diag' })
+//    点击左下角按钮 → DiagLogger.export({ prefix: 'cane-diag' })
 //    或手动调用 → DiagLogger.export({ prefix: 'my-module' })
 ```
 
-**调试快捷键**（仅开发时，由 M10 在 `main.js` 中注册；P 键直接导出，Ctrl组合键切换）：
+**导出方式**（开发时通过左下角按钮导出）：
 
-| 快捷键 | 功能 | 说明 |
+| 方式 | 功能 | 说明 |
 |--------|------|------|
-| **P** | 导出日志 | 优先保存到本地服务器 `logs/` 目录，不可达时降级为浏览器下载 |
+| **左下角按钮** | 导出日志 | 优先保存到本地服务器 `logs/` 目录，不可达时降级为浏览器下载 |
 | **Ctrl+H** | 切换 HUD | 右上角弹出/隐藏实时诊断日志浮层（显示最近 15 条 INFO+ 日志） |
 | **Ctrl+L** | 切换日志等级 | INFO ↔ DEBUG。INFO 只记录关键节点，DEBUG 额外记录详细调试信息 |
 
 **设计决策**：
-- **不创建页面按钮**：游戏为全屏 Pointer Lock 第一人称体验，按钮破坏沉浸感且在锁定态不可点击
-- **P 键导出**：单键快捷，不与 WASD 移动冲突（Pointer Lock 下 P 不触发浏览器行为）
+- **左下角导出按钮**：M10 自动创建，点击即导出；Pointer Lock 状态下需先 Esc 退出
 - **Ctrl+H/L 组合键**：Ctrl 键不用于游戏移动，组合键安全无冲突
-- `_createExportButton()`、`removeButton()`、`autoCreateButton` 配置项均已从代码中移除
+- `autoCreateButton` 默认 `true`，不需要按钮时设 `false`
 - 线上部署时不加载 M10 脚本即可移除所有调试功能
 
 **导出策略**：
@@ -746,6 +745,7 @@ project-root/
 - `DiagLogger.init()` 默认自动创建导出按钮（`autoCreateButton: true`），**各模块无需手动写按钮 HTML/CSS/JS**
 - 导出文件名通过 `exportPrefix` 参数区分：如 M03 用 `'cane-diag'`，M04 用 `'ripple-diag'`
 - 不需要按钮时设置 `autoCreateButton: false`（如上线环境或不需要 UI 的场景）
+- **当前 deploy 版保留 M10 引用用于调试**，正式上线前移除 `deploy/index.html` 中的 M10 引用即可
 
 ---
 

@@ -41,6 +41,7 @@
       logDir: 'logs',                        // 服务器端保存目录
       autoExport: false,                     // 是否自动导出
       maxLogs: 10000,                        // 最大日志条数
+      autoCreateButton: true,                // v2.1: 是否自动创建导出按钮（默认 true）
       exportPrefix: 'diag',                  // 导出文件名前缀
       minLevel: 'DEBUG',                     // v2.0: 最低日志等级
       hudMaxLines: 12,                       // v2.0: HUD 最大显示行数
@@ -50,6 +51,7 @@
     _logs: [],
     _seq: 0,
     _initialized: false,
+    _buttonEl: null,        // v2.1: 导出按钮 DOM
     _hudEl: null,           // v2.0: HUD DOM 元素
     _hudVisible: false,     // v2.0: HUD 是否可见
     _hudLines: [],          // v2.0: HUD 行缓存
@@ -60,6 +62,7 @@
      * @param {string}  [options.serverUrl]         - 日志服务器地址
      * @param {string}  [options.logDir]            - 服务器端日志目录
      * @param {number}  [options.maxLogs]           - 最大日志条数
+     * @param {boolean} [options.autoCreateButton]  - v2.1: 是否自动创建导出按钮，默认 true
      * @param {string}  [options.exportPrefix]      - 导出文件名前缀，默认 'diag'
      * @param {string}  [options.minLevel]          - v2.0: 最低日志等级，默认 'DEBUG'
      * @param {boolean} [options.showHUD]           - v2.0: 是否显示实时 HUD，默认 false
@@ -68,10 +71,16 @@
       if (options.serverUrl !== undefined) this._config.serverUrl = options.serverUrl;
       if (options.logDir !== undefined) this._config.logDir = options.logDir;
       if (options.maxLogs !== undefined) this._config.maxLogs = options.maxLogs;
+      if (options.autoCreateButton !== undefined) this._config.autoCreateButton = options.autoCreateButton;
       if (options.exportPrefix !== undefined) this._config.exportPrefix = options.exportPrefix;
       if (options.minLevel !== undefined) this._config.minLevel = options.minLevel;
       if (options.hudMaxLines !== undefined) this._config.hudMaxLines = options.hudMaxLines;
       this._initialized = true;
+
+      // v2.1: 自动创建导出按钮
+      if (this._config.autoCreateButton) {
+        this._createExportButton();
+      }
 
       // v2.0: 自动创建 HUD
       if (options.showHUD) {
@@ -79,6 +88,58 @@
       }
 
       console.log(`[DiagLogger] 已初始化 | server=${this._config.serverUrl} | maxLogs=${this._config.maxLogs} | minLevel=${this._config.minLevel}`);
+    },
+
+    /**
+     * v2.1: 自动创建导出日志按钮（注入到页面左下角）
+     * @private
+     */
+    _createExportButton() {
+      if (document.getElementById('btn-diag-export')) return;
+
+      const btn = document.createElement('button');
+      btn.id = 'btn-diag-export';
+      btn.textContent = '\u{1F4CB} 导出日志';
+      Object.assign(btn.style, {
+        position: 'fixed',
+        bottom: '16px',
+        left: '16px',
+        zIndex: '9999',
+        padding: '6px 14px',
+        borderRadius: '6px',
+        border: '1px solid rgba(255,217,61,0.4)',
+        background: 'rgba(0,0,0,0.7)',
+        color: '#FFD93D',
+        fontSize: '12px',
+        cursor: 'pointer',
+        fontFamily: 'monospace',
+        transition: 'all 0.2s',
+        pointerEvents: 'auto',
+      });
+
+      btn.addEventListener('mouseenter', () => {
+        btn.style.background = 'rgba(255,217,61,0.15)';
+      });
+      btn.addEventListener('mouseleave', () => {
+        btn.style.background = 'rgba(0,0,0,0.7)';
+      });
+
+      btn.addEventListener('click', () => {
+        this.export({ prefix: this._config.exportPrefix });
+      });
+
+      document.body.appendChild(btn);
+      this._buttonEl = btn;
+    },
+
+    /**
+     * v2.1: 移除自动创建的导出按钮
+     */
+    removeButton() {
+      if (this._buttonEl) {
+        this._buttonEl.remove();
+        this._buttonEl = null;
+      }
     },
 
     /**

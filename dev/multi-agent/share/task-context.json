@@ -1,0 +1,14 @@
+{
+  "taskId": "fix-m03-penetration-v2",
+  "description": "修复 M03 盲杖穿模问题：盲杖会穿过圆管物体，碰撞提示不正常",
+  "status": "in-progress",
+  "currentRound": 1,
+  "maxRounds": 5,
+  "history": [],
+  "files": {
+    "main": "dev/modules/m03-cane-system/m03-cane.js",
+    "deploy": "deploy/js/m03-cane.js"
+  },
+  "fixAttempts": [],
+  "userReport": "盲杖会穿过圆管物体，没有碰撞提示或碰撞提示延迟。v5.23 已尝试增加径向采样 16→24、安全边距上限 0.08→0.10，但问题仍存在。"
+}

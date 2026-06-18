@@ -1,0 +1,19 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - generic [ref=e6]: 🦯
+    - heading "M03 导盲杖系统" [level=2] [ref=e7]
+    - paragraph [ref=e8]: 点击下方按钮进入，然后 点击画面 锁定鼠标
+    - paragraph [ref=e9]: 滚轮 调节导盲杖长度 | 左键 敲击前方
+    - paragraph [ref=e10]: WASD 移动 | 鼠标 旋转视角
+    - paragraph [ref=e11]: 场景中有木桌、金属管、墙壁 —— 去敲敲看！
+    - button "🚀 进入演示" [ref=e12] [cursor=pointer]
+  - generic:
+    - generic: FPS：--
+    - generic: 导盲杖长度：1.20m
+    - generic: 敲击状态：待机
+    - generic: 最后碰撞：无
+    - generic: 碰撞体数量：14
+  - generic:
+    - generic: 盲杖长度
+    - generic: 1.20m
+  - button "📋 导出日志" [ref=e13] [cursor=pointer]

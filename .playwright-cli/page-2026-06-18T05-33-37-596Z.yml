@@ -1,0 +1,11 @@
+- generic [active] [ref=e1]:
+  - generic:
+    - generic: FPS：60
+    - generic: 导盲杖长度：1.20m
+    - generic: 敲击状态：待机
+    - generic: 最后碰撞：无
+    - generic: 碰撞体数量：14
+  - generic:
+    - generic: 盲杖长度
+    - generic: 1.20m
+  - button "📋 导出日志" [ref=e13] [cursor=pointer]

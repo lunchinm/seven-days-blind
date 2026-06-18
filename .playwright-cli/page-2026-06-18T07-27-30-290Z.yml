@@ -1,0 +1,13 @@
+- generic [active] [ref=e1]:
+  - generic:
+    - generic: FPS：143
+    - generic: 导盲杖长度：1.20m
+    - generic: 活跃波纹：0
+    - generic: 当前模式：全方向
+    - generic: 最后碰撞：无
+  - generic:
+    - generic: 🌐
+    - generic: 全方向模式
+    - generic: 按 1/2 切换
+  - generic: 💥 波纹触发！
+  - button "📋 导出日志" [ref=e14] [cursor=pointer]

@@ -1,0 +1,22 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e5]:
+    - generic [ref=e6]: 🌊
+    - heading "M04 波纹效果系统" [level=2] [ref=e7]
+    - paragraph [ref=e8]: 点击下方按钮进入，然后 点击画面 锁定鼠标
+    - paragraph [ref=e9]: WASD 移动 | 鼠标 旋转视角
+    - paragraph [ref=e10]: 左键 敲击导盲杖 → 碰撞点触发波纹
+    - paragraph [ref=e11]: 数字 1 沿表面模式 | 数字 2 全方向模式
+    - paragraph [ref=e12]: 青色波纹从碰撞点扩散，模拟声波在水面传播！
+    - button "🚀 进入演示" [ref=e13] [cursor=pointer]
+  - generic:
+    - generic: FPS：--
+    - generic: 导盲杖长度：1.20m
+    - generic: 活跃波纹：0
+    - generic: 当前模式：全方向
+    - generic: 最后碰撞：无
+  - generic:
+    - generic: 🌐
+    - generic: 全方向模式
+    - generic: 按 1/2 切换
+  - generic: 💥 波纹触发！
+  - button "📋 导出日志" [ref=e14] [cursor=pointer]

@@ -1,0 +1,82 @@
+{
+  "rootCause": "M03盲杖穿模问题的根因是杖身支点检测(_detectShaftPivot)对圆管曲面的覆盖不足，以及支点约束求解(_resolvePivotConstraint)的投影法在特殊几何配置下失效。具体问题：1) _detectShaftPivot 的径向采样虽然已增至24方向，但采样点沿杖杆仅10个(N=shaftSamples)，且采样点从 i=1 开始(跳过手部附近)，导致杖杆根部附近和杖尖附近的穿透检测存在盲区；2) _resolvePivotConstraint 的投影法在 pivotToTipLen 很小时（< 0.05m）直接返回原方向，但此时正是穿模最严重的情况（支点靠近杖尖）；3) 安全边距(safetyMargin)的自适应逻辑在 penDepth 很小时（0.003~0.01）使用固定 baseMargin=0.015，对于圆管曲面可能不足以让盲杖完全离开穿透区；4) _updateEffectiveLength 仅在无杖身支点(shaftPivot)时才调用，当有支点但 penDepth 较小时，有效长度不会被截断，导致穿模。",
+  "relatedFunctions": [
+    "_detectShaftPivot",
+    "_resolvePivotConstraint",
+    "_resolvePivotConstraintFallback",
+    "_updateEffectiveLength",
+    "_updateContactInfo",
+    "_sphereSweepTip",
+    "updatePosition"
+  ],
+  "fixSuggestions": [
+    {
+      "param": "shaftSamples",
+      "current": "10",
+      "suggested": "16",
+      "reason": "杖杆采样点数量过少，导致沿杖杆方向的穿透检测分辨率不足。10个采样点覆盖杖杆全长，相邻点间距约 L/10≈0.12m（L=1.2m时），圆管直径仅0.12m，可能一个采样点间隔就跳过了穿透区。增至16可提升60%的沿杆检测精度。",
+      "location": "_detectShaftPivot"
+    },
+    {
+      "param": "detectRadius",
+      "current": "shaftRadius + 0.06 (= 0.075m)",
+      "suggested": "shaftRadius + 0.10 (= 0.115m)",
+      "reason": "_detectShaftPivot 的径向射线检测半径过小。对于半径0.06m的圆管，加上杖身半径0.015m，需要至少0.075m的检测半径才能触碰到管壁。但径向射线是从采样点出发的，如果采样点已在管外，需要更大的检测半径才能命中。增至0.10可覆盖更大多场景。",
+      "location": "_detectShaftPivot"
+    },
+    {
+      "param": "MIN_EFFECTIVE_DIR_DELTA",
+      "current": "0.002 rad (~0.11°)",
+      "suggested": "0.005 rad (~0.29°)",
+      "reason": "迭代投影的触发阈值过小（0.002rad），导致即使方向变化极小也触发迭代缩短 _effectiveLength，造成过度缩短和恢复振荡。适当增大阈值可减少不必要的迭代缩短。但需注意：如果穿模的根因是投影法方向变化太小，则应减小此阈值。建议改为动态阈值：当 penDepth > 0.01 时用 0.001，否则用 0.005。",
+      "location": "updatePosition (Step 5 迭代投影)"
+    },
+    {
+      "param": "safetyMargin (baseMargin)",
+      "current": "0.015 (1.5cm)",
+      "suggested": "0.025 (2.5cm)",
+      "reason": "基础安全边距 1.5cm 对于圆管曲面可能不足。盲杖被推出后，由于弹簧力作用，下一帧可能再次穿透圆管曲面（曲面的法线方向变化大）。增大基础边距可确保盲杖完全离开穿透区。",
+      "location": "_resolvePivotConstraint"
+    },
+    {
+      "param": "safetyMargin (adaptive penDepth threshold)",
+      "current": "0.003",
+      "suggested": "0.005",
+      "reason": "自适应安全边距的触发阈值 0.003m (0.3cm) 过小，导致即使轻微表面接近也触发大边距（penDepth*2.0），造成过度推出。恢复为 0.005m 与 v5.21 之前的设定一致。",
+      "location": "_resolvePivotConstraint"
+    },
+    {
+      "param": "pivotToTipLen 最小阈值",
+      "current": "0.05m",
+      "suggested": "0.02m",
+      "reason": "_resolvePivotConstraint 在 pivotToTipLen < 0.05m 时直接返回原方向，但此时支点非常靠近杖尖，穿模最严重。应降低阈值至 0.02m，并对更小的情况做特殊处理（如直接缩短 _effectiveLength 而非返回原方向）。",
+      "location": "_resolvePivotConstraint"
+    },
+    {
+      "param": "penDepth 阈值（_detectShaftPivot 返回条件）",
+      "current": "0.0005",
+      "suggested": "0.001",
+      "reason": "v5.22 将阈值从 0.001 降至 0.0005，导致更多假阳性穿透被检测为支点（特别是表面接近而非真正穿透的情况）。对于圆管，0.0005m(0.05cm)的穿透深度阈值过小，容易误判。建议恢复为 0.001m。",
+      "location": "_detectShaftPivot"
+    },
+    {
+      "param": "tipPushMaxAngle",
+      "current": "0.15 rad (~8.6°)",
+      "suggested": "0.25 rad (~14.3°)",
+      "reason": "杖尖碰撞的单帧最大推出角度过小（8.6°），对于圆管曲面，需要更大的推出角度才能让杖尖完全离开穿透区。v4.4 从 0.25 降至 0.15 是为了减少震荡，但对于圆管场景，0.15 可能不足以完全推出。建议改为动态值：平面用 0.15，曲面（法线变化大）用 0.25。",
+      "location": "_resolveTipPush"
+    }
+  ],
+  "priority": "high",
+  "additionalAnalysis": {
+    "keyIssue": "圆管穿模的核心问题在于：CylinderGeometry 创建的圆管只有16面段，是一个多边形近似而非真正圆柱。_detectShaftPivot 的径向采样射线可能正好穿过面段间的缝隙。虽然已增至24方向，但射线是从采样点出发的，如果采样点的高度位置正好在两个面段的交界处，射线仍可能穿过。",
+    "recommendedFixOrder": [
+      "1. 增大 _detectShaftPivot 的 detectRadius 从 0.075 到 0.10，确保径向射线能覆盖圆管外壁",
+      "2. 增大 shaftSamples 从 10 到 16，提升沿杆检测密度",
+      "3. 增大 _resolvePivotConstraint 的 baseMargin 从 0.015 到 0.025，确保推出后完全离开穿透区",
+      "4. 降低 pivotToTipLen 阈值从 0.05 到 0.02，并对极小情况做缩短处理",
+      "5. 观察效果，如仍穿模，考虑在 _detectShaftPivot 中增加采样点高度随机偏移（jitter）以避免固定位置穿透面段缝隙"
+    ],
+    "testScenario": "用半径 0.06m 的 CylinderGeometry 圆管（16面段）测试，盲杖从侧面伸向圆管，观察是否仍穿模。重点关注杖身中段与圆管的接触处理。"
+  }
+}

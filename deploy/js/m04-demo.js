@@ -22,20 +22,16 @@ const elHit = document.getElementById('hit-val');
 const elModeIcon = document.getElementById('mode-icon');
 const elModeName = document.getElementById('mode-name');
 const elCollisionHint = document.getElementById('collision-hint');
-const elBtnExport = document.getElementById('btn-export-log');
 
 // ==================== 诊断日志 ====================
 
 // 使用 M10 DiagLogger 模块（全局 DiagLogger 由 m10-diag.js 提供）
+// M10 init 默认 autoCreateButton=true，自动在左下角创建导出按钮
 DiagLogger.init({
   serverUrl: 'http://localhost:3001',
   maxLogs: 10000,
+  exportPrefix: 'ripple-diag',
 });
-
-// 导出按钮事件
-if (elBtnExport) {
-  elBtnExport.addEventListener('click', () => DiagLogger.export({ prefix: 'ripple-diag' }));
-}
 
 // ==================== M01 初始化 ====================
 

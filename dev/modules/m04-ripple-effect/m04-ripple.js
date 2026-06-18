@@ -141,8 +141,6 @@ class RippleSystem {
 
     // 设置材质 uniform 初始值
     ripple.material.uniforms.uColor.value.copy(this._color).multiplyScalar(brightness);
-    ripple.material.uniforms.uRadius.value = initRadius;
-    ripple.material.uniforms.uAlpha.value = 1.0;
     ripple.material.uniforms.uRingWidth.value = this._ringWidth;
     ripple.material.uniforms.uMode.value = useMode;
     ripple.material.uniforms.uCenter.value.copy(position);
@@ -151,22 +149,36 @@ class RippleSystem {
     const initScale = initRadius * this._maxRadius;
     ripple.mesh.scale.setScalar(initScale);
 
-    // Mode 1: 初始化世界半径 uniform，避免首帧 shader 中除以 0.001 导致不可见
+    // Mode 1: 初始化世界半径 uniform
     if (useMode === 1) {
       ripple.material.uniforms.uWorldRadius.value = initScale;
     }
+
+    // uRadius: 在 trigger 时记录起始值 initRadius，update 中从 initRadius 插值到 1.0
+    // 修复全方向延迟：shader 中 dist ≈ 0.5（球面几何），uRadius 从 initRadius 开始而非 0，
+    // 这样首帧 ring 就能命中球面上的点，消除 ~0.75s 的可见延迟
+    ripple._radiusStart = initRadius;
+    ripple.material.uniforms.uRadius.value = initRadius;
+    ripple.material.uniforms.uAlpha.value = 1.0;
 
     ripple.mesh.visible = true;
 
     // [RIPPLE-DIAG] 记录 trigger 调用
     if (window.DiagLogger) {
-      window.DiagLogger.log('trigger', {
+      const typicalDist = useMode === 1 ? (0.5 * initScale / Math.max(initScale, 0.001)) : 'N/A';
+      DiagLogger.log('trigger', {
         mode: useMode,
         force: clampedForce.toFixed(4),
         initRadius: initRadius.toFixed(4),
         initScale: initScale.toFixed(4),
         uWorldRadius: useMode === 1 ? initScale.toFixed(4) : 'N/A',
+        uRadius: initRadius.toFixed(4),
         uAlpha: '1.0',
+        // [DIAG] 全方向延迟: shader中dist≈0.5, uRadius从initRadius→1.0而非0→1.0
+        omniDistVsRadius: useMode === 1
+          ? `typicalDist≈${typicalDist.toFixed(4)}, uRadiusStart=${initRadius.toFixed(4)}, gap=${(Number(typicalDist) - initRadius).toFixed(4)}`
+          : 'N/A',
+        activeCount: this._active.length,
       });
     }
 
@@ -185,8 +197,9 @@ class RippleSystem {
       const age = now - ripple.born;
       const progress = Math.min(age / ripple.lifetime, 1.0);
 
-      // 半径：从 initRadius 线性扩展到 1.0
-      const radius = progress;
+      // 半径：从 _radiusStart (initRadius) 线性插值到 1.0
+      // Mode 1: 修复全方向延迟 — 球面顶点 dist≈0.5, 从 initRadius 起步即可首帧可见
+      const radius = ripple._radiusStart + progress * (1.0 - ripple._radiusStart);
 
       // Alpha：前 20% 淡入，后 40% 淡出
       let alpha;
@@ -215,14 +228,43 @@ class RippleSystem {
       if (!ripple._diagLogged && progress < 0.02) {
         ripple._diagLogged = true;
         if (window.DiagLogger) {
-          window.DiagLogger.log('update', {
+          DiagLogger.log('update-first', {
             age: age.toFixed(4),
             progress: progress.toFixed(4),
             alpha: alpha.toFixed(4),
             uRadius: radius.toFixed(4),
             uWorldRadius: ripple.mode === 1 ? worldRadius.toFixed(4) : 'N/A',
+            meshScale: ripple.mode === 1 ? ripple.mesh.scale.x.toFixed(4) : 'N/A',
             born: ripple.born.toFixed(4),
             now: now.toFixed(4),
+            // [DIAG] 分析可见性: dist≈worldDist/uWorldRadius
+            // 球面顶点worldDist ≈ meshScale (scale*0.5), 所以dist≈0.5
+            // uRadius从0线性增长, 需要dist≈uRadius才可见
+            visibilityNote: ripple.mode === 1
+              ? `sphereVtxDist≈0.5, uRadius=${radius.toFixed(4)}, ringVisibleWhen_uRadius≈0.5`
+              : 'N/A',
+          });
+        }
+      }
+
+      // [RIPPLE-DIAG] 每30帧输出所有活跃波纹状态（周期性采样）
+      if (!ripple._frameCounter) ripple._frameCounter = 0;
+      ripple._frameCounter++;
+      if (ripple.mode === 1 && ripple._frameCounter % 30 === 0) {
+        if (window.DiagLogger) {
+          const meshScale = ripple.mesh.scale.x;
+          // 球面上典型顶点的 worldDist ≈ meshScale * 0.5 (SphereGeometry半径0.5)
+          const typicalDist = meshScale > 0.001 ? (0.5 * meshScale) / Math.max(worldRadius, 0.001) : 999;
+          DiagLogger.log('update-sample', {
+            age: age.toFixed(4),
+            progress: progress.toFixed(4),
+            alpha: alpha.toFixed(4),
+            uRadius: radius.toFixed(4),
+            uWorldRadius: worldRadius.toFixed(4),
+            meshScale: meshScale.toFixed(4),
+            typicalVertexDist: typicalDist.toFixed(4),
+            ringMatch: Math.abs(typicalDist - radius) < 0.2 ? 'YES' : 'NO',
+            visible: ripple.mesh.visible,
           });
         }
       }

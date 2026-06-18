@@ -1,0 +1,42 @@
+{
+  "status": "success",
+  "version": "v5.24",
+  "changes": [
+    {
+      "file": "dev/modules/m03-cane-system/m03-cane.js",
+      "param": "shaftSamples",
+      "old": "10",
+      "new": "16",
+      "line": "135"
+    },
+    {
+      "file": "dev/modules/m03-cane-system/m03-cane.js",
+      "param": "detectRadius",
+      "old": "shaftRadius + 0.06 (= 0.075m)",
+      "new": "shaftRadius + 0.10 (= 0.115m)",
+      "line": "1328"
+    },
+    {
+      "file": "dev/modules/m03-cane-system/m03-cane.js",
+      "param": "baseMargin",
+      "old": "0.015",
+      "new": "0.025",
+      "line": "1482"
+    },
+    {
+      "file": "dev/modules/m03-cane-system/m03-cane.js",
+      "param": "pivotToTipLen threshold",
+      "old": "0.05",
+      "new": "0.02",
+      "line": "1463"
+    },
+    {
+      "file": "dev/modules/m03-cane-system/m03-cane.js",
+      "param": "penDepth threshold (_detectShaftPivot return)",
+      "old": "0.0005",
+      "new": "0.001",
+      "line": "1414"
+    }
+  ],
+  "note": "v5.24 穿模修复：5个参数已修改，版本号已更新至 v5.24，deploy/js/m03-cane.js 已同步。修改包括：shaftSamples 10→16（提升沿杆检测密度）、detectRadius +0.06→+0.10（扩大径向检测窗口）、baseMargin 0.015→0.025（增大安全边距）、pivotToTipLen 阈值 0.05→0.02（支点靠近杖尖时做缩短处理）、penDepth 返回阈值 0.0005→0.001（避免假阳性穿透）。"
+}

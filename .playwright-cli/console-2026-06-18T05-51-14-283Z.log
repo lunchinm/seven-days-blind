@@ -1,0 +1,12 @@
+[      33ms] [LOG] [DiagLogger] 模块已就绪 (v2.0) @ http://localhost:9090/dev/modules/m10-diag-logger/m10-diag.js:549
+[      34ms] [LOG] [DiagLogger] 已初始化 | server=http://localhost:3001 | maxLogs=10000 | minLevel=DEBUG @ http://localhost:9090/dev/modules/m10-diag-logger/m10-diag.js:90
+[     250ms] [LOG] [M01] CoreEngine initialized. @ http://localhost:9090/deploy/js/m01-core.js:82
+[     253ms] [LOG] [M03 Demo] 场景构建完成，碰撞体: 14 个 @ http://localhost:9090/dev/modules/m03-cane-system/demo.js:218
+[     254ms] [LOG] [M03] CaneSystem v6.0 (tangent projection: cancel normal force, slide along surface) initialized. Length: 1.20 m @ http://localhost:9090/dev/modules/m03-cane-system/m03-cane.js:231
+[     254ms] [LOG] [M03-DIAG] 诊断日志已启用 | DiagLogger= 就绪 | 间隔: 60 帧 | 详细模式: false @ http://localhost:9090/dev/modules/m03-cane-system/m03-cane.js:233
+[     254ms] [LOG] [M03 Demo] CaneSystem 初始化完成 @ http://localhost:9090/dev/modules/m03-cane-system/demo.js:283
+[     386ms] [LOG] [M03 Demo] 就绪。点击"进入演示"开始。 @ http://localhost:9090/dev/modules/m03-cane-system/demo.js:373
+[     386ms] [LOG] [M03 Demo] 操作提示: WASD移动 | 鼠标旋转 | 滚轮调节盲杖长度 | 左键敲击 @ http://localhost:9090/dev/modules/m03-cane-system/demo.js:374
+[     386ms] [LOG] [M03 Demo] 快捷键: 1/2/3/4 切换盲杖长度 | R 重置位置 @ http://localhost:9090/dev/modules/m03-cane-system/demo.js:375
+[     398ms] [ERROR] Failed to load resource: the server responded with a status of 404 (File not found) @ http://localhost:9090/favicon.ico:0
+[   18711ms] [LOG] [M03] 设定长度: 2.00m, 有效: 0.50m @ http://localhost:9090/dev/modules/m03-cane-system/m03-cane.js:2285

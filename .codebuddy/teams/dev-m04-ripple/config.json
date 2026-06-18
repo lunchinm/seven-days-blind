@@ -1,0 +1,18 @@
+{
+  "name": "dev-m04-ripple",
+  "leadAgentId": "529bfe95779c4755821eb7b1d2d314cc",
+  "workspacePath": "c:/Users/MIC lunchinm/CodeBuddy/20260616094118",
+  "createdAt": "2026-06-18T06:03:08.480Z",
+  "options": {
+    "workspacePath": "c:/Users/MIC lunchinm/CodeBuddy/20260616094118",
+    "isAutoTeam": false
+  },
+  "members": [
+    {
+      "memberId": "team-lead@dev-m04-ripple",
+      "name": "team-lead",
+      "role": "Team Lead - coordinates the team and interacts with the user"
+    }
+  ],
+  "isAutoTeam": false
+}

@@ -60,17 +60,6 @@ class CaneSystem {
     this._currentHandPos = null;    // 手部位置
     this._angularVelocity = 0;      // 当前角速度大小（标量，用于阻尼）
 
-    // ── Ghosting 修正持久化记忆（方案3：多帧累积修正，避免单帧大幅跳跃）──
-    this._ghostMemory = {
-      active: false,       // 是否正在累积修正
-      axis: null,          // 推出旋转轴（单位向量）
-      targetAngle: 0,      // 累计需要的总修正角度
-      appliedAngle: 0,     // 已应用的角度
-      objName: null,       // 穿模的物体名（用于判断是否同一障碍物）
-      decayTimer: 0,       // 连续未检测到 ghosting 的帧数
-      maxPerFrame: 0.087,  // 单帧最大修正 ~5°（平滑累积）
-    };
-
     // ── 动画状态 ──
     this._animBaseQuat = null;
     this._animBaseLength = 0;
@@ -284,27 +273,6 @@ class CaneSystem {
     }
 
     // ================================================================
-    // Step 0: Ghosting 预检测（用 _currentDir 近似 springDir）
-    // ================================================================
-    //
-    // 在弹簧计算之前，用上一帧的方向做一次 ghosting 检测，
-    // 获取 blockAxis（障碍物方向），用于抑制弹簧向障碍物方向的拉力。
-    // 避免弹簧把盲杖拉回穿模位置 → 修正-弹簧拉锯战。
-    //
-    let ghostBlockAxis = null;
-    if (this._colliders.length > 0) {
-      const preCapsuleRadius = this.shaftRadius + 0.005;
-      const preCapsuleA = v.capsuleA.copy(handPos);
-      const preCapsuleB = v.capsuleB.copy(handPos).addScaledVector(this._currentDir, this._effectiveLength);
-      const preGhost = this._checkGhosting(
-        preCapsuleA, preCapsuleB, preCapsuleRadius, handPos, this._currentDir
-      );
-      if (preGhost && preGhost.blockAxis) {
-        ghostBlockAxis = preGhost.blockAxis;
-      }
-    }
-
-    // ================================================================
     // Step 1: 角弹簧 — 将 _currentDir 拉向 lookDir
     // ================================================================
     //
@@ -327,25 +295,6 @@ class CaneSystem {
         // 方向重合或相反，不需要弹簧
         this._angularVelocity = 0;
       } else {
-        // ── Ghosting 障碍物抑制 ──
-        // 如果弹簧旋转方向与 ghostBlockAxis 相反（即弹簧要把盲杖拉向障碍物内部），
-        // 衰减角速度，避免弹簧把盲杖拉回穿模位置
-        if (ghostBlockAxis) {
-          const springDirDot = springAxis.dot(ghostBlockAxis);
-          // springAxis 指向"弹簧旋转方向"
-          // ghostBlockAxis 指向"把盲杖推出障碍物"的旋转方向
-          // 如果 dot < -0.5，说明弹簧方向与推出方向相反（拉向障碍物）→ 抑制
-          if (springDirDot < -0.5) {
-            // 弹簧在往障碍物方向拉 → 大幅衰减角速度
-            const suppression = THREE.MathUtils.clamp(-springDirDot, 0, 1); // 0.5~1.0
-            this._angularVelocity *= (1.0 - suppression * 0.85);
-            // 如果角速度很小，直接清零（防止累积）
-            if (Math.abs(this._angularVelocity) < 0.01) {
-              this._angularVelocity = 0;
-            }
-          }
-        }
-
         // 角加速度方向：使 currentDir 向 lookDir 旋转
         // 角速度 += (弹簧扭矩 - 阻尼 * 当前角速度) * dt
         this._angularVelocity += (springTorque - this.angularDamping * this._angularVelocity) * dtClamped;
@@ -411,38 +360,6 @@ class CaneSystem {
           }
         }
       }
-
-      // ── 穿模检测 + 修正：多采样点扫描 ──
-      // 在盲杖上取 N+1 个均匀采样点（含两端），检测是否有中间段穿过物体
-      // 如果检测到 ghosting，更新持久化记忆（多帧累积修正，避免单帧大幅跳跃）
-      const ghostCorrection = this._checkGhosting(
-        capsuleA, capsuleB, capsuleRadius, handPos, v.springDir
-      );
-      if (ghostCorrection) {
-        this._updateGhostMemory(ghostCorrection);
-      } else {
-        this._decayGhostMemory();
-      }
-    }
-
-    // ================================================================
-    // Step 2.5: 从 ghosting 记忆中取出本帧应应用的修正
-    // ================================================================
-    //
-    // ghosting 修正采用多帧累积策略：每帧只应用一小部分（~5°），
-    // 避免单帧 ~30° 的突变导致方向跳跃。
-    // 普通碰撞修正仍然直接应用（一次性推出穿透）。
-    //
-    const ghostApply = this._getGhostApplyCorrection();
-    if (ghostApply) {
-      if (!totalCorrection) {
-        totalCorrection = ghostApply;
-      } else {
-        // 合并：取需要更大旋转角度的修正
-        if (Math.abs(ghostApply.angle) > Math.abs(totalCorrection.angle)) {
-          totalCorrection = ghostApply;
-        }
-      }
     }
 
     // ================================================================
@@ -462,24 +379,18 @@ class CaneSystem {
     // Step 3.5: 地面穿透 clip（最低风险：直接限制方向，不依赖旋转修正）
     // ================================================================
     //
-    // 问题：地面穿透最深达 89mm，旋转修正上限 35° 不足以推出。
-    // 解决：检查盲杖尖端是否低于地面（y=0），如果是则 clip 方向，
-    //       使尖端不穿透地面。地面是固定平面，直接 clip 零风险。
+    // 地面是固定 y=0 平面，如果盲杖尖端低于地面，直接 clip 方向
+    // 使尖端抬到 shaftRadius 高度。零副作用，不与弹簧形成拉锯战。
     //
     const tipPos = v.tempVec2.copy(handPos).addScaledVector(finalDir, this._effectiveLength);
     if (tipPos.y < this.shaftRadius) {
-      // 尖端低于地面 → 需要抬高
-      const targetTipY = this.shaftRadius; // 尖端刚好在地面上
-      const handToTipY = tipPos.y - handPos.y;
+      const targetTipY = this.shaftRadius;
       const handToTipXZ = Math.sqrt(
         Math.pow(finalDir.x * this._effectiveLength, 2) +
         Math.pow(finalDir.z * this._effectiveLength, 2)
       );
-
       if (handToTipXZ > 0.001) {
-        // 有水平分量：调整方向使尖端抬高到地面以上
-        const newTipY = targetTipY;
-        const dy = newTipY - handPos.y;
+        const dy = targetTipY - handPos.y;
         const newLen = Math.sqrt(handToTipXZ * handToTipXZ + dy * dy);
         if (newLen > 0.001) {
           const newDirX = finalDir.x * this._effectiveLength / newLen;
@@ -488,7 +399,6 @@ class CaneSystem {
           finalDir = new THREE.Vector3(newDirX, newDirY, newDirZ).normalize();
         }
       } else if (handPos.y < targetTipY) {
-        // 纯垂直向下且手部也低于地面：直接把方向翻到水平
         finalDir = new THREE.Vector3(0, 0, -1);
       }
     }
@@ -858,13 +768,10 @@ class CaneSystem {
     }
 
     // 旋转角度：penetration / dist 的反正切
-    // 深度穿透时使用更大的增益系数和修正上限（如细圆管碰撞）
-    const penRatio = penetration / this.shaftRadius; // 穿透占杆身半径的比例
-    // gainFactor: 正常 2.0 → 深度穿透时逐渐增大到 4.0
-    const gainFactor = 2.0 + Math.min(penRatio * 2.0, 2.0);
-    const rawAngle = Math.atan2(penetration * gainFactor, dist);
-    // 限制单帧最大修正角度：正常 ~23°，深度穿透时 ~35°
-    const maxCorrection = 0.4 + Math.min(penRatio * 0.2, 0.2);
+    // 乘以增益系数确保充分推出
+    const rawAngle = Math.atan2(penetration * 2.0, dist);
+    // 限制单帧最大修正角度
+    const maxCorrection = 0.4; // ~23°
     const angle = THREE.MathUtils.clamp(rawAngle, -maxCorrection, maxCorrection);
 
     // 验证方向：旋转后接触点应远离碰撞体表面
@@ -880,232 +787,6 @@ class CaneSystem {
     const finalAngle = improved ? angle : -angle;
 
     return { axis: rotAxis.clone(), angle: finalAngle };
-  }
-
-  // ====================================================================
-  // 穿模检测 — 多采样点扫描
-  // ====================================================================
-  //
-  // 思路：仅在端点做碰撞检测时，盲杖中段可能"跳过"薄物体（如细管、桌边）。
-  // 解决方案：在盲杖上取 N_SAMPLES+1 个均匀采样点，对每个点做球形 vs 物体检测，
-  // 检测是否有中间点穿透物体但端点没有触发碰撞。
-  // ====================================================================
-
-  /**
-   * 多采样点穿模检测 + 修正
-   *
-   * 在盲杖线段上均匀取点，每个点做球形半径检测（半径=杆身半径），
-   * 如果检测到中间采样点穿透物体但端点未检测到（ghosting），
-   * 返回旋转修正信息，由调用者合并到 totalCorrection。
-   *
-   * blockAxis 含义：障碍物所在方向的旋转轴。
-   * 当盲杖中段穿过某物体时，blockAxis 指向"把盲杖推出物体"的旋转方向。
-   * 弹簧计算中如果旋转方向与 blockAxis 相反（即弹簧要把盲杖拉回障碍物方向），
-   * 需要抑制弹簧角速度，避免修正被弹簧抵消。
-   *
-   * @param {THREE.Vector3} capsuleA - 手部端点
-   * @param {THREE.Vector3} capsuleB - 杖尖端端点
-   * @param {number} capsuleRadius - 胶囊体半径
-   * @param {THREE.Vector3} handPos - 手部位置
-   * @param {THREE.Vector3} currentDir - 盲杖方向
-   * @returns {{ axis: THREE.Vector3, angle: number, blockAxis: THREE.Vector3 }|null} 旋转修正，无 ghosting 时返回 null
-   */
-  _checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, currentDir) {
-    const N_SAMPLES = 16; // 中间采样点数（不含两端），v6.4 从 8→16 增强细管检测
-    const v = this._v;
-    const caneVec = v.tempVec.subVectors(capsuleB, capsuleA);
-    const caneLen = caneVec.length();
-    if (caneLen < 0.05) return null;
-
-    let bestGhost = null; // { col, t, midPen, endAPen, endBPen }
-
-    for (let i = 1; i <= N_SAMPLES; i++) {
-      const t = i / (N_SAMPLES + 1); // 0~1，不含两端
-      const samplePt = v.tempVec2.copy(capsuleA).addScaledVector(caneVec, t);
-
-      for (const obj of this._colliders) {
-        const col = this._capsuleVsObject(samplePt, samplePt, capsuleRadius, obj);
-        if (!col || col.penetration <= 0.002) continue; // 穿透 < 2mm 忽略
-
-        // 检查端点是否也检测到穿透（如果端点也穿透了，说明正常碰撞检测已捕获）
-        const endACol = this._capsuleVsObject(capsuleA, capsuleA, capsuleRadius, obj);
-        const endBCol = this._capsuleVsObject(capsuleB, capsuleB, capsuleRadius, obj);
-        const endAPen = endACol ? endACol.penetration : 0;
-        const endBPen = endBCol ? endBCol.penetration : 0;
-
-        // 如果中间穿透深度明显大于两端穿透，说明中段穿过了物体（穿模）
-        const midPen = col.penetration;
-        const ghostRatio = Math.max(endAPen, endBPen) / Math.max(midPen, 0.0001);
-
-        if (ghostRatio < 0.3 && midPen > capsuleRadius * 0.5) {
-          // 记录最严重的 ghosting
-          if (!bestGhost || midPen > bestGhost.midPen) {
-            bestGhost = { col, t, midPen, endAPen, endBPen };
-          }
-
-          // 诊断日志
-          if (window.DiagLogger) {
-            DiagLogger.warn('m03-ghosting', {
-              frame: this._diagFrameCount,
-              tOnCane: +t.toFixed(2),
-              penMm: +(midPen * 1000).toFixed(1),
-              obj: col.object.name || '(unnamed)',
-              endAPenMm: +(endAPen * 1000).toFixed(1),
-              endBPenMm: +(endBPen * 1000).toFixed(1),
-              caneLen: +caneLen.toFixed(2),
-            });
-          }
-          if (this._diagVerbose) {
-            console.warn(
-              `[M03-GHOST] #${this._diagFrameCount} 疑似穿模! t=${t.toFixed(2)} ` +
-              `pen=${(midPen * 1000).toFixed(1)}mm obj="${col.object.name || '(unnamed)'}" ` +
-              `端点穿透: A=${(endAPen * 1000).toFixed(1)}mm B=${(endBPen * 1000).toFixed(1)}mm`
-            );
-          }
-        }
-      }
-    }
-
-    // ── 如果检测到 ghosting，生成旋转修正 ──
-    if (bestGhost) {
-      const { col, t } = bestGhost;
-      // 采样点在盲杖上的位置
-      const samplePt = v.tempVec3.copy(capsuleA).addScaledVector(caneVec, t);
-
-      // 手部到采样点的向量
-      const handToSample = v.tempVec4.subVectors(samplePt, handPos);
-      const distToSample = handToSample.length();
-      if (distToSample < 0.05) return null; // 太靠近手部，无法旋转修正
-
-      const handToSampleDir = handToSample.normalize();
-      const normal = col.normal.clone();
-
-      // 推出方向
-      const pushDir = normal.clone();
-      if (pushDir.dot(handToSampleDir) < 0) {
-        pushDir.negate();
-      }
-
-      // 旋转轴
-      const rotAxis = v.tempVec5.crossVectors(handToSampleDir, pushDir).normalize();
-      if (rotAxis.lengthSq() < 0.0001) {
-        // 退化情况：用任意垂直轴
-        const refAxis = Math.abs(handToSampleDir.y) > 0.99
-          ? new THREE.Vector3(1, 0, 0)
-          : new THREE.Vector3(0, 1, 0);
-        rotAxis.crossVectors(handToSampleDir, refAxis).normalize();
-        if (rotAxis.lengthSq() < 0.0001) return null;
-      }
-
-      // 旋转角度：ghosting 穿透通常更深，使用更大的增益
-      const rawAngle = Math.atan2(col.penetration * 3.0, distToSample);
-      const maxCorrection = 0.5; // ~29°，比普通修正稍大
-      const angle = THREE.MathUtils.clamp(rawAngle, -maxCorrection, maxCorrection);
-
-      // 验证方向
-      const testQ = new THREE.Quaternion().setFromAxisAngle(rotAxis, angle);
-      const testSample = samplePt.clone().sub(handPos).applyQuaternion(testQ).add(handPos);
-      const signedDistBefore = samplePt.clone().sub(col.point).dot(normal);
-      const signedDistAfter = testSample.clone().sub(col.point).dot(normal);
-      const finalAngle = signedDistAfter > signedDistBefore ? angle : -angle;
-
-      // blockAxis: 障碍物方向旋转轴（即修正的反方向）
-      // 弹簧如果沿 blockAxis 的反方向旋转（把盲杖拉向障碍物），需要抑制
-      const blockAxis = rotAxis.clone();
-      // 如果 finalAngle 为正，blockAxis 方向不变；为负则反转
-      if (finalAngle < 0) blockAxis.negate();
-
-      return { axis: rotAxis.clone(), angle: finalAngle, blockAxis };
-    }
-
-    return null;
-  }
-
-  // ====================================================================
-  // Ghosting 修正持久化记忆（方案3：多帧累积）
-  // ====================================================================
-  //
-  // 问题：单帧 ghosting 修正角度可达 ~29°，直接应用造成方向跳跃。
-  // 解决：将修正拆分为多帧累积，每帧只应用一小部分（~5°），
-  //       同时记录目标角度，确保最终修正到位。
-  // ====================================================================
-
-  /**
-   * 更新 ghosting 修正记忆
-   *
-   * 当检测到 ghosting 时调用，记录本帧的修正需求。
-   * 如果与记忆中的障碍物相同（旋转轴方向接近），累加 targetAngle；
-   * 如果是新的障碍物，重置记忆。
-   *
-   * @param {{ axis: THREE.Vector3, angle: number, blockAxis: THREE.Vector3 }} ghostCorrection
-   */
-  _updateGhostMemory(ghostCorrection) {
-    const gm = this._ghostMemory;
-    const absAngle = Math.abs(ghostCorrection.angle);
-
-    if (!gm.active) {
-      // 首次激活记忆
-      gm.active = true;
-      gm.axis = ghostCorrection.axis.clone();
-      gm.targetAngle = absAngle;
-      gm.appliedAngle = 0;
-      gm.objName = null; // 可通过 ghostCorrection 扩展
-      gm.decayTimer = 0;
-    } else {
-      // 检查是否是同一障碍物（旋转轴方向接近）
-      const axisDot = gm.axis.dot(ghostCorrection.axis);
-      if (axisDot > 0.7) {
-        // 同一障碍物 → 累加目标角度
-        gm.targetAngle = Math.max(gm.targetAngle, absAngle);
-        gm.decayTimer = 0;
-      } else {
-        // 不同障碍物 → 重置记忆
-        gm.axis.copy(ghostCorrection.axis);
-        gm.targetAngle = absAngle;
-        gm.appliedAngle = 0;
-        gm.decayTimer = 0;
-      }
-    }
-  }
-
-  /**
-   * ghosting 记忆衰减
-   *
-   * 连续多帧未检测到 ghosting 时调用，逐步清除记忆。
-   */
-  _decayGhostMemory() {
-    const gm = this._ghostMemory;
-    if (!gm.active) return;
-
-    gm.decayTimer++;
-    // 连续 8 帧未检测到 ghosting → 清除记忆
-    if (gm.decayTimer > 8) {
-      gm.active = false;
-      gm.targetAngle = 0;
-      gm.appliedAngle = 0;
-      gm.axis = null;
-      gm.objName = null;
-    }
-  }
-
-  /**
-   * 从 ghosting 记忆中取出本帧应应用的修正
-   *
-   * @returns {{ axis: THREE.Vector3, angle: number }|null}
-   */
-  _getGhostApplyCorrection() {
-    const gm = this._ghostMemory;
-    if (!gm.active || gm.targetAngle <= 0 || gm.appliedAngle >= gm.targetAngle) {
-      return null;
-    }
-
-    // 计算本帧应应用的修正：不超过 maxPerFrame 和剩余角度
-    const remaining = gm.targetAngle - gm.appliedAngle;
-    const applyAngle = Math.min(remaining, gm.maxPerFrame);
-
-    gm.appliedAngle += applyAngle;
-
-    return { axis: gm.axis.clone(), angle: applyAngle };
   }
 
   // ====================================================================
@@ -1176,7 +857,6 @@ class CaneSystem {
   //   m03-idle       无碰撞时每 N 帧记录（方向跟踪状态）
   //   m03-timeline   每 N 帧完整快照（位置、方向、有效长度、力）
   //   m03-warn       异常状态警告（大穿透、方向突变、力突变）
-  //   m03-ghosting   穿模检测（中段穿透深但端点未检测到）
   // ====================================================================
 
   _logDiagnostics(dt, ctx) {

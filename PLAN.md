@@ -208,32 +208,15 @@ class CaneSystem {
   - `m03-collision` 增强：增加碰撞点坐标
   - 删除旧版日志节点（`m03-direction-trace`、`m03-force-deflect`、`m03-pivot-deep-shrink` 等旧 pipeline 专用节点）
 
-#### v6.5 (2026-06-18) — 地面穿透 clip + 圆管采样增强（最低风险修复）
->- **v6.3 问题**：弹簧抑制成功消除 ghosting（240→4），但碰撞修正失去弹簧阻尼后每帧 ~30° 突变，direction-jump 反而从 43→56（平均 22.6°）
->- **根因**：方案1 抑制了弹簧向障碍物的拉力，但碰撞修正仍然每帧一次性大幅旋转（上限 35°），无弹簧阻尼平滑
->- **修复**：叠加方案3（ghosting 修正持久化记忆）+ 保留方案1（弹簧抑制）
->  - 新增 `_ghostMemory` 状态：`{ active, axis, targetAngle, appliedAngle, decayTimer, maxPerFrame: 0.087 }`
->  - `_updateGhostMemory(ghostCorrection)`：检测到 ghosting 时更新记忆（同轴累加 targetAngle，异轴重置）
->  - `_decayGhostMemory()`：连续 8 帧无 ghosting 则清除记忆
->  - `_getGhostApplyCorrection()`：从记忆中取出本帧修正 = `min(remaining, maxPerFrame)` ≈ 每帧最多 ~5°
->  - Step 2 中 ghosting 修正不再直接合并到 totalCorrection，改为更新记忆
->  - Step 2.5（新增）：从记忆中取出累积修正，合并到 totalCorrection
->- **效果预期**：ghosting 修正从单帧 ~29° 突变 → 多帧 5°/帧 平滑累积；普通碰撞修正不受影响（仍一次性推出）
-
-#### v6.5 (2026-06-18) — 地面穿透 clip + 圆管采样增强（最低风险修复）
->- **v6.4 问题**：地面穿透平均 27mm 最大 89mm（旋转修正 35° 上限不足）；圆管穿透 54 次（金属管B），采样点不够密
->- **修复（最低风险）**：
->  - **Step 3.5（新增）地面穿透 clip**：在穿透修正后检查盲杖尖端 y 坐标，低于 `shaftRadius` 时直接 clip 方向使尖端抬到地面以上。地面是固定 y=0 平面，直接几何限制零副作用
->  - **ghosting 采样点 8→16**：更密集检测细管物体，减少中段穿模遗漏。计算开销轻微（每 collider 多 8 次球形检测），圆管场景 collider 数量少影响小
->- **风险分析**：地面 clip 仅限制方向下界，不影响水平/上方旋转；采样点翻倍仅在 ghosting 检测中，不涉及修正逻辑变更
-
-#### v6.4 (2026-06-18) — Ghosting 多帧累积修正（方案1+3）
-- **`_checkGhosting` 从纯诊断升级为诊断+修正**：检测到中段穿模（ghosting）时，不仅记录日志，还生成旋转修正返回给调用者合并到 `totalCorrection`
-  - 修正算法与 `_computePenetrationCorrection` 同构：手部→采样点向量 × 推出方向 → 旋转轴，atan2 计算角度
-  - ghosting 修正使用更大增益（3.0x vs 2.0x）和更大角度上限（~29° vs ~23°），因为 ghosting 穿透通常更深
-- **`_computePenetrationCorrection` 自适应增益**：穿透深度超过杆身半径 50% 时，增益系数从 2.0 逐渐增大到 4.0，修正角度上限从 ~23° 增大到 ~35°
-  - 解决圆管（细圆柱体）碰撞时盲杖深深嵌入但修正力不足的问题
-  - `penRatio = penetration / shaftRadius`，增益 `2.0 + min(penRatio*2, 2.0)`，上限 `0.4 + min(penRatio*0.2, 0.2)`
+#### v6.1r (2026-06-18) — 回滚到 v6.1 + 地面穿透 clip（无跳动稳定版）
+>- **回滚原因**：v6.2~v6.5 的 ghosting 修正/弹簧抑制/多帧累积方案引入 direction-jump（9→43→56→57 条），用户实际体验差
+>- **当前方案**：回到 v6.1 基础（仅胶囊体端点碰撞检测 + 弹簧修正，direction-jump 仅 9 条），保留唯一低风险改进：
+>  - **Step 3.5 地面穿透 clip**：尖端 y < shaftRadius 时直接 clip 方向，不依赖旋转修正，零副作用
+>- **已移除**：
+>  - `_checkGhosting()` 多采样点穿模检测及修正
+>  - `_ghostMemory` 多帧累积修正记忆
+>  - Step 0 ghosting 预检测 + 弹簧抑制
+>  - `_computePenetrationCorrection` 自适应增益（恢复为固定 gain 2.0, maxCorrection 0.4）
 
 #### v4.5 (2026-06-17) — 支点约束旋转力度增强（已被 v6.0 替代）
 #### v4.4 (2026-06-17) — 圆管卡住效果优化（已被 v6.0 替代）

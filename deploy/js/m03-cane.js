@@ -376,13 +376,25 @@ class CaneSystem {
     }
 
     // ================================================================
-    // Step 4: 应用到 3D 模型
+    // Step 4: 手部位置安全检测 — 防止移动导致盲杖根穿模
+    // ================================================================
+    //
+    // 如果玩家移动导致手部位置进入碰撞体内部，旋转修正无法解决，
+    // 需要将手部位置沿法线方向推出。
+    //
+    let safeHandPos = handPos.clone();
+    if (this._colliders.length > 0) {
+      safeHandPos = this._resolveHandPenetration(handPos);
+    }
+
+    // ================================================================
+    // Step 5: 应用到 3D 模型
     // ================================================================
     const finalQuat = new THREE.Quaternion().setFromUnitVectors(
       new THREE.Vector3(0, 1, 0), finalDir
     );
 
-    this.group.position.copy(handPos);
+    this.group.position.copy(safeHandPos);
     this.group.quaternion.copy(finalQuat);
 
     if (this._isAnimating && this._animEffectiveLength !== undefined) {
@@ -392,7 +404,7 @@ class CaneSystem {
 
     // 更新持久物理状态
     this._currentDir.copy(finalDir);
-    this._currentHandPos.copy(handPos);
+    this._currentHandPos.copy(safeHandPos);
 
     // ================================================================
     // Step 5: 更新公开接触信息
@@ -759,6 +771,98 @@ class CaneSystem {
     const finalAngle = improved ? angle : -angle;
 
     return { axis: rotAxis.clone(), angle: finalAngle };
+  }
+
+  /**
+   * 手部位置穿透修正 — 防止玩家移动导致盲杖根部穿模
+   *
+   * 检查 handPos 是否在碰撞体内部，如果在则沿法线推出。
+   * 使用简化的点-vs-AABB/sphere 查询（手部可视为一个球体）。
+   *
+   * @param {THREE.Vector3} handPos  目标手部位置
+   * @returns {THREE.Vector3}  安全的手部位置
+   */
+  _resolveHandPenetration(handPos) {
+    const handRadius = this.shaftRadius + 0.02; // 手部球体半径
+    let adjustedPos = handPos.clone();
+    let bestPush = null;
+    let bestPen = 0;
+
+    for (const obj of this._colliders) {
+      let pen = 0;
+      let pushDir = null;
+
+      // 对每种碰撞体类型做点-vs-体积查询
+      if (obj.isMesh && obj.geometry) {
+        const geoType = obj.geometry.type;
+
+        if (geoType === 'BoxGeometry' || geoType === 'CylinderGeometry') {
+          // 将 handPos 转换到物体局部空间
+          const invMatrix = new THREE.Matrix4().copy(obj.matrixWorld).invert();
+          const localHand = this._v.tempVec.copy(handPos).applyMatrix4(invMatrix);
+
+          if (!obj.geometry.boundingBox) obj.geometry.computeBoundingBox();
+          const bb = obj.geometry.boundingBox;
+
+          // 找到局部空间 AABB 上离 localHand 最近的点
+          const closest = new THREE.Vector3(
+            THREE.MathUtils.clamp(localHand.x, bb.min.x, bb.max.x),
+            THREE.MathUtils.clamp(localHand.y, bb.min.y, bb.max.y),
+            THREE.MathUtils.clamp(localHand.z, bb.min.z, bb.max.z)
+          );
+
+          const distVec = new THREE.Vector3().subVectors(localHand, closest);
+          const dist = distVec.length();
+          if (dist < handRadius) {
+            pen = handRadius - dist;
+            const localNormal = dist > 0.001 ? distVec.normalize() : new THREE.Vector3(0, 1, 0);
+            // 转换法线到世界空间
+            pushDir = localNormal.clone().applyQuaternion(
+              new THREE.Quaternion().setFromRotationMatrix(obj.matrixWorld)
+            ).normalize();
+          }
+        } else if (geoType === 'PlaneGeometry') {
+          // 平面：法线 +Z 在局部空间
+          const localNormal = new THREE.Vector3(0, 0, 1);
+          const worldNormal = localNormal.clone().applyQuaternion(
+            new THREE.Quaternion().setFromRotationMatrix(obj.matrixWorld)
+          ).normalize();
+          const planePoint = new THREE.Vector3();
+          obj.getWorldPosition(planePoint);
+          const signedDist = handPos.clone().sub(planePoint).dot(worldNormal);
+          if (signedDist < handRadius) {
+            pen = handRadius - signedDist;
+            pushDir = worldNormal.clone();
+          }
+        } else {
+          // 回退：包围球
+          if (!obj.geometry.boundingSphere) obj.geometry.computeBoundingSphere();
+          const bs = obj.geometry.boundingSphere;
+          const worldCenter = this._v.tempVec.copy(bs.center).applyMatrix4(obj.matrixWorld);
+          const scaleVec = this._v.tempVec2.setFromMatrixScale(obj.matrixWorld);
+          const worldRadius = bs.radius * Math.max(scaleVec.x, scaleVec.y, scaleVec.z);
+
+          const toHand = new THREE.Vector3().subVectors(handPos, worldCenter);
+          const dist = toHand.length();
+          if (dist < worldRadius + handRadius) {
+            pen = worldRadius + handRadius - dist;
+            pushDir = toHand.normalize();
+          }
+        }
+      }
+
+      if (pushDir && pen > bestPen) {
+        bestPen = pen;
+        bestPush = pushDir;
+      }
+    }
+
+    if (bestPush && bestPen > 0.001) {
+      // 沿法线推出，加一点余量
+      adjustedPos.addScaledVector(bestPush, bestPen + 0.005);
+    }
+
+    return adjustedPos;
   }
 
   // ====================================================================

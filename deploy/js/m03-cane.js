@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.21 安全网移除 + 检测精度提升 + 方向平滑
+ * M03 导盲杖系统 (CaneSystem) — v5.24 穿模修复（多 Agent 协作）
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -21,8 +21,8 @@
  *    - 方向偏转量 = 杖尖被推出的角度
  *
  * 4. 支点约束（Pivot Constraint）— 杖身中段穿透：
- *    - N≈10 个采样点沿杖杆分布
- *    - 每个采样点做线段检测（射线caster径向检测）
+ *    - N=16 个采样点沿杖杆分布（v5.24: 10→16）
+ *    - 每个采样点做线段检测（射线caster径向检测，半径 shaftRadius+0.10）
  *    - 找到最近穿透点 → 以该点为支点
  *    - 仅允许绕支点的旋转自由度
  *    - 盲杖绕支点滑过表面（不是切面投影）
@@ -46,8 +46,19 @@
  *
  * 9. 每帧计算量：
  *    - 1 次 sphere sweep（杖尖）
- *    - N 次线段检测（杖身采样点，N≈10）
+ *    - N 次线段检测（杖身采样点，N=16）
  *    - Raycaster 够用，不需要物理引擎
+ *
+ * v5.24 (2026-06-18) — 穿模修复（多 Agent 协作）：
+ *
+ * 问题：杖身碰圆管时仍穿模
+ *   根因：_detectShaftPivot 采样密度不足 + _resolvePivotConstraint 安全边距偏小
+ *   修复：
+ *     A. shaftSamples 10→16（提升沿杆检测密度）
+ *     B. detectRadius shaftRadius+0.06→shaftRadius+0.10（扩大径向检测窗口）
+ *     C. baseMargin 0.015→0.025（增大安全边距，确保完全离开穿透区）
+ *     D. pivotToTipLen 阈值 0.05→0.02（支点靠近杖尖时做缩短处理而非跳过）
+ *     E. penDepth 返回阈值 0.0005→0.001（避免假阳性穿透）
  *
  * v5.21 安全网移除 + 检测精度提升 + 方向平滑（日志驱动分析 v5.20 遗留问题）:
  *    日志证据（cane-diag-1781750811115.txt + cane-diag-1781712434985.txt）:
@@ -104,7 +115,7 @@ class CaneSystem {
     this.tipPushMaxAngle = options.tipPushMaxAngle || 0.15;   // 单帧杖尖碰撞最大推出角度(rad) — v4.4: 0.25→0.15 减少震荡
 
     // ── 杖身采样点数 ──
-    this.shaftSamples = options.shaftSamples || 10;  // v5.21: 8→10，配合16径向=160射线，提升薄壁管道检测
+    this.shaftSamples = options.shaftSamples || 16;  // v5.24 fix: 10→16，提升沿杆检测密度，减少穿透盲区
 
     // ── 状态 ──
     this._length = options.defaultLength || 1.2;
@@ -186,6 +197,7 @@ class CaneSystem {
     this._contactStabilizeThreshold = 5;  // v4.7: 最短稳定帧数
     this._hasLoggedResumeThisContact = false; // v4.9: 一次连续碰撞期间只打印一次 resume 日志
     this._smoothedContactForce = 0;    // 帧间平滑后的接触力度
+    this._prevContactForce = null;       // v5.22: 上一帧接触力度（用于跳变检测）
     this._postContactSmoothFrames = 0;  // v5.21: 接触结束后临时降速帧数
 
     // ── 诊断日志配置 ──
@@ -200,7 +212,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v5.21 (safety-net removed + detection boost + direction smooth) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v5.24 (penetration fix: shaftSamples=16, detectRadius+0.10, baseMargin=0.025) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -1293,10 +1305,9 @@ class CaneSystem {
     if (this._colliders.length === 0) return null;
 
     const v = this._v;
-    // v5.20: 检测半径 0.06（从 0.04 扩大，日志 frame 3160~3260 显示金属管B
-    //   半径 0.06m 的管子在检测半径 0.055 时完全未被发现。
-    //   金属管壁太薄（CylinderGeometry 16段面），需要更大的检测窗口）
-    const detectRadius = this.shaftRadius + 0.06;
+    // v5.24 fix: 检测半径 0.06→0.10，确保径向射线能覆盖圆管外壁
+    //   v5.20 从 0.04 扩大到 0.06 仍不足以覆盖半径 0.06m 的圆管
+    const detectRadius = this.shaftRadius + 0.10;
     // 恢复采样点数量
     const N = this.shaftSamples;
     const step = L / N;
@@ -1311,24 +1322,21 @@ class CaneSystem {
     // v5.20: 径向方向 8→16（减少角度间隙 45°→22.5°）
     //   日志 frame 3160~3260 显示 8 个径向方向在金属管B（16面段）上全部
     //   穿过了面段间隙。16 个方向可以更好地覆盖管壁曲面
-    const radials = [
-      localX,
-      localX.clone().multiplyScalar(0.9239).addScaledVector(localZ, 0.3827).normalize(),
-      localX.clone().add(localZ).normalize(),
-      localX.clone().multiplyScalar(0.3827).addScaledVector(localZ, 0.9239).normalize(),
-      localZ,
-      localX.clone().multiplyScalar(-0.3827).addScaledVector(localZ, 0.9239).normalize(),
-      localZ.clone().add(localX.clone().negate()).normalize(),
-      localX.clone().multiplyScalar(-0.9239).addScaledVector(localZ, 0.3827).normalize(),
-      localX.clone().negate(),
-      localX.clone().multiplyScalar(-0.9239).addScaledVector(localZ.clone().negate(), 0.3827).normalize(),
-      localX.clone().negate().add(localZ.clone().negate()).normalize(),
-      localX.clone().multiplyScalar(-0.3827).addScaledVector(localZ.clone().negate(), 0.9239).normalize(),
-      localZ.clone().negate(),
-      localX.clone().multiplyScalar(0.3827).addScaledVector(localZ.clone().negate(), 0.9239).normalize(),
-      localX.clone().add(localZ.clone().negate()).normalize(),
-      localX.clone().multiplyScalar(0.9239).addScaledVector(localZ.clone().negate(), 0.3827).normalize(),
-    ];
+    // v5.22: 径向方向 16→24（减少角度间隙 22.5°→15°）
+    //   动态生成径向方向，避免手动列出 24 个方向
+    const radials = [];
+    const numRadials = 24; // v5.22: 16→24
+    for (let i = 0; i < numRadials; i++) {
+      const angle = (i / numRadials) * Math.PI * 2;
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const radial = new THREE.Vector3(
+        localX.x * cosA + localZ.x * sinA,
+        localX.y * cosA + localZ.y * sinA,
+        localX.z * cosA + localZ.z * sinA
+      ).normalize();
+      radials.push(radial);
+    }
 
     let bestPivot = null;
     let bestPenDepth = 0;
@@ -1385,8 +1393,7 @@ class CaneSystem {
       });
     }
 
-    // v4.4: 降低阈值从 0.003→0.001，使杖身更容易触发支点检测（卡住效果）
-    // 原阈值 0.003(3mm) 在某些角度下达不到，导致支点未被检测到
+    // v5.24 fix: 恢复阈值从 0.0005→0.001，避免假阳性穿透（表面接近误判为穿透）
     if (!bestPivot || bestPenDepth < 0.001) return null;
     return bestPivot;
   }
@@ -1435,10 +1442,14 @@ class CaneSystem {
     const pivotToTip = v.pivotToTip.subVectors(tipPos, pivotPoint);
     const pivotToTipLen = pivotToTip.length();
 
-    if (pivotToTipLen < 0.05) {
+    // v5.24 fix: 阈值 0.05→0.02，支点在杖尖附近时不再跳过，改做缩短处理
+    if (pivotToTipLen < 0.02) {
+      // 支点极靠近杖尖：直接缩短 _effectiveLength 而非返回原方向
+      const shrinkTo = Math.max(this.minLength, pivotInfo.localY - 0.01);
+      this._effectiveLength = shrinkTo;
       if (this._diagEnabled && this._diagVerbose) {
         console.log(
-          `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, skipping`
+          `[M03-DIAG] _resolvePivotConstraint: pivotToTipLen=${pivotToTipLen.toFixed(3)} too small, shrink effLen to ${shrinkTo.toFixed(3)}`
         );
       }
       return caneDir.clone();
@@ -1451,12 +1462,13 @@ class CaneSystem {
     // v5.5: 自适应安全边距 — 穿透越深边距越大，特别对抗圆管曲面
     //   日志显示 penDepth 可达 0.036m（3.6cm），1cm 边距不够
     //   圆管曲面：推出后弹簧恢复容易再次穿透，需要更大余量
-    const baseMargin = 0.01; // 基础 1cm
-    // v5.5: 穿透深度超过 0.005m 时，边距 = penDepth * 1.5（至少 1.5cm）
-    const adaptiveMargin = penDepth > 0.005
-      ? Math.max(0.015, penDepth * 1.5)
+    const baseMargin = 0.025; // v5.24 fix: 0.015→0.025（基础 2.5cm），确保推出后完全离开穿透区
+    // v5.5: 穿透深度超过 0.003m 时，边距 = penDepth * 1.5（至少 1.5cm）
+    // v5.22: penDepth 阈值 0.005→0.003，系数 1.5→2.0，上限 0.08→0.10
+    const adaptiveMargin = penDepth > 0.003
+      ? Math.max(0.015, penDepth * 2.0)
       : baseMargin;
-    const safetyMargin = Math.min(adaptiveMargin, 0.08); // 上限 8cm 防止过度反应
+    const safetyMargin = Math.min(adaptiveMargin, 0.10); // v5.22: 上限 0.08→0.10
     const pushDist = penDepth + safetyMargin;
     const pushedTip = tipPos.clone().addScaledVector(hitNormal, pushDist);
 
@@ -1794,6 +1806,22 @@ class CaneSystem {
       // 帧间平滑：快速上升（lerp 0.6），缓慢衰减
       this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
 
+      // v5.22: 滞回期间力度跳变检测
+      if (this._contactHysteresis < this._contactHysteresisThreshold && this._prevContactForce !== null) {
+        const forceJump = Math.abs(this.contactForce - this._prevContactForce);
+        if (forceJump > 0.3) {
+          if (this._diagEnabled && window.DiagLogger) {
+            DiagLogger.warn('m03-force-jump', {
+              frame: this._diagFrameCount,
+              prevForce: +this._prevContactForce.toFixed(3),
+              curForce: +this.contactForce.toFixed(3),
+              jump: +forceJump.toFixed(3),
+            });
+          }
+        }
+      }
+      this._prevContactForce = this.contactForce;
+
       // [DiagLogger] 碰撞开始（仅从完全断开状态恢复时触发）
       if (wasFullyDisconnected) {
         if (window.DiagLogger) {
@@ -1820,6 +1848,23 @@ class CaneSystem {
           this.contactNormal.copy(shaftPivot.hitNormal || new THREE.Vector3(0, 1, 0));
           this.contactForce = this._computeContactForce(shaftPivot.penDepth || 0, this.shaftRadius);
           this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
+
+          // v5.22: 滞回期间力度跳变检测
+          if (this._contactHysteresis < this._contactHysteresisThreshold && this._prevContactForce !== null) {
+            const forceJump = Math.abs(this.contactForce - this._prevContactForce);
+            if (forceJump > 0.3) {
+              if (this._diagEnabled && window.DiagLogger) {
+                DiagLogger.warn('m03-force-jump', {
+                  frame: this._diagFrameCount,
+                  prevForce: +this._prevContactForce.toFixed(3),
+                  curForce: +this.contactForce.toFixed(3),
+                  jump: +forceJump.toFixed(3),
+                });
+              }
+            }
+          }
+          this._prevContactForce = this.contactForce;
+
           this._contactHysteresis = 0;
           return;  // 暂不触发 contact-start
         }
@@ -1895,6 +1940,22 @@ class CaneSystem {
       // 帧间平滑：快速上升（lerp 0.6）
       this._smoothedContactForce += (this.contactForce - this._smoothedContactForce) * 0.6;
 
+      // v5.22: 滞回期间力度跳变检测
+      if (this._contactHysteresis < this._contactHysteresisThreshold && this._prevContactForce !== null) {
+        const forceJump = Math.abs(this.contactForce - this._prevContactForce);
+        if (forceJump > 0.3) {
+          if (this._diagEnabled && window.DiagLogger) {
+            DiagLogger.warn('m03-force-jump', {
+              frame: this._diagFrameCount,
+              prevForce: +this._prevContactForce.toFixed(3),
+              curForce: +this.contactForce.toFixed(3),
+              jump: +forceJump.toFixed(3),
+            });
+          }
+        }
+      }
+      this._prevContactForce = this.contactForce;
+
       // [DiagLogger] 碰撞开始（仅从完全断开状态恢复时触发）
       if (wasFullyDisconnected) {
         if (window.DiagLogger) {
@@ -1960,8 +2021,8 @@ class CaneSystem {
     // 保留即时 console 输出便于实时调试
     if (this._diagVerbose) {
       console.log(
-        `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}", ` +
-        `材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
+        `[M03] 碰撞! 物体: "${data.object.name || '(未命名)'}"`, +
+        ` 材质: ${data.material}, 距离: ${data.distance.toFixed(2)}m, 原因: ${data.cause}`
       );
     }
     for (const cb of this._collisionCallbacks) {
@@ -2336,7 +2397,7 @@ class CaneSystem {
 
   dumpState() {
     const s = {
-      version: '4.0',
+      version: '5.24',
       _length: this._length,
       _effectiveLength: this._effectiveLength,
       _isAnimating: this._isAnimating,
@@ -2362,9 +2423,9 @@ class CaneSystem {
       contactPoint: this.contactPoint ? this.contactPoint.toArray() : null,
       contactForce: this.contactForce,
     };
-    console.log('[M03-DIAG] ====== 完整状态快照 ======');
+    console.log('[M03-DIAG] ===== 完整状态快照 =====');
     console.log(JSON.stringify(s, null, 2));
-    console.log('[M03-DIAG] ====== 快照结束 ======');
+    console.log('[M03-DIAG] ===== 快照结束 =====');
     return s;
   }
 

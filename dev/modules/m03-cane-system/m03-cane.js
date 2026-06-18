@@ -466,7 +466,7 @@ class CaneSystem {
     // 解决：检查盲杖尖端是否低于地面（y=0），如果是则 clip 方向，
     //       使尖端不穿透地面。地面是固定平面，直接 clip 零风险。
     //
-    const tipPos = v.tempVec3.copy(handPos).addScaledVector(finalDir, this._effectiveLength);
+    const tipPos = v.tempVec2.copy(handPos).addScaledVector(finalDir, this._effectiveLength);
     if (tipPos.y < this.shaftRadius) {
       // 尖端低于地面 → 需要抬高
       const targetTipY = this.shaftRadius; // 尖端刚好在地面上

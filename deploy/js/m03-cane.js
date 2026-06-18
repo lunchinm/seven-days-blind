@@ -361,9 +361,20 @@ class CaneSystem {
         }
       }
 
-      // ── 穿模检测：多采样点扫描 ──
+      // ── 穿模检测 + 修正：多采样点扫描 ──
       // 在盲杖上取 N+1 个均匀采样点（含两端），检测是否有中间段穿过物体
-      this._checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, v.springDir);
+      // 如果检测到 ghosting，返回旋转修正，合并到 totalCorrection
+      const ghostCorrection = this._checkGhosting(
+        capsuleA, capsuleB, capsuleRadius, handPos, v.springDir
+      );
+      if (ghostCorrection && !totalCorrection) {
+        totalCorrection = ghostCorrection;
+      } else if (ghostCorrection && totalCorrection) {
+        // 合并：取需要更大旋转角度的修正
+        if (Math.abs(ghostCorrection.angle) > Math.abs(totalCorrection.angle)) {
+          totalCorrection = ghostCorrection;
+        }
+      }
     }
 
     // ================================================================
@@ -744,10 +755,13 @@ class CaneSystem {
     }
 
     // 旋转角度：penetration / dist 的反正切
-    // 乘以增益系数确保充分推出
-    const rawAngle = Math.atan2(penetration * 2.0, dist);
-    // 限制单帧最大修正角度
-    const maxCorrection = 0.4; // ~23°
+    // 深度穿透时使用更大的增益系数和修正上限（如细圆管碰撞）
+    const penRatio = penetration / this.shaftRadius; // 穿透占杆身半径的比例
+    // gainFactor: 正常 2.0 → 深度穿透时逐渐增大到 4.0
+    const gainFactor = 2.0 + Math.min(penRatio * 2.0, 2.0);
+    const rawAngle = Math.atan2(penetration * gainFactor, dist);
+    // 限制单帧最大修正角度：正常 ~23°，深度穿透时 ~35°
+    const maxCorrection = 0.4 + Math.min(penRatio * 0.2, 0.2);
     const angle = THREE.MathUtils.clamp(rawAngle, -maxCorrection, maxCorrection);
 
     // 验证方向：旋转后接触点应远离碰撞体表面
@@ -775,23 +789,27 @@ class CaneSystem {
   // ====================================================================
 
   /**
-   * 多采样点穿模检测
+   * 多采样点穿模检测 + 修正
    *
    * 在盲杖线段上均匀取点，每个点做球形半径检测（半径=杆身半径），
-   * 如果检测到中间采样点穿透物体，记录为疑似穿模。
+   * 如果检测到中间采样点穿透物体但端点未检测到（ghosting），
+   * 返回旋转修正信息，由调用者合并到 totalCorrection。
    *
    * @param {THREE.Vector3} capsuleA - 手部端点
    * @param {THREE.Vector3} capsuleB - 杖尖端端点
    * @param {number} capsuleRadius - 胶囊体半径
    * @param {THREE.Vector3} handPos - 手部位置
    * @param {THREE.Vector3} currentDir - 盲杖方向
+   * @returns {{ axis: THREE.Vector3, angle: number }|null} 旋转修正，无 ghosting 时返回 null
    */
   _checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, currentDir) {
     const N_SAMPLES = 8; // 中间采样点数（不含两端）
     const v = this._v;
     const caneVec = v.tempVec.subVectors(capsuleB, capsuleA);
     const caneLen = caneVec.length();
-    if (caneLen < 0.05) return;
+    if (caneLen < 0.05) return null;
+
+    let bestGhost = null; // { col, t, midPen, endAPen, endBPen }
 
     for (let i = 1; i <= N_SAMPLES; i++) {
       const t = i / (N_SAMPLES + 1); // 0~1，不含两端
@@ -802,7 +820,6 @@ class CaneSystem {
         if (!col || col.penetration <= 0.002) continue; // 穿透 < 2mm 忽略
 
         // 检查端点是否也检测到穿透（如果端点也穿透了，说明正常碰撞检测已捕获）
-        // 计算端点到该物体的最近距离
         const endACol = this._capsuleVsObject(capsuleA, capsuleA, capsuleRadius, obj);
         const endBCol = this._capsuleVsObject(capsuleB, capsuleB, capsuleRadius, obj);
         const endAPen = endACol ? endACol.penetration : 0;
@@ -813,7 +830,12 @@ class CaneSystem {
         const ghostRatio = Math.max(endAPen, endBPen) / Math.max(midPen, 0.0001);
 
         if (ghostRatio < 0.3 && midPen > capsuleRadius * 0.5) {
-          // 中间穿透深但两端基本没检测到 → 疑似穿模
+          // 记录最严重的 ghosting
+          if (!bestGhost || midPen > bestGhost.midPen) {
+            bestGhost = { col, t, midPen, endAPen, endBPen };
+          }
+
+          // 诊断日志
           if (window.DiagLogger) {
             DiagLogger.warn('m03-ghosting', {
               frame: this._diagFrameCount,
@@ -835,6 +857,54 @@ class CaneSystem {
         }
       }
     }
+
+    // ── 如果检测到 ghosting，生成旋转修正 ──
+    if (bestGhost) {
+      const { col, t } = bestGhost;
+      // 采样点在盲杖上的位置
+      const samplePt = v.tempVec3.copy(capsuleA).addScaledVector(caneVec, t);
+
+      // 手部到采样点的向量
+      const handToSample = v.tempVec4.subVectors(samplePt, handPos);
+      const distToSample = handToSample.length();
+      if (distToSample < 0.05) return null; // 太靠近手部，无法旋转修正
+
+      const handToSampleDir = handToSample.normalize();
+      const normal = col.normal.clone();
+
+      // 推出方向
+      const pushDir = normal.clone();
+      if (pushDir.dot(handToSampleDir) < 0) {
+        pushDir.negate();
+      }
+
+      // 旋转轴
+      const rotAxis = v.tempVec5.crossVectors(handToSampleDir, pushDir).normalize();
+      if (rotAxis.lengthSq() < 0.0001) {
+        // 退化情况：用任意垂直轴
+        const refAxis = Math.abs(handToSampleDir.y) > 0.99
+          ? new THREE.Vector3(1, 0, 0)
+          : new THREE.Vector3(0, 1, 0);
+        rotAxis.crossVectors(handToSampleDir, refAxis).normalize();
+        if (rotAxis.lengthSq() < 0.0001) return null;
+      }
+
+      // 旋转角度：ghosting 穿透通常更深，使用更大的增益
+      const rawAngle = Math.atan2(col.penetration * 3.0, distToSample);
+      const maxCorrection = 0.5; // ~29°，比普通修正稍大
+      const angle = THREE.MathUtils.clamp(rawAngle, -maxCorrection, maxCorrection);
+
+      // 验证方向
+      const testQ = new THREE.Quaternion().setFromAxisAngle(rotAxis, angle);
+      const testSample = samplePt.clone().sub(handPos).applyQuaternion(testQ).add(handPos);
+      const signedDistBefore = samplePt.clone().sub(col.point).dot(normal);
+      const signedDistAfter = testSample.clone().sub(col.point).dot(normal);
+      const finalAngle = signedDistAfter > signedDistBefore ? angle : -angle;
+
+      return { axis: rotAxis.clone(), angle: finalAngle };
+    }
+
+    return null;
   }
 
   // ====================================================================

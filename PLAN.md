@@ -208,6 +208,14 @@ class CaneSystem {
   - `m03-collision` 增强：增加碰撞点坐标
   - 删除旧版日志节点（`m03-direction-trace`、`m03-force-deflect`、`m03-pivot-deep-shrink` 等旧 pipeline 专用节点）
 
+#### v6.2 (2026-06-18) — 穿模修复：ghosting 修正 + 圆管深度穿透增强
+- **`_checkGhosting` 从纯诊断升级为诊断+修正**：检测到中段穿模（ghosting）时，不仅记录日志，还生成旋转修正返回给调用者合并到 `totalCorrection`
+  - 修正算法与 `_computePenetrationCorrection` 同构：手部→采样点向量 × 推出方向 → 旋转轴，atan2 计算角度
+  - ghosting 修正使用更大增益（3.0x vs 2.0x）和更大角度上限（~29° vs ~23°），因为 ghosting 穿透通常更深
+- **`_computePenetrationCorrection` 自适应增益**：穿透深度超过杆身半径 50% 时，增益系数从 2.0 逐渐增大到 4.0，修正角度上限从 ~23° 增大到 ~35°
+  - 解决圆管（细圆柱体）碰撞时盲杖深深嵌入但修正力不足的问题
+  - `penRatio = penetration / shaftRadius`，增益 `2.0 + min(penRatio*2, 2.0)`，上限 `0.4 + min(penRatio*0.2, 0.2)`
+
 #### v4.5 (2026-06-17) — 支点约束旋转力度增强（已被 v6.0 替代）
 #### v4.4 (2026-06-17) — 圆管卡住效果优化（已被 v6.0 替代）
 

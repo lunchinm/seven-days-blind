@@ -208,6 +208,14 @@ class CaneSystem {
   - `m03-collision` 增强：增加碰撞点坐标
   - 删除旧版日志节点（`m03-direction-trace`、`m03-force-deflect`、`m03-pivot-deep-shrink` 等旧 pipeline 专用节点）
 
+#### v6.3 (2026-06-18) — Ghosting 弹簧抑制（方案1）
+>- **根因**：v6.2 的 ghosting 修正被弹簧系统抵消——每帧 ghosting 产生 ~8.6° 推出旋转，但弹簧累积角速度在下一帧把盲杖拉回穿模位置，形成拉锯战（direction-jump 从 9→43）
+>- **修复**：引入 ghosting 预检测 + 弹簧抑制机制
+>  - **Step 0**（新增）：在弹簧计算之前，用 `_currentDir` 做一次 ghosting 预检测，获取 `blockAxis`（障碍物方向旋转轴）
+>  - **Step 1 弹簧**：如果弹簧旋转方向与 `blockAxis` 相反（`dot < -0.5`，即弹簧把盲杖拉向障碍物内部），衰减角速度 85%，小角速度直接清零
+>  - `_checkGhosting` 返回值新增 `blockAxis` 字段：修正旋转轴的反方向（推出障碍物的方向）
+>- **效果预期**：弹簧不再把盲杖拉回穿模位置，ghosting 修正能稳定生效；direction-jump 应显著减少
+
 #### v6.2 (2026-06-18) — 穿模修复：ghosting 修正 + 圆管深度穿透增强
 - **`_checkGhosting` 从纯诊断升级为诊断+修正**：检测到中段穿模（ghosting）时，不仅记录日志，还生成旋转修正返回给调用者合并到 `totalCorrection`
   - 修正算法与 `_computePenetrationCorrection` 同构：手部→采样点向量 × 推出方向 → 旋转轴，atan2 计算角度

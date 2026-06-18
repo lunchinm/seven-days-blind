@@ -273,6 +273,27 @@ class CaneSystem {
     }
 
     // ================================================================
+    // Step 0: Ghosting 预检测（用 _currentDir 近似 springDir）
+    // ================================================================
+    //
+    // 在弹簧计算之前，用上一帧的方向做一次 ghosting 检测，
+    // 获取 blockAxis（障碍物方向），用于抑制弹簧向障碍物方向的拉力。
+    // 避免弹簧把盲杖拉回穿模位置 → 修正-弹簧拉锯战。
+    //
+    let ghostBlockAxis = null;
+    if (this._colliders.length > 0) {
+      const preCapsuleRadius = this.shaftRadius + 0.005;
+      const preCapsuleA = v.capsuleA.copy(handPos);
+      const preCapsuleB = v.capsuleB.copy(handPos).addScaledVector(this._currentDir, this._effectiveLength);
+      const preGhost = this._checkGhosting(
+        preCapsuleA, preCapsuleB, preCapsuleRadius, handPos, this._currentDir
+      );
+      if (preGhost && preGhost.blockAxis) {
+        ghostBlockAxis = preGhost.blockAxis;
+      }
+    }
+
+    // ================================================================
     // Step 1: 角弹簧 — 将 _currentDir 拉向 lookDir
     // ================================================================
     //
@@ -295,6 +316,25 @@ class CaneSystem {
         // 方向重合或相反，不需要弹簧
         this._angularVelocity = 0;
       } else {
+        // ── Ghosting 障碍物抑制 ──
+        // 如果弹簧旋转方向与 ghostBlockAxis 相反（即弹簧要把盲杖拉向障碍物内部），
+        // 衰减角速度，避免弹簧把盲杖拉回穿模位置
+        if (ghostBlockAxis) {
+          const springDirDot = springAxis.dot(ghostBlockAxis);
+          // springAxis 指向"弹簧旋转方向"
+          // ghostBlockAxis 指向"把盲杖推出障碍物"的旋转方向
+          // 如果 dot < -0.5，说明弹簧方向与推出方向相反（拉向障碍物）→ 抑制
+          if (springDirDot < -0.5) {
+            // 弹簧在往障碍物方向拉 → 大幅衰减角速度
+            const suppression = THREE.MathUtils.clamp(-springDirDot, 0, 1); // 0.5~1.0
+            this._angularVelocity *= (1.0 - suppression * 0.85);
+            // 如果角速度很小，直接清零（防止累积）
+            if (Math.abs(this._angularVelocity) < 0.01) {
+              this._angularVelocity = 0;
+            }
+          }
+        }
+
         // 角加速度方向：使 currentDir 向 lookDir 旋转
         // 角速度 += (弹簧扭矩 - 阻尼 * 当前角速度) * dt
         this._angularVelocity += (springTorque - this.angularDamping * this._angularVelocity) * dtClamped;
@@ -795,12 +835,17 @@ class CaneSystem {
    * 如果检测到中间采样点穿透物体但端点未检测到（ghosting），
    * 返回旋转修正信息，由调用者合并到 totalCorrection。
    *
+   * blockAxis 含义：障碍物所在方向的旋转轴。
+   * 当盲杖中段穿过某物体时，blockAxis 指向"把盲杖推出物体"的旋转方向。
+   * 弹簧计算中如果旋转方向与 blockAxis 相反（即弹簧要把盲杖拉回障碍物方向），
+   * 需要抑制弹簧角速度，避免修正被弹簧抵消。
+   *
    * @param {THREE.Vector3} capsuleA - 手部端点
    * @param {THREE.Vector3} capsuleB - 杖尖端端点
    * @param {number} capsuleRadius - 胶囊体半径
    * @param {THREE.Vector3} handPos - 手部位置
    * @param {THREE.Vector3} currentDir - 盲杖方向
-   * @returns {{ axis: THREE.Vector3, angle: number }|null} 旋转修正，无 ghosting 时返回 null
+   * @returns {{ axis: THREE.Vector3, angle: number, blockAxis: THREE.Vector3 }|null} 旋转修正，无 ghosting 时返回 null
    */
   _checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, currentDir) {
     const N_SAMPLES = 8; // 中间采样点数（不含两端）
@@ -901,7 +946,13 @@ class CaneSystem {
       const signedDistAfter = testSample.clone().sub(col.point).dot(normal);
       const finalAngle = signedDistAfter > signedDistBefore ? angle : -angle;
 
-      return { axis: rotAxis.clone(), angle: finalAngle };
+      // blockAxis: 障碍物方向旋转轴（即修正的反方向）
+      // 弹簧如果沿 blockAxis 的反方向旋转（把盲杖拉向障碍物），需要抑制
+      const blockAxis = rotAxis.clone();
+      // 如果 finalAngle 为正，blockAxis 方向不变；为负则反转
+      if (finalAngle < 0) blockAxis.negate();
+
+      return { axis: rotAxis.clone(), angle: finalAngle, blockAxis };
     }
 
     return null;

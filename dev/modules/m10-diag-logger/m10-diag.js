@@ -1,14 +1,14 @@
 /**
- * M10 诊断日志模块 (DiagLogger) — v2.0 增强版
+ * M10 诊断日志模块 (DiagLogger) — v2.1 简化版
  *
  * 通用诊断日志系统，任意模块可调用 API 记录结构化日志，
  * 支持浏览器下载导出和本地服务器保存。
  *
- * v2.0 新增:
- *   - 日志等级 (DEBUG/INFO/WARN/ERROR)，支持按等级过滤
- *   - 实时 HUD 浮层（显示最近 N 条关键日志）
- *   - 趋势分析 API（检测 oscillation 模式）
- *   - 分类标签（tag），支持按标签查询
+ * v2.1 变更:
+ *   - 去掉等级过滤：所有日志直接全部记录，不再按等级过滤
+ *   - 去掉 HUD 浮层：不再显示实时诊断 HUD
+ *   - 保留趋势分析 API（检测 oscillation 模式）
+ *   - 保留 query 查询 API
  *
  * API:
  *   DiagLogger.init(options)        - 初始化，配置日志服务器地址等
@@ -18,21 +18,16 @@
  *   DiagLogger.clear()              - 清空日志
  *   DiagLogger.getLogs()            - 获取全部日志条目
  *   DiagLogger.getCount()           - 获取日志条数
- *   DiagLogger.setLevel(level)      - 设置最低日志等级
  *   DiagLogger.query({node,tag,level,lastN}) - 按条件查询日志
  *   DiagLogger.detectOscillation(node, key, windowFrames) - 趋势分析
- *   DiagLogger.showHUD(show)        - 显示/隐藏实时日志 HUD
- *   DiagLogger.toggleHUD()          - 切换 HUD 显示
  *
- * 版本: 2.0.0
+ * 版本: 2.1.0
  */
 (function () {
   'use strict';
 
   // ── 日志等级 ──
   const LEVELS = { DEBUG: 0, INFO: 1, WARN: 2, ERROR: 3 };
-  const LEVEL_LABELS = ['DEBUG', 'INFO', 'WARN', 'ERROR'];
-  const LEVEL_COLORS = { DEBUG: '#888', INFO: '#FFD93D', WARN: '#FF9800', ERROR: '#F44336' };
 
   const DiagLogger = {
     // ── 配置 ──
@@ -41,20 +36,15 @@
       logDir: 'logs',                        // 服务器端保存目录
       autoExport: false,                     // 是否自动导出
       maxLogs: 10000,                        // 最大日志条数
-      autoCreateButton: true,                // v2.1: 是否自动创建导出按钮（默认 true）
+      autoCreateButton: true,                // 是否自动创建导出按钮（默认 true）
       exportPrefix: 'diag',                  // 导出文件名前缀
-      minLevel: 'DEBUG',                     // v2.0: 最低日志等级
-      hudMaxLines: 12,                       // v2.0: HUD 最大显示行数
     },
 
     // ── 状态 ──
     _logs: [],
     _seq: 0,
     _initialized: false,
-    _buttonEl: null,        // v2.1: 导出按钮 DOM
-    _hudEl: null,           // v2.0: HUD DOM 元素
-    _hudVisible: false,     // v2.0: HUD 是否可见
-    _hudLines: [],          // v2.0: HUD 行缓存
+    _buttonEl: null,        // 导出按钮 DOM
 
     /**
      * 初始化日志系统
@@ -62,10 +52,8 @@
      * @param {string}  [options.serverUrl]         - 日志服务器地址
      * @param {string}  [options.logDir]            - 服务器端日志目录
      * @param {number}  [options.maxLogs]           - 最大日志条数
-     * @param {boolean} [options.autoCreateButton]  - v2.1: 是否自动创建导出按钮，默认 true
+     * @param {boolean} [options.autoCreateButton]  - 是否自动创建导出按钮，默认 true
      * @param {string}  [options.exportPrefix]      - 导出文件名前缀，默认 'diag'
-     * @param {string}  [options.minLevel]          - v2.0: 最低日志等级，默认 'DEBUG'
-     * @param {boolean} [options.showHUD]           - v2.0: 是否显示实时 HUD，默认 false
      */
     init(options = {}) {
       if (options.serverUrl !== undefined) this._config.serverUrl = options.serverUrl;
@@ -73,25 +61,18 @@
       if (options.maxLogs !== undefined) this._config.maxLogs = options.maxLogs;
       if (options.autoCreateButton !== undefined) this._config.autoCreateButton = options.autoCreateButton;
       if (options.exportPrefix !== undefined) this._config.exportPrefix = options.exportPrefix;
-      if (options.minLevel !== undefined) this._config.minLevel = options.minLevel;
-      if (options.hudMaxLines !== undefined) this._config.hudMaxLines = options.hudMaxLines;
       this._initialized = true;
 
-      // v2.1: 自动创建导出按钮
+      // 自动创建导出按钮
       if (this._config.autoCreateButton) {
         this._createExportButton();
       }
 
-      // v2.0: 自动创建 HUD
-      if (options.showHUD) {
-        this.showHUD(true);
-      }
-
-      console.log(`[DiagLogger] 已初始化 | server=${this._config.serverUrl} | maxLogs=${this._config.maxLogs} | minLevel=${this._config.minLevel}`);
+      console.log(`[DiagLogger] 已初始化 | server=${this._config.serverUrl} | maxLogs=${this._config.maxLogs}`);
     },
 
     /**
-     * v2.1: 自动创建导出日志按钮（注入到页面左下角）
+     * 自动创建导出日志按钮（注入到页面左下角）
      * @private
      */
     _createExportButton() {
@@ -133,7 +114,7 @@
     },
 
     /**
-     * v2.1: 移除自动创建的导出按钮
+     * 移除自动创建的导出按钮
      */
     removeButton() {
       if (this._buttonEl) {
@@ -173,13 +154,9 @@
     },
 
     /**
-     * v2.0: 核心日志写入
+     * v2.1: 核心日志写入（不再按等级过滤，全部记录）
      */
     _logEntry(level, node, params = {}) {
-      // 等级过滤
-      const minLevelVal = LEVELS[this._config.minLevel] || 0;
-      if (LEVELS[level] < minLevelVal) return null;
-
       const entry = {
         seq: ++this._seq,
         level,
@@ -194,23 +171,7 @@
         this._logs.shift();
       }
 
-      // v2.0: 更新 HUD
-      if (this._hudVisible && LEVELS[level] >= LEVELS.INFO) {
-        this._updateHUD(entry);
-      }
-
       return entry;
-    },
-
-    /**
-     * v2.0: 设置最低日志等级
-     * @param {'DEBUG'|'INFO'|'WARN'|'ERROR'} level
-     */
-    setLevel(level) {
-      if (LEVELS[level] !== undefined) {
-        this._config.minLevel = level;
-        console.log(`[DiagLogger] 日志等级设为: ${level}`);
-      }
     },
 
     /**
@@ -295,115 +256,6 @@
         directionChanges,
         frequency: isOscillating ? +(directionChanges / (values.length / 60)).toFixed(1) : 0,
       };
-    },
-
-    // ══════════════════════════════════════════════
-    // v2.0: 实时 HUD 浮层
-    // ══════════════════════════════════════════════
-
-    /**
-     * v2.0: 显示/隐藏实时日志 HUD
-     * @param {boolean} show
-     */
-    showHUD(show = true) {
-      this._hudVisible = show;
-      if (show) {
-        if (!this._hudEl) this._createHUD();
-        this._hudEl.style.display = 'block';
-      } else if (this._hudEl) {
-        this._hudEl.style.display = 'none';
-      }
-    },
-
-    /**
-     * v2.0: 切换 HUD 显示
-     */
-    toggleHUD() {
-      this.showHUD(!this._hudVisible);
-    },
-
-    /**
-     * v2.0: 创建 HUD DOM
-     */
-    _createHUD() {
-      const hud = document.createElement('div');
-      hud.id = 'diag-hud';
-      Object.assign(hud.style, {
-        position: 'fixed',
-        top: '8px',
-        right: '8px',
-        width: '420px',
-        maxHeight: '320px',
-        overflowY: 'auto',
-        zIndex: '10000',
-        background: 'rgba(0,0,0,0.82)',
-        border: '1px solid rgba(255,217,61,0.3)',
-        borderRadius: '8px',
-        padding: '8px 10px',
-        fontFamily: '"Courier New", monospace',
-        fontSize: '11px',
-        lineHeight: '1.4',
-        color: '#ccc',
-        pointerEvents: 'auto',
-        backdropFilter: 'blur(4px)',
-      });
-
-      // 标题栏
-      const title = document.createElement('div');
-      title.textContent = '📊 实时诊断 HUD';
-      title.style.cssText = 'color:#FFD93D;font-weight:bold;margin-bottom:4px;font-size:12px;';
-      hud.appendChild(title);
-
-      // 内容区
-      const content = document.createElement('div');
-      content.id = 'diag-hud-content';
-      hud.appendChild(content);
-
-      // 关闭按钮
-      const closeBtn = document.createElement('span');
-      closeBtn.textContent = '✕';
-      closeBtn.style.cssText = 'position:absolute;top:6px;right:10px;color:#888;cursor:pointer;font-size:14px;';
-      closeBtn.onclick = () => this.showHUD(false);
-      hud.appendChild(closeBtn);
-
-      document.body.appendChild(hud);
-      this._hudEl = hud;
-    },
-
-    /**
-     * v2.0: 更新 HUD 内容
-     */
-    _updateHUD(entry) {
-      if (!this._hudEl) return;
-
-      const levelColor = LEVEL_COLORS[entry.level] || '#ccc';
-      const levelTag = entry.level ? `[${entry.level}]` : '';
-
-      // 构建显示文本
-      let text = `[${entry.seq}] <span style="color:${levelColor}">${levelTag}</span> <b>${entry.node}</b>`;
-      if (entry.frame !== undefined) text += ` #${entry.frame}`;
-      text += ' | ';
-
-      const parts = [];
-      for (const [key, val] of Object.entries(entry)) {
-        if (['seq', 'level', 'node', 't', 'frame', 'tag'].includes(key)) continue;
-        parts.push(`${key}=${val}`);
-      }
-      text += parts.join(' ');
-
-      this._hudLines.push(text);
-      if (this._hudLines.length > this._config.hudMaxLines) {
-        this._hudLines.shift();
-      }
-
-      const contentEl = document.getElementById('diag-hud-content');
-      if (contentEl) {
-        contentEl.innerHTML = this._hudLines.join('<br>');
-        // 自动滚到底部
-        if (this._hudEl) {
-          this._hudEl.scrollTop = this._hudEl.scrollHeight;
-        }
-      }
     },
 
     /**

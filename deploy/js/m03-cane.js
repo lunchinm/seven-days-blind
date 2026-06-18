@@ -360,6 +360,10 @@ class CaneSystem {
           }
         }
       }
+
+      // ── 穿模检测：多采样点扫描 ──
+      // 在盲杖上取 N+1 个均匀采样点（含两端），检测是否有中间段穿过物体
+      this._checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, v.springDir);
     }
 
     // ================================================================
@@ -762,6 +766,78 @@ class CaneSystem {
   }
 
   // ====================================================================
+  // 穿模检测 — 多采样点扫描
+  // ====================================================================
+  //
+  // 思路：仅在端点做碰撞检测时，盲杖中段可能"跳过"薄物体（如细管、桌边）。
+  // 解决方案：在盲杖上取 N_SAMPLES+1 个均匀采样点，对每个点做球形 vs 物体检测，
+  // 检测是否有中间点穿透物体但端点没有触发碰撞。
+  // ====================================================================
+
+  /**
+   * 多采样点穿模检测
+   *
+   * 在盲杖线段上均匀取点，每个点做球形半径检测（半径=杆身半径），
+   * 如果检测到中间采样点穿透物体，记录为疑似穿模。
+   *
+   * @param {THREE.Vector3} capsuleA - 手部端点
+   * @param {THREE.Vector3} capsuleB - 杖尖端端点
+   * @param {number} capsuleRadius - 胶囊体半径
+   * @param {THREE.Vector3} handPos - 手部位置
+   * @param {THREE.Vector3} currentDir - 盲杖方向
+   */
+  _checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, currentDir) {
+    const N_SAMPLES = 8; // 中间采样点数（不含两端）
+    const v = this._v;
+    const caneVec = v.tempVec.subVectors(capsuleB, capsuleA);
+    const caneLen = caneVec.length();
+    if (caneLen < 0.05) return;
+
+    for (let i = 1; i <= N_SAMPLES; i++) {
+      const t = i / (N_SAMPLES + 1); // 0~1，不含两端
+      const samplePt = v.tempVec2.copy(capsuleA).addScaledVector(caneVec, t);
+
+      for (const obj of this._colliders) {
+        const col = this._capsuleVsObject(samplePt, samplePt, capsuleRadius, obj);
+        if (!col || col.penetration <= 0.002) continue; // 穿透 < 2mm 忽略
+
+        // 检查端点是否也检测到穿透（如果端点也穿透了，说明正常碰撞检测已捕获）
+        // 计算端点到该物体的最近距离
+        const endACol = this._capsuleVsObject(capsuleA, capsuleA, capsuleRadius, obj);
+        const endBCol = this._capsuleVsObject(capsuleB, capsuleB, capsuleRadius, obj);
+        const endAPen = endACol ? endACol.penetration : 0;
+        const endBPen = endBCol ? endBCol.penetration : 0;
+
+        // 如果中间穿透深度明显大于两端穿透，说明中段穿过了物体（穿模）
+        const midPen = col.penetration;
+        const ghostRatio = Math.max(endAPen, endBPen) / Math.max(midPen, 0.0001);
+
+        if (ghostRatio < 0.3 && midPen > capsuleRadius * 0.5) {
+          // 中间穿透深但两端基本没检测到 → 疑似穿模
+          if (window.DiagLogger) {
+            DiagLogger.warn('m03-ghosting', {
+              frame: this._diagFrameCount,
+              tOnCane: +t.toFixed(2),
+              penMm: +(midPen * 1000).toFixed(1),
+              obj: col.object.name || '(unnamed)',
+              endAPenMm: +(endAPen * 1000).toFixed(1),
+              endBPenMm: +(endBPen * 1000).toFixed(1),
+              caneLen: +caneLen.toFixed(2),
+            });
+          }
+          if (this._diagVerbose) {
+            console.warn(
+              `[M03-GHOST] #${this._diagFrameCount} 疑似穿模! t=${t.toFixed(2)} ` +
+              `pen=${(midPen * 1000).toFixed(1)}mm obj="${col.object.name || '(unnamed)'}" ` +
+              `端点穿透: A=${(endAPen * 1000).toFixed(1)}mm B=${(endBPen * 1000).toFixed(1)}mm`
+            );
+          }
+        }
+      }
+    }
+  }
+
+  // ====================================================================
   // 公开接触信息
   // ====================================================================
 
@@ -829,6 +905,7 @@ class CaneSystem {
   //   m03-idle       无碰撞时每 N 帧记录（方向跟踪状态）
   //   m03-timeline   每 N 帧完整快照（位置、方向、有效长度、力）
   //   m03-warn       异常状态警告（大穿透、方向突变、力突变）
+  //   m03-ghosting   穿模检测（中段穿透深但端点未检测到）
   // ====================================================================
 
   _logDiagnostics(dt, ctx) {

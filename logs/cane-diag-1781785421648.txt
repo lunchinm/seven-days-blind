@@ -1,0 +1,514 @@
+[1] [INFO ] m03-contact-start        | t=255.1ms | force=1 | penMm=20 | obj=左墙 | tOnCane=0.5
+[2] [INFO ] m03-collision            | t=255.1ms | obj=左墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.35,4.30)
+[3] [INFO ] m03-warn                 | t=292.8ms | frame=2 | type=direction-jump | deltaDeg=34.06 | prevDir=(0.000,0.132,-0.991) | curDir=(0.000,0.665,-0.747) | hasCollision=true | effectiveLength=1.2
+[4] [INFO ] m03-warn                 | t=295.3ms | frame=3 | type=direction-jump | deltaDeg=34.35 | prevDir=(0.000,0.665,-0.747) | curDir=(0.000,0.970,-0.242) | hasCollision=true | effectiveLength=1.2
+[5] [INFO ] m03-warn                 | t=307.1ms | frame=4 | type=direction-jump | deltaDeg=29.96 | prevDir=(0.000,0.970,-0.242) | curDir=(0.000,0.720,-0.694) | hasCollision=true | effectiveLength=1.2
+[6] [INFO ] m03-contact              | t=313.9ms | frame=5 | dt=6.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.042 | obj=前墙 | hysteresis=0
+[7] [INFO ] m03-warn                 | t=313.9ms | frame=5 | type=direction-jump | deltaDeg=34.13 | prevDir=(0.000,0.720,-0.694) | curDir=(0.000,0.985,-0.171) | hasCollision=true | effectiveLength=1.2
+[8] [INFO ] m03-warn                 | t=330.5ms | frame=6 | type=direction-jump | deltaDeg=24.59 | prevDir=(0.000,0.985,-0.171) | curDir=(0.000,0.825,-0.565) | hasCollision=true | effectiveLength=1.2
+[9] [INFO ] m03-warn                 | t=347.2ms | frame=7 | type=direction-jump | deltaDeg=33.03 | prevDir=(0.000,0.825,-0.565) | curDir=(0.000,1.000,-0.024) | hasCollision=true | effectiveLength=1.2
+[10] [INFO ] m03-warn                 | t=363.7ms | frame=8 | type=direction-jump | deltaDeg=9.36 | prevDir=(0.000,1.000,-0.024) | curDir=(0.000,0.982,-0.186) | hasCollision=true | effectiveLength=1.2
+[11] [INFO ] m03-warn                 | t=380.4ms | frame=9 | type=direction-jump | deltaDeg=29.03 | prevDir=(0.000,0.982,-0.186) | curDir=(0.000,0.769,-0.640) | hasCollision=true | effectiveLength=1.2
+[12] [INFO ] m03-contact              | t=397.0ms | frame=10 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.044 | obj=前墙 | hysteresis=0
+[13] [INFO ] m03-warn                 | t=397.0ms | frame=10 | type=direction-jump | deltaDeg=32.23 | prevDir=(0.000,0.769,-0.640) | curDir=(0.000,0.991,-0.131) | hasCollision=true | effectiveLength=1.2
+[14] [INFO ] m03-warn                 | t=413.5ms | frame=11 | type=direction-jump | deltaDeg=24.06 | prevDir=(0.000,0.991,-0.131) | curDir=(0.000,0.852,-0.524) | hasCollision=true | effectiveLength=1.2
+[15] [INFO ] m03-warn                 | t=430.2ms | frame=12 | type=direction-jump | deltaDeg=31.87 | prevDir=(0.000,0.852,-0.524) | curDir=(0.000,1.000,0.004) | hasCollision=true | effectiveLength=1.2
+[16] [INFO ] m03-warn                 | t=447.0ms | frame=13 | type=direction-jump | deltaDeg=10.42 | prevDir=(0.000,1.000,0.004) | curDir=(0.000,0.984,-0.176) | hasCollision=true | effectiveLength=1.2
+[17] [INFO ] m03-warn                 | t=463.8ms | frame=14 | type=direction-jump | deltaDeg=30.54 | prevDir=(0.000,0.984,-0.176) | curDir=(0.000,0.758,-0.652) | hasCollision=true | effectiveLength=1.2
+[18] [INFO ] m03-contact              | t=480.2ms | frame=15 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.042 | obj=前墙 | hysteresis=0
+[19] [INFO ] m03-warn                 | t=480.2ms | frame=15 | type=direction-jump | deltaDeg=31.45 | prevDir=(0.000,0.758,-0.652) | curDir=(0.000,0.987,-0.161) | hasCollision=true | effectiveLength=1.2
+[20] [INFO ] m03-warn                 | t=496.9ms | frame=16 | type=direction-jump | deltaDeg=29.19 | prevDir=(0.000,0.987,-0.161) | curDir=(0.000,0.783,-0.622) | hasCollision=true | effectiveLength=1.2
+[21] [INFO ] m03-collision            | t=513.8ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.39,4.86)
+[22] [INFO ] m03-warn                 | t=513.8ms | frame=17 | type=direction-jump | deltaDeg=31.3 | prevDir=(0.000,0.783,-0.622) | curDir=(0.000,0.992,-0.124) | hasCollision=true | effectiveLength=1.2
+[23] [INFO ] m03-warn                 | t=530.3ms | frame=18 | type=direction-jump | deltaDeg=25.46 | prevDir=(0.000,0.992,-0.124) | curDir=(0.000,0.842,-0.539) | hasCollision=true | effectiveLength=1.2
+[24] [INFO ] m03-warn                 | t=546.8ms | frame=19 | type=direction-jump | deltaDeg=31.2 | prevDir=(0.000,0.842,-0.539) | curDir=(0.000,1.000,-0.024) | hasCollision=true | effectiveLength=1.2
+[25] [INFO ] m03-contact              | t=563.6ms | frame=20 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.352 | obj=前墙 | hysteresis=0
+[26] [INFO ] m03-warn                 | t=563.6ms | frame=20 | type=direction-jump | deltaDeg=14.1 | prevDir=(0.000,1.000,-0.024) | curDir=(0.000,0.964,-0.267) | hasCollision=true | effectiveLength=1.2
+[27] [INFO ] m03-warn                 | t=580.2ms | frame=21 | type=direction-jump | deltaDeg=30.93 | prevDir=(0.000,0.964,-0.267) | curDir=(0.000,0.964,0.266) | hasCollision=true | effectiveLength=1.2
+[28] [INFO ] m03-warn                 | t=596.8ms | frame=22 | type=direction-jump | deltaDeg=11.32 | prevDir=(0.000,0.964,0.266) | curDir=(0.000,0.997,0.072) | hasCollision=true | effectiveLength=1.2
+[29] [INFO ] m03-contact              | t=647.0ms | frame=25 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[30] [INFO ] m03-warn                 | t=647.0ms | frame=25 | type=direction-jump | deltaDeg=11.81 | prevDir=(0.000,0.980,0.197) | curDir=(0.000,1.000,-0.008) | hasCollision=true | effectiveLength=1.2
+[31] [INFO ] m03-warn                 | t=663.7ms | frame=26 | type=direction-jump | deltaDeg=14.88 | prevDir=(0.000,1.000,-0.008) | curDir=(0.000,0.964,-0.264) | hasCollision=true | effectiveLength=1.2
+[32] [INFO ] m03-warn                 | t=680.4ms | frame=27 | type=direction-jump | deltaDeg=30.18 | prevDir=(0.000,0.964,-0.264) | curDir=(0.000,0.967,0.256) | hasCollision=true | effectiveLength=1.2
+[33] [INFO ] m03-warn                 | t=697.0ms | frame=28 | type=direction-jump | deltaDeg=11.96 | prevDir=(0.000,0.967,0.256) | curDir=(0.000,0.999,0.050) | hasCollision=true | effectiveLength=1.2
+[34] [INFO ] m03-warn                 | t=713.6ms | frame=29 | type=direction-jump | deltaDeg=12.05 | prevDir=(0.000,0.999,0.050) | curDir=(0.000,0.987,-0.159) | hasCollision=true | effectiveLength=1.2
+[35] [INFO ] m03-contact              | t=730.1ms | frame=30 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.124 | obj=前墙 | hysteresis=0
+[36] [INFO ] m03-warn                 | t=730.1ms | frame=30 | type=direction-jump | deltaDeg=32.64 | prevDir=(0.000,0.987,-0.159) | curDir=(0.000,0.745,-0.667) | hasCollision=true | effectiveLength=1.2
+[37] [INFO ] m03-warn                 | t=747.1ms | frame=31 | type=direction-jump | deltaDeg=30.24 | prevDir=(0.000,0.745,-0.667) | curDir=(0.000,0.980,-0.200) | hasCollision=true | effectiveLength=1.2
+[38] [INFO ] m03-warn                 | t=763.4ms | frame=32 | type=direction-jump | deltaDeg=35.87 | prevDir=(0.000,0.980,-0.200) | curDir=(0.000,0.676,-0.736) | hasCollision=true | effectiveLength=1.2
+[39] [INFO ] m03-collision            | t=780.1ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.38,4.86)
+[40] [INFO ] m03-warn                 | t=780.2ms | frame=33 | type=direction-jump | deltaDeg=30.48 | prevDir=(0.000,0.676,-0.736) | curDir=(0.000,0.957,-0.292) | hasCollision=true | effectiveLength=1.2
+[41] [INFO ] m03-warn                 | t=796.8ms | frame=34 | type=direction-jump | deltaDeg=30.49 | prevDir=(0.000,0.957,-0.292) | curDir=(0.000,0.972,0.234) | hasCollision=true | effectiveLength=1.2
+[42] [INFO ] m03-contact              | t=813.4ms | frame=35 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[43] [INFO ] m03-warn                 | t=813.5ms | frame=35 | type=direction-jump | deltaDeg=11.69 | prevDir=(0.000,0.972,0.234) | curDir=(0.000,0.999,0.032) | hasCollision=true | effectiveLength=1.2
+[44] [INFO ] m03-warn                 | t=830.2ms | frame=36 | type=direction-jump | deltaDeg=11.75 | prevDir=(0.000,0.999,0.032) | curDir=(0.000,0.985,-0.172) | hasCollision=true | effectiveLength=1.2
+[45] [INFO ] m03-warn                 | t=846.8ms | frame=37 | type=direction-jump | deltaDeg=33.27 | prevDir=(0.000,0.985,-0.172) | curDir=(0.000,0.729,-0.684) | hasCollision=true | effectiveLength=1.2
+[46] [INFO ] m03-warn                 | t=863.4ms | frame=38 | type=direction-jump | deltaDeg=30.45 | prevDir=(0.000,0.729,-0.684) | curDir=(0.000,0.975,-0.220) | hasCollision=true | effectiveLength=1.2
+[47] [INFO ] m03-warn                 | t=880.2ms | frame=39 | type=direction-jump | deltaDeg=29.3 | prevDir=(0.000,0.975,-0.220) | curDir=(0.000,0.958,0.285) | hasCollision=true | effectiveLength=1.2
+[48] [INFO ] m03-contact              | t=896.8ms | frame=40 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[49] [INFO ] m03-warn                 | t=896.8ms | frame=40 | type=direction-jump | deltaDeg=11.75 | prevDir=(0.000,0.958,0.285) | curDir=(0.000,0.996,0.084) | hasCollision=true | effectiveLength=1.2
+[50] [INFO ] m03-warn                 | t=946.7ms | frame=43 | type=direction-jump | deltaDeg=12.08 | prevDir=(0.000,0.980,0.197) | curDir=(0.000,1.000,-0.012) | hasCollision=true | effectiveLength=1.2
+[51] [INFO ] m03-warn                 | t=963.3ms | frame=44 | type=direction-jump | deltaDeg=16.28 | prevDir=(0.000,1.000,-0.012) | curDir=(0.000,0.956,-0.292) | hasCollision=true | effectiveLength=1.2
+[52] [INFO ] m03-contact              | t=980.1ms | frame=45 | dt=16.9 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.08 | obj=前墙 | hysteresis=0
+[53] [INFO ] m03-warn                 | t=980.1ms | frame=45 | type=direction-jump | deltaDeg=29.89 | prevDir=(0.000,0.956,-0.292) | curDir=(0.000,0.975,0.224) | hasCollision=true | effectiveLength=1.2
+[54] [INFO ] m03-warn                 | t=996.8ms | frame=46 | type=direction-jump | deltaDeg=12.1 | prevDir=(0.000,0.975,0.224) | curDir=(0.000,1.000,0.014) | hasCollision=true | effectiveLength=1.2
+[55] [INFO ] m03-warn                 | t=1013.3ms | frame=47 | type=direction-jump | deltaDeg=13.02 | prevDir=(0.000,1.000,0.014) | curDir=(0.000,0.977,-0.211) | hasCollision=true | effectiveLength=1.2
+[56] [INFO ] m03-warn                 | t=1030.0ms | frame=48 | type=direction-jump | deltaDeg=28.79 | prevDir=(0.000,0.977,-0.211) | curDir=(0.000,0.958,0.286) | hasCollision=true | effectiveLength=1.2
+[57] [INFO ] m03-collision            | t=1057.0ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.94,4.99)
+[58] [INFO ] m03-warn                 | t=1057.1ms | frame=49 | type=direction-jump | deltaDeg=15.26 | prevDir=(0.000,0.958,0.286) | curDir=(0.000,1.000,0.023) | hasCollision=true | effectiveLength=1.2
+[59] [INFO ] m03-contact              | t=1064.1ms | frame=50 | dt=6.3 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[60] [INFO ] m03-warn                 | t=1064.1ms | frame=50 | type=direction-jump | deltaDeg=9.38 | prevDir=(0.000,1.000,0.023) | curDir=(0.000,0.990,-0.140) | hasCollision=true | effectiveLength=1.2
+[61] [INFO ] m03-warn                 | t=1080.3ms | frame=51 | type=direction-jump | deltaDeg=31.39 | prevDir=(0.000,0.990,-0.140) | curDir=(0.000,0.772,-0.635) | hasCollision=true | effectiveLength=1.2
+[62] [INFO ] m03-warn                 | t=1099.7ms | frame=52 | type=direction-jump | deltaDeg=29.29 | prevDir=(0.000,0.772,-0.635) | curDir=(0.000,0.984,-0.176) | hasCollision=true | effectiveLength=1.2
+[63] [INFO ] m03-warn                 | t=1113.7ms | frame=53 | type=direction-jump | deltaDeg=32.28 | prevDir=(0.000,0.984,-0.176) | curDir=(0.000,0.738,-0.675) | hasCollision=true | effectiveLength=1.2
+[64] [INFO ] m03-warn                 | t=1130.4ms | frame=54 | type=direction-jump | deltaDeg=30.29 | prevDir=(0.000,0.738,-0.675) | curDir=(0.000,0.978,-0.210) | hasCollision=true | effectiveLength=1.2
+[65] [INFO ] m03-contact              | t=1147.0ms | frame=55 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.108 | obj=前墙 | hysteresis=0
+[66] [INFO ] m03-warn                 | t=1147.0ms | frame=55 | type=direction-jump | deltaDeg=27.69 | prevDir=(0.000,0.978,-0.210) | curDir=(-0.001,0.963,0.268) | hasCollision=true | effectiveLength=1.2
+[67] [INFO ] m03-warn                 | t=1164.1ms | frame=56 | type=direction-jump | deltaDeg=11.87 | prevDir=(-0.001,0.963,0.268) | curDir=(0.001,0.998,0.064) | hasCollision=true | effectiveLength=1.2
+[68] [INFO ] m03-warn                 | t=1180.3ms | frame=57 | type=direction-jump | deltaDeg=11.69 | prevDir=(0.001,0.998,0.064) | curDir=(0.067,0.989,-0.128) | hasCollision=true | effectiveLength=1.2
+[69] [INFO ] m03-warn                 | t=1197.0ms | frame=58 | type=direction-jump | deltaDeg=15.76 | prevDir=(0.067,0.989,-0.128) | curDir=(-0.046,0.991,0.122) | hasCollision=true | effectiveLength=1.2
+[70] [INFO ] m03-contact              | t=1230.4ms | frame=60 | dt=16.3 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[71] [INFO ] m03-physics              | t=1230.4ms | frame=60 | tag=collision | dt=16.3 | springAngleDeg=100.14 | angularVel=4.7588 | penMm=20 | tOnCane=0.5 | contactForce=1 | cur2lookDeg=89.61 | effectiveLength=1.2 | baseLength=1.2 | obj=前墙
+[72] [INFO ] m03-timeline             | t=1230.5ms | frame=60 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.0105,0.9999,-0.0086) | lookDir=(0.2396,-0.0040,-0.9709) | handPos=(0.17,1.35,4.94) | cur2lookDeg=89.61 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=4.7588 | isInContact=true | nColliders=14
+[73] [INFO ] m03-warn                 | t=1230.5ms | frame=60 | type=direction-jump | deltaDeg=11.46 | prevDir=(-0.109,0.983,0.150) | curDir=(0.010,1.000,-0.009) | hasCollision=true | effectiveLength=1.2
+[74] [INFO ] m03-warn                 | t=1263.8ms | frame=62 | type=direction-jump | deltaDeg=12.82 | prevDir=(-0.016,0.999,0.038) | curDir=(0.013,0.983,-0.182) | hasCollision=true | effectiveLength=1.2
+[75] [INFO ] m03-contact-end          | t=1347.1ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0625
+[76] [INFO ] m03-contact-start        | t=2130.0ms | force=0.5371 | penMm=8.1 | obj=浅色木桌_桌面 | tOnCane=0.987
+[77] [INFO ] m03-collision            | t=2130.1ms | obj=浅色木桌_桌面 | material=default | distance=0.008 | cause=contact | point=(1.72,0.78,2.19)
+[78] [INFO ] m03-contact              | t=2146.8ms | frame=115 | dt=16.7 | contactForce=0.5005 | penetration=0.0075 | penMm=7.5 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[79] [INFO ] m03-contact              | t=2229.9ms | frame=120 | dt=16.6 | contactForce=0.5112 | penetration=0.0077 | penMm=7.7 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[80] [INFO ] m03-physics              | t=2229.9ms | frame=120 | tag=collision | dt=16.6 | springAngleDeg=25.59 | angularVel=1.3632 | penMm=7.7 | tOnCane=0.988 | contactForce=0.5112 | cur2lookDeg=25.41 | effectiveLength=1.2 | baseLength=1.2 | obj=浅色木桌_桌面
+[81] [INFO ] m03-timeline             | t=2229.9ms | frame=120 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.5664,-0.5152,-0.6432) | lookDir=(0.3499,-0.8327,-0.4291) | handPos=(1.04,1.42,2.96) | cur2lookDeg=25.41 | contactForce=0.5112 | hasCollision=true | contactHysteresis=0 | angularVel=1.3632 | isInContact=true | nColliders=14
+[82] [INFO ] m03-contact              | t=2313.2ms | frame=125 | dt=16.6 | contactForce=0.59 | penetration=0.0089 | penMm=8.9 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[83] [INFO ] m03-collision            | t=2380.1ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(1.69,0.78,2.20)
+[84] [INFO ] m03-contact              | t=2396.7ms | frame=130 | dt=16.7 | contactForce=0.5666 | penetration=0.0085 | penMm=8.5 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[85] [INFO ] m03-contact              | t=2480.0ms | frame=135 | dt=16.8 | contactForce=0.6033 | penetration=0.009 | penMm=9 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[86] [INFO ] m03-contact              | t=2563.4ms | frame=140 | dt=16.8 | contactForce=0.5888 | penetration=0.0088 | penMm=8.8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[87] [INFO ] m03-collision            | t=2630.0ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(1.68,0.78,2.20)
+[88] [INFO ] m03-contact              | t=2646.8ms | frame=145 | dt=16.8 | contactForce=0.5882 | penetration=0.0088 | penMm=8.8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[89] [INFO ] m03-contact              | t=2729.9ms | frame=150 | dt=16.5 | contactForce=0.604 | penetration=0.0091 | penMm=9.1 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[90] [INFO ] m03-contact              | t=2813.3ms | frame=155 | dt=16.6 | contactForce=0.5742 | penetration=0.0086 | penMm=8.6 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[91] [INFO ] m03-collision            | t=2880.1ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(1.68,0.78,2.19)
+[92] [INFO ] m03-contact              | t=2896.7ms | frame=160 | dt=16.5 | contactForce=0.6034 | penetration=0.0091 | penMm=9.1 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[93] [INFO ] m03-contact              | t=2980.1ms | frame=165 | dt=16.6 | contactForce=0.5859 | penetration=0.0088 | penMm=8.8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[94] [INFO ] m03-contact              | t=3063.6ms | frame=170 | dt=16.6 | contactForce=0.4897 | penetration=0.0073 | penMm=7.3 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[95] [INFO ] m03-collision            | t=3130.0ms | obj=浅色木桌_桌面 | material=default | distance=0.007 | cause=contact | point=(1.80,0.78,2.03)
+[96] [INFO ] m03-contact              | t=3146.7ms | frame=175 | dt=16.6 | contactForce=0.5081 | penetration=0.0076 | penMm=7.6 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[97] [INFO ] m03-contact              | t=3230.0ms | frame=180 | dt=16.7 | contactForce=0.5522 | penetration=0.0083 | penMm=8.3 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[98] [INFO ] m03-physics              | t=3230.0ms | frame=180 | tag=collision | dt=16.7 | springAngleDeg=30.61 | angularVel=1.4735 | penMm=8.3 | tOnCane=0.988 | contactForce=0.5522 | cur2lookDeg=30.44 | effectiveLength=1.2 | baseLength=1.2 | obj=浅色木桌_桌面
+[99] [INFO ] m03-timeline             | t=3230.1ms | frame=180 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.5404,-0.5391,-0.6460) | lookDir=(0.3045,-0.8912,-0.3362) | handPos=(1.39,1.45,2.53) | cur2lookDeg=30.44 | contactForce=0.5522 | hasCollision=true | contactHysteresis=0 | angularVel=1.4735 | isInContact=true | nColliders=14
+[100] [INFO ] m03-contact              | t=3313.2ms | frame=185 | dt=16.4 | contactForce=0.5302 | penetration=0.008 | penMm=8 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[101] [INFO ] m03-collision            | t=3396.6ms | obj=浅色木桌_桌面 | material=default | distance=0.01 | cause=contact | point=(1.99,0.78,1.82)
+[102] [INFO ] m03-contact              | t=3396.6ms | frame=190 | dt=16.7 | contactForce=0.6464 | penetration=0.0097 | penMm=9.7 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[103] [INFO ] m03-contact              | t=3479.9ms | frame=195 | dt=16.8 | contactForce=0.6313 | penetration=0.0095 | penMm=9.5 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[104] [INFO ] m03-contact              | t=3563.1ms | frame=200 | dt=16.5 | contactForce=0.7169 | penetration=0.0108 | penMm=10.8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[105] [INFO ] m03-collision            | t=3646.7ms | obj=浅色木桌_桌面 | material=default | distance=0.012 | cause=contact | point=(1.95,0.78,1.88)
+[106] [INFO ] m03-contact              | t=3646.8ms | frame=205 | dt=16.9 | contactForce=0.8225 | penetration=0.0123 | penMm=12.3 | tOnCane=0.984 | obj=浅色木桌_桌面 | hysteresis=0
+[107] [INFO ] m03-contact              | t=3729.9ms | frame=210 | dt=16.5 | contactForce=0.7467 | penetration=0.0112 | penMm=11.2 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[108] [INFO ] m03-contact              | t=3813.3ms | frame=215 | dt=16.7 | contactForce=0.8951 | penetration=0.0134 | penMm=13.4 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[109] [INFO ] m03-contact              | t=3896.6ms | frame=220 | dt=16.6 | contactForce=1 | penetration=0.0175 | penMm=17.5 | tOnCane=0.975 | obj=浅色木桌_桌面 | hysteresis=0
+[110] [INFO ] m03-collision            | t=3913.2ms | obj=浅色木桌_桌面 | material=default | distance=0.014 | cause=contact | point=(1.99,0.78,1.78)
+[111] [INFO ] m03-contact              | t=3979.8ms | frame=225 | dt=16.6 | contactForce=0.6798 | penetration=0.0102 | penMm=10.2 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[112] [INFO ] m03-contact              | t=4063.2ms | frame=230 | dt=16.7 | contactForce=0.538 | penetration=0.0081 | penMm=8.1 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[113] [INFO ] m03-contact              | t=4146.6ms | frame=235 | dt=16.7 | contactForce=0.1093 | penetration=0.0016 | penMm=1.6 | tOnCane=0.997 | obj=浅色木桌_桌面 | hysteresis=0
+[114] [INFO ] m03-physics              | t=4229.9ms | frame=240 | tag=idle | dt=16.6 | springAngleDeg=35.73 | angularVel=1.5757 | cur2lookDeg=34.23 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0.0016 | hysteresis=4
+[115] [INFO ] m03-timeline             | t=4229.9ms | frame=240 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.8323,-0.4329,-0.3462) | lookDir=(0.9500,-0.2416,0.1977) | handPos=(1.44,1.34,2.38) | cur2lookDeg=34.23 | contactForce=0.0016 | hasCollision=false | contactHysteresis=4 | angularVel=1.5757 | isInContact=true | nColliders=14
+[116] [INFO ] m03-contact-end          | t=4246.6ms | forceAtEnd=0.0016 | hysteresisFrames=5 | smoothedForce=0.0054
+[117] [INFO ] m03-contact-start        | t=5230.0ms | force=1 | penMm=20 | obj=前墙 | tOnCane=0.961
+[118] [INFO ] m03-collision            | t=5230.0ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(-0.65,1.30,4.87)
+[119] [INFO ] m03-contact              | t=5230.1ms | frame=300 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.961 | obj=前墙 | hysteresis=0
+[120] [INFO ] m03-physics              | t=5230.1ms | frame=300 | tag=collision | dt=16.6 | springAngleDeg=1.38 | angularVel=0.2717 | penMm=20 | tOnCane=0.961 | contactForce=1 | cur2lookDeg=4.04 | effectiveLength=1.2 | baseLength=1.2 | obj=前墙
+[121] [INFO ] m03-timeline             | t=5230.1ms | frame=300 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.3792,0.0258,0.9249) | lookDir=(0.3609,-0.0420,0.9317) | handPos=(-1.09,1.35,3.81) | cur2lookDeg=4.04 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=0.2717 | isInContact=true | nColliders=14
+[122] [INFO ] m03-contact              | t=5313.2ms | frame=305 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.691 | obj=前墙 | hysteresis=0
+[123] [INFO ] m03-warn                 | t=5313.2ms | frame=305 | type=direction-jump | deltaDeg=5.03 | prevDir=(0.358,0.314,0.879) | curDir=(0.346,0.396,0.851) | hasCollision=true | effectiveLength=1.2
+[124] [INFO ] m03-contact              | t=5396.6ms | frame=310 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.825 | obj=前墙 | hysteresis=0
+[125] [INFO ] m03-contact              | t=5479.9ms | frame=315 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.919 | obj=前墙 | hysteresis=0
+[126] [INFO ] m03-collision            | t=5496.5ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(-0.67,2.26,4.87)
+[127] [INFO ] m03-contact              | t=5579.8ms | frame=320 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.957 | obj=前墙 | hysteresis=0
+[128] [INFO ] m03-contact              | t=5663.1ms | frame=325 | dt=16.4 | contactForce=0.9347 | penetration=0.014 | penMm=14 | tOnCane=0.976 | obj=前墙 | hysteresis=0
+[129] [INFO ] m03-collision            | t=5746.6ms | obj=前墙 | material=wall | distance=0.018 | cause=contact | point=(-0.48,2.25,4.85)
+[130] [INFO ] m03-contact              | t=5746.6ms | frame=330 | dt=16.8 | contactForce=1 | penetration=0.0181 | penMm=18.1 | tOnCane=0.97 | obj=前墙 | hysteresis=0
+[131] [INFO ] m03-contact-end          | t=5880.0ms | forceAtEnd=0.0468 | hysteresisFrames=5 | smoothedForce=0.0515
+[132] [INFO ] m03-physics              | t=6246.6ms | frame=360 | tag=idle | dt=16.7 | springAngleDeg=7.46 | angularVel=0.8758 | cur2lookDeg=6.62 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0 | hysteresis=27
+[133] [INFO ] m03-timeline             | t=6246.6ms | frame=360 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.2294,0.0718,0.9707) | lookDir=(0.1766,-0.0300,0.9838) | handPos=(-1.21,1.35,3.29) | cur2lookDeg=6.62 | contactForce=0 | hasCollision=false | contactHysteresis=27 | angularVel=0.8758 | isInContact=false | nColliders=14
+[134] [INFO ] m03-contact-start        | t=6646.6ms | force=1 | penMm=20 | obj=前墙 | tOnCane=0.965
+[135] [INFO ] m03-collision            | t=6646.6ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(-1.42,1.21,4.87)
+[136] [INFO ] m03-contact              | t=6663.1ms | frame=385 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.923 | obj=前墙 | hysteresis=0
+[137] [INFO ] m03-contact              | t=6746.6ms | frame=390 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.694 | obj=前墙 | hysteresis=0
+[138] [INFO ] m03-contact              | t=6829.9ms | frame=395 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.81 | obj=前墙 | hysteresis=0
+[139] [INFO ] m03-collision            | t=6896.6ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(-1.62,2.06,4.94)
+[140] [INFO ] m03-contact              | t=6913.1ms | frame=400 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.88 | obj=前墙 | hysteresis=0
+[141] [INFO ] m03-contact              | t=6996.4ms | frame=405 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.94 | obj=前墙 | hysteresis=0
+[142] [INFO ] m03-contact              | t=7079.6ms | frame=410 | dt=16.5 | contactForce=1 | penetration=0.0159 | penMm=15.9 | tOnCane=0.976 | obj=前墙 | hysteresis=0
+[143] [INFO ] m03-collision            | t=7163.1ms | obj=前墙 | material=wall | distance=0.014 | cause=contact | point=(-1.81,2.25,4.85)
+[144] [INFO ] m03-contact              | t=7163.2ms | frame=415 | dt=16.5 | contactForce=0.9554 | penetration=0.0143 | penMm=14.3 | tOnCane=0.979 | obj=前墙 | hysteresis=0
+[145] [INFO ] m03-physics              | t=7246.4ms | frame=420 | tag=idle | dt=16.7 | springAngleDeg=60.1 | angularVel=3.5988 | cur2lookDeg=56.65 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0.0972 | hysteresis=2
+[146] [INFO ] m03-timeline             | t=7246.4ms | frame=420 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(-0.4966,0.6420,0.5841) | lookDir=(-0.9388,-0.1514,0.3094) | handPos=(-1.45,1.34,4.11) | cur2lookDeg=56.65 | contactForce=0.0972 | hasCollision=false | contactHysteresis=2 | angularVel=3.5988 | isInContact=true | nColliders=14
+[147] [INFO ] m03-contact-end          | t=7296.5ms | forceAtEnd=0.0243 | hysteresisFrames=5 | smoothedForce=0.0309
+[148] [INFO ] m03-physics              | t=8246.3ms | frame=480 | tag=idle | dt=16.6 | springAngleDeg=24.99 | angularVel=1.9151 | cur2lookDeg=23.16 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0 | hysteresis=62
+[149] [INFO ] m03-timeline             | t=8246.3ms | frame=480 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(-0.0201,-0.3489,-0.9369) | lookDir=(0.3294,-0.4951,-0.8040) | handPos=(0.69,1.35,1.50) | cur2lookDeg=23.16 | contactForce=0 | hasCollision=false | contactHysteresis=62 | angularVel=1.9151 | isInContact=false | nColliders=14
+[150] [INFO ] m03-contact-start        | t=8485.3ms | force=0.1333 | penMm=2 | obj=地面 | tOnCane=0
+[151] [INFO ] m03-collision            | t=8503.5ms | obj=地面 | material=default | distance=0.029 | cause=contact | point=(1.43,0.00,-1.49)
+[152] [INFO ] m03-contact              | t=8503.5ms | frame=495 | dt=18.3 | contactForce=1 | penetration=0.029 | penMm=29 | tOnCane=0 | obj=地面 | hysteresis=0
+[153] [INFO ] m03-contact              | t=8585.8ms | frame=500 | dt=17.2 | contactForce=0.8579 | penetration=0.0129 | penMm=12.9 | tOnCane=0 | obj=地面 | hysteresis=0
+[154] [INFO ] m03-contact              | t=8669.0ms | frame=505 | dt=17.1 | contactForce=1 | penetration=0.0187 | penMm=18.7 | tOnCane=0 | obj=地面 | hysteresis=0
+[155] [INFO ] m03-collision            | t=8769.8ms | obj=地面 | material=default | distance=0.029 | cause=contact | point=(1.47,0.00,-1.45)
+[156] [INFO ] m03-contact              | t=8919.2ms | frame=520 | dt=17.4 | contactForce=1 | penetration=0.0265 | penMm=26.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[157] [INFO ] m03-warn                 | t=9013.0ms | frame=526 | type=deep-penetration | penMm=51.7 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[158] [INFO ] m03-collision            | t=9046.3ms | obj=地面 | material=default | distance=0.01 | cause=contact | point=(1.43,0.00,-1.29)
+[159] [INFO ] m03-warn                 | t=9063.1ms | frame=529 | type=deep-penetration | penMm=44.1 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[160] [INFO ] m03-warn                 | t=9096.5ms | frame=531 | type=deep-penetration | penMm=32.2 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[161] [INFO ] m03-warn                 | t=9129.7ms | frame=533 | type=deep-penetration | penMm=58.8 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[162] [INFO ] m03-contact              | t=9162.9ms | frame=535 | dt=16.5 | contactForce=0.5676 | penetration=0.0085 | penMm=8.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[163] [INFO ] m03-warn                 | t=9179.6ms | frame=536 | type=deep-penetration | penMm=53.7 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[164] [INFO ] m03-warn                 | t=9213.0ms | frame=538 | type=deep-penetration | penMm=40.2 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[165] [INFO ] m03-contact              | t=9246.3ms | frame=540 | dt=16.6 | contactForce=1 | penetration=0.0893 | penMm=89.3 | tOnCane=0 | obj=地面 | hysteresis=0
+[166] [INFO ] m03-physics              | t=9246.4ms | frame=540 | tag=collision | dt=16.6 | springAngleDeg=27.76 | angularVel=2.0222 | penMm=89.3 | tOnCane=0 | contactForce=1 | cur2lookDeg=34.3 | effectiveLength=2.4 | baseLength=2.4 | obj=地面
+[167] [INFO ] m03-timeline             | t=9246.4ms | frame=540 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.1577,-0.5187,-0.8403) | lookDir=(0.0801,-0.9103,-0.4061) | handPos=(1.08,1.46,0.49) | cur2lookDeg=34.3 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=2.0222 | isInContact=true | nColliders=14
+[168] [INFO ] m03-warn                 | t=9246.4ms | frame=540 | type=deep-penetration | penMm=89.3 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[169] [INFO ] m03-warn                 | t=9246.4ms | frame=540 | type=direction-jump | deltaDeg=6.54 | prevDir=(0.145,-0.613,-0.777) | curDir=(0.158,-0.519,-0.840) | hasCollision=true | effectiveLength=2.4
+[170] [INFO ] m03-collision            | t=9296.4ms | obj=地面 | material=default | distance=0.047 | cause=contact | point=(1.45,0.00,-1.46)
+[171] [INFO ] m03-warn                 | t=9296.5ms | frame=543 | type=deep-penetration | penMm=46.7 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[172] [INFO ] m03-contact              | t=9329.6ms | frame=545 | dt=16.6 | contactForce=1 | penetration=0.0155 | penMm=15.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[173] [INFO ] m03-contact-end          | t=9462.9ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0562
+[174] [INFO ] m03-physics              | t=10246.2ms | frame=600 | tag=idle | dt=16.6 | springAngleDeg=27.66 | angularVel=1.1984 | cur2lookDeg=26.52 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=52
+[175] [INFO ] m03-timeline             | t=10246.2ms | frame=600 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.4080,-0.3963,-0.8225) | lookDir=(0.3336,-0.7617,-0.5554) | handPos=(1.01,1.40,0.44) | cur2lookDeg=26.52 | contactForce=0 | hasCollision=false | contactHysteresis=52 | angularVel=1.1984 | isInContact=false | nColliders=14
+[176] [INFO ] m03-contact-start        | t=10413.1ms | force=0.2131 | penMm=3.2 | obj=地面 | tOnCane=0
+[177] [INFO ] m03-collision            | t=10413.1ms | obj=地面 | material=default | distance=0.003 | cause=contact | point=(1.91,0.00,-1.28)
+[178] [INFO ] m03-contact              | t=10413.2ms | frame=610 | dt=16.8 | contactForce=0.2131 | penetration=0.0032 | penMm=3.2 | tOnCane=0 | obj=地面 | hysteresis=0
+[179] [INFO ] m03-warn                 | t=10429.7ms | frame=611 | type=deep-penetration | penMm=34 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[180] [INFO ] m03-warn                 | t=10479.5ms | frame=614 | type=deep-penetration | penMm=31.6 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[181] [INFO ] m03-warn                 | t=10529.6ms | frame=617 | type=deep-penetration | penMm=32.7 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[182] [INFO ] m03-contact              | t=10579.6ms | frame=620 | dt=16.7 | contactForce=1 | penetration=0.0281 | penMm=28.1 | tOnCane=0 | obj=地面 | hysteresis=0
+[183] [INFO ] m03-contact              | t=10662.9ms | frame=625 | dt=16.6 | contactForce=0.5536 | penetration=0.0083 | penMm=8.3 | tOnCane=0 | obj=地面 | hysteresis=0
+[184] [INFO ] m03-collision            | t=10679.5ms | obj=地面 | material=default | distance=0.025 | cause=contact | point=(1.90,0.00,-1.20)
+[185] [INFO ] m03-contact              | t=10746.3ms | frame=630 | dt=16.7 | contactForce=1 | penetration=0.0315 | penMm=31.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[186] [INFO ] m03-warn                 | t=10746.3ms | frame=630 | type=deep-penetration | penMm=31.5 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[187] [INFO ] m03-warn                 | t=10812.9ms | frame=634 | type=deep-penetration | penMm=36.2 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[188] [INFO ] m03-warn                 | t=10879.6ms | frame=638 | type=deep-penetration | penMm=32.6 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[189] [INFO ] m03-contact              | t=10912.9ms | frame=640 | dt=16.8 | contactForce=1 | penetration=0.031 | penMm=31 | tOnCane=0 | obj=地面 | hysteresis=0
+[190] [INFO ] m03-warn                 | t=10912.9ms | frame=640 | type=deep-penetration | penMm=31 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[191] [INFO ] m03-collision            | t=10946.3ms | obj=地面 | material=default | distance=0.036 | cause=contact | point=(1.86,0.00,-1.16)
+[192] [INFO ] m03-warn                 | t=10946.3ms | frame=642 | type=deep-penetration | penMm=36.2 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[193] [INFO ] m03-warn                 | t=11012.8ms | frame=646 | type=deep-penetration | penMm=48 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[194] [INFO ] m03-warn                 | t=11062.8ms | frame=649 | type=deep-penetration | penMm=51 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[195] [INFO ] m03-warn                 | t=11112.8ms | frame=652 | type=deep-penetration | penMm=50.7 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[196] [INFO ] m03-contact              | t=11162.9ms | frame=655 | dt=16.6 | contactForce=1 | penetration=0.052 | penMm=52 | tOnCane=0 | obj=地面 | hysteresis=0
+[197] [INFO ] m03-warn                 | t=11162.9ms | frame=655 | type=deep-penetration | penMm=52 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[198] [INFO ] m03-collision            | t=11212.9ms | obj=地面 | material=default | distance=0.061 | cause=contact | point=(1.84,0.00,-1.17)
+[199] [INFO ] m03-warn                 | t=11212.9ms | frame=658 | type=deep-penetration | penMm=61 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[200] [INFO ] m03-physics              | t=11246.2ms | frame=660 | tag=idle | dt=16.7 | springAngleDeg=23.26 | angularVel=1.6046 | cur2lookDeg=21.73 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0.25 | hysteresis=2
+[201] [INFO ] m03-timeline             | t=11246.3ms | frame=660 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.3636,-0.5867,-0.7236) | lookDir=(0.2332,-0.8447,-0.4818) | handPos=(1.01,1.43,0.47) | cur2lookDeg=21.73 | contactForce=0.25 | hasCollision=false | contactHysteresis=2 | angularVel=1.6046 | isInContact=true | nColliders=14
+[202] [INFO ] m03-warn                 | t=11262.9ms | frame=661 | type=deep-penetration | penMm=61.6 | obj=地面 | tOnCane=0 | effectiveLength=2.4
+[203] [INFO ] m03-contact-end          | t=11429.5ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0458
+[204] [INFO ] m03-physics              | t=12246.1ms | frame=720 | tag=idle | dt=16.8 | springAngleDeg=19.12 | angularVel=1.4815 | cur2lookDeg=17.7 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=54
+[205] [INFO ] m03-timeline             | t=12246.1ms | frame=720 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.9023,-0.0158,0.4308) | lookDir=(0.7286,-0.0300,0.6843) | handPos=(0.28,1.35,1.11) | cur2lookDeg=17.7 | contactForce=0 | hasCollision=false | contactHysteresis=54 | angularVel=1.4815 | isInContact=false | nColliders=14
+[206] [INFO ] m03-contact-start        | t=12612.8ms | force=0.8093 | penMm=12.1 | obj=浅色木桌_桌面 | tOnCane=0.979
+[207] [INFO ] m03-collision            | t=12612.8ms | obj=浅色木桌_桌面 | material=default | distance=0.012 | cause=contact | point=(2.05,0.78,2.35)
+[208] [INFO ] m03-contact              | t=12662.8ms | frame=745 | dt=16.7 | contactForce=0.227 | penetration=0.0034 | penMm=3.4 | tOnCane=0.994 | obj=浅色木桌_桌面 | hysteresis=0
+[209] [INFO ] m03-contact              | t=12746.1ms | frame=750 | dt=16.7 | contactForce=1 | penetration=0.0159 | penMm=15.9 | tOnCane=0.973 | obj=浅色木桌_桌面 | hysteresis=0
+[210] [INFO ] m03-contact              | t=12829.5ms | frame=755 | dt=16.7 | contactForce=0.0229 | penetration=0.0003 | penMm=0.3 | tOnCane=0.999 | obj=浅色木桌_桌面 | hysteresis=0
+[211] [INFO ] m03-collision            | t=12862.8ms | obj=浅色木桌_桌面 | material=default | distance=0.003 | cause=contact | point=(2.11,0.78,2.23)
+[212] [INFO ] m03-contact              | t=12912.7ms | frame=760 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.964 | obj=浅色木桌_桌面 | hysteresis=0
+[213] [INFO ] m03-contact              | t=12996.1ms | frame=765 | dt=16.6 | contactForce=0.6095 | penetration=0.0091 | penMm=9.1 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[214] [INFO ] m03-contact              | t=13079.4ms | frame=770 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.965 | obj=浅色木桌_桌面 | hysteresis=0
+[215] [INFO ] m03-collision            | t=13112.8ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.09,0.78,2.06)
+[216] [INFO ] m03-contact              | t=13162.8ms | frame=775 | dt=16.7 | contactForce=0.9005 | penetration=0.0135 | penMm=13.5 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[217] [INFO ] m03-contact              | t=13246.3ms | frame=780 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.965 | obj=浅色木桌_桌面 | hysteresis=0
+[218] [INFO ] m03-physics              | t=13246.3ms | frame=780 | tag=collision | dt=16.8 | springAngleDeg=30.2 | angularVel=1.6351 | penMm=20 | tOnCane=0.965 | contactForce=1 | cur2lookDeg=30.59 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[219] [INFO ] m03-timeline             | t=13246.3ms | frame=780 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8720,-0.2252,0.4347) | lookDir=(0.6700,-0.6875,0.2801) | handPos=(0.11,1.38,1.01) | cur2lookDeg=30.59 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=1.6351 | isInContact=true | nColliders=14
+[220] [INFO ] m03-contact              | t=13329.5ms | frame=785 | dt=16.7 | contactForce=0.9895 | penetration=0.0148 | penMm=14.8 | tOnCane=0.976 | obj=浅色木桌_桌面 | hysteresis=0
+[221] [INFO ] m03-collision            | t=13362.8ms | obj=浅色木桌_桌面 | material=default | distance=0.015 | cause=contact | point=(2.15,0.78,1.99)
+[222] [INFO ] m03-contact              | t=13412.8ms | frame=790 | dt=16.5 | contactForce=1 | penetration=0.0168 | penMm=16.8 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[223] [INFO ] m03-contact              | t=13496.0ms | frame=795 | dt=16.5 | contactForce=0.888 | penetration=0.0133 | penMm=13.3 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[224] [INFO ] m03-contact              | t=13579.5ms | frame=800 | dt=16.5 | contactForce=1 | penetration=0.0188 | penMm=18.8 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[225] [INFO ] m03-collision            | t=13612.8ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.15,0.78,1.93)
+[226] [INFO ] m03-contact              | t=13662.8ms | frame=805 | dt=16.5 | contactForce=0.8296 | penetration=0.0124 | penMm=12.4 | tOnCane=0.979 | obj=浅色木桌_桌面 | hysteresis=0
+[227] [INFO ] m03-contact              | t=13746.1ms | frame=810 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.966 | obj=浅色木桌_桌面 | hysteresis=0
+[228] [INFO ] m03-contact              | t=13829.5ms | frame=815 | dt=16.7 | contactForce=0.9568 | penetration=0.0144 | penMm=14.4 | tOnCane=0.976 | obj=浅色木桌_桌面 | hysteresis=0
+[229] [INFO ] m03-collision            | t=13862.9ms | obj=浅色木桌_桌面 | material=default | distance=0.014 | cause=contact | point=(2.19,0.78,1.92)
+[230] [INFO ] m03-contact              | t=13912.9ms | frame=820 | dt=17 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.965 | obj=浅色木桌_桌面 | hysteresis=0
+[231] [INFO ] m03-contact              | t=13996.1ms | frame=825 | dt=16.6 | contactForce=0.8541 | penetration=0.0128 | penMm=12.8 | tOnCane=0.979 | obj=浅色木桌_桌面 | hysteresis=0
+[232] [INFO ] m03-contact              | t=14079.4ms | frame=830 | dt=16.4 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.966 | obj=浅色木桌_桌面 | hysteresis=0
+[233] [INFO ] m03-collision            | t=14129.4ms | obj=浅色木桌_桌面 | material=default | distance=0.013 | cause=contact | point=(2.20,0.78,1.90)
+[234] [INFO ] m03-contact              | t=14162.8ms | frame=835 | dt=16.6 | contactForce=0.8745 | penetration=0.0131 | penMm=13.1 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[235] [INFO ] m03-contact              | t=14246.1ms | frame=840 | dt=16.7 | contactForce=1 | penetration=0.0194 | penMm=19.4 | tOnCane=0.968 | obj=浅色木桌_桌面 | hysteresis=0
+[236] [INFO ] m03-physics              | t=14246.1ms | frame=840 | tag=collision | dt=16.7 | springAngleDeg=30.14 | angularVel=1.6499 | penMm=19.4 | tOnCane=0.968 | contactForce=1 | cur2lookDeg=30.48 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[237] [INFO ] m03-timeline             | t=14246.1ms | frame=840 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8971,-0.2242,0.3808) | lookDir=(0.6700,-0.6875,0.2801) | handPos=(0.11,1.38,1.01) | cur2lookDeg=30.48 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=1.6499 | isInContact=true | nColliders=14
+[238] [INFO ] m03-contact              | t=14329.3ms | frame=845 | dt=16.6 | contactForce=0.8306 | penetration=0.0125 | penMm=12.5 | tOnCane=0.979 | obj=浅色木桌_桌面 | hysteresis=0
+[239] [INFO ] m03-collision            | t=14379.3ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.17,0.78,1.89)
+[240] [INFO ] m03-contact              | t=14412.8ms | frame=850 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.964 | obj=浅色木桌_桌面 | hysteresis=0
+[241] [INFO ] m03-contact              | t=14496.0ms | frame=855 | dt=16.6 | contactForce=0.8668 | penetration=0.013 | penMm=13 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[242] [INFO ] m03-contact              | t=14579.3ms | frame=860 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.967 | obj=浅色木桌_桌面 | hysteresis=0
+[243] [INFO ] m03-collision            | t=14629.5ms | obj=浅色木桌_桌面 | material=default | distance=0.014 | cause=contact | point=(2.20,0.78,1.89)
+[244] [INFO ] m03-contact              | t=14662.7ms | frame=865 | dt=16.8 | contactForce=0.9028 | penetration=0.0135 | penMm=13.5 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[245] [INFO ] m03-contact              | t=14746.1ms | frame=870 | dt=16.7 | contactForce=1 | penetration=0.0187 | penMm=18.7 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[246] [INFO ] m03-contact              | t=14829.4ms | frame=875 | dt=16.7 | contactForce=0.8859 | penetration=0.0133 | penMm=13.3 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[247] [INFO ] m03-collision            | t=14895.9ms | obj=浅色木桌_桌面 | material=default | distance=0.013 | cause=contact | point=(2.20,0.78,1.89)
+[248] [INFO ] m03-contact              | t=14912.7ms | frame=880 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.967 | obj=浅色木桌_桌面 | hysteresis=0
+[249] [INFO ] m03-contact              | t=14996.1ms | frame=885 | dt=16.5 | contactForce=0.9003 | penetration=0.0135 | penMm=13.5 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[250] [INFO ] m03-contact              | t=15079.4ms | frame=890 | dt=16.6 | contactForce=1 | penetration=0.019 | penMm=19 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[251] [INFO ] m03-collision            | t=15146.0ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.18,0.78,1.88)
+[252] [INFO ] m03-contact              | t=15162.6ms | frame=895 | dt=16.6 | contactForce=0.8859 | penetration=0.0133 | penMm=13.3 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[253] [INFO ] m03-contact              | t=15246.0ms | frame=900 | dt=16.6 | contactForce=1 | penetration=0.0196 | penMm=19.6 | tOnCane=0.968 | obj=浅色木桌_桌面 | hysteresis=0
+[254] [INFO ] m03-physics              | t=15246.0ms | frame=900 | tag=collision | dt=16.6 | springAngleDeg=26.84 | angularVel=1.555 | penMm=19.6 | tOnCane=0.968 | contactForce=1 | cur2lookDeg=27.3 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[255] [INFO ] m03-timeline             | t=15246.0ms | frame=900 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8975,-0.2200,0.3822) | lookDir=(0.6995,-0.6427,0.3124) | handPos=(0.12,1.37,1.01) | cur2lookDeg=27.3 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=1.555 | isInContact=true | nColliders=14
+[256] [INFO ] m03-contact              | t=15329.3ms | frame=905 | dt=16.6 | contactForce=0.6736 | penetration=0.0101 | penMm=10.1 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[257] [INFO ] m03-collision            | t=15396.0ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(2.24,0.78,1.94)
+[258] [INFO ] m03-contact              | t=15412.6ms | frame=910 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.962 | obj=浅色木桌_桌面 | hysteresis=0
+[259] [INFO ] m03-contact              | t=15496.0ms | frame=915 | dt=16.7 | contactForce=0.6731 | penetration=0.0101 | penMm=10.1 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[260] [INFO ] m03-contact              | t=15579.3ms | frame=920 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.965 | obj=浅色木桌_桌面 | hysteresis=0
+[261] [INFO ] m03-collision            | t=15646.1ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.18,0.78,1.96)
+[262] [INFO ] m03-contact              | t=15662.6ms | frame=925 | dt=16.6 | contactForce=0.3435 | penetration=0.0052 | penMm=5.2 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[263] [INFO ] m03-contact              | t=15745.8ms | frame=930 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.963 | obj=浅色木桌_桌面 | hysteresis=0
+[264] [INFO ] m03-contact              | t=15829.2ms | frame=935 | dt=16.7 | contactForce=0.2649 | penetration=0.004 | penMm=4 | tOnCane=0.993 | obj=浅色木桌_桌面 | hysteresis=0
+[265] [INFO ] m03-collision            | t=15896.1ms | obj=浅色木桌_桌面 | material=default | distance=0.003 | cause=contact | point=(2.25,0.78,2.02)
+[266] [INFO ] m03-contact              | t=15912.8ms | frame=940 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.963 | obj=浅色木桌_桌面 | hysteresis=0
+[267] [INFO ] m03-contact              | t=15996.0ms | frame=945 | dt=16.7 | contactForce=0.2341 | penetration=0.0035 | penMm=3.5 | tOnCane=0.994 | obj=浅色木桌_桌面 | hysteresis=0
+[268] [INFO ] m03-contact              | t=16079.3ms | frame=950 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.964 | obj=浅色木桌_桌面 | hysteresis=0
+[269] [INFO ] m03-collision            | t=16146.2ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.17,0.78,2.00)
+[270] [INFO ] m03-contact              | t=16162.6ms | frame=955 | dt=16.5 | contactForce=0.2287 | penetration=0.0034 | penMm=3.4 | tOnCane=0.994 | obj=浅色木桌_桌面 | hysteresis=0
+[271] [INFO ] m03-contact              | t=16246.0ms | frame=960 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.964 | obj=浅色木桌_桌面 | hysteresis=0
+[272] [INFO ] m03-physics              | t=16246.0ms | frame=960 | tag=collision | dt=16.7 | springAngleDeg=20.5 | angularVel=1.1418 | penMm=20 | tOnCane=0.964 | contactForce=1 | cur2lookDeg=21.39 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[273] [INFO ] m03-timeline             | t=16246.0ms | frame=960 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8774,-0.2150,0.4289) | lookDir=(0.7446,-0.5564,0.3689) | handPos=(0.15,1.35,1.02) | cur2lookDeg=21.39 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=1.1418 | isInContact=true | nColliders=14
+[274] [INFO ] m03-contact              | t=16329.2ms | frame=965 | dt=16.7 | contactForce=0.23 | penetration=0.0035 | penMm=3.5 | tOnCane=0.994 | obj=浅色木桌_桌面 | hysteresis=0
+[275] [INFO ] m03-collision            | t=16412.7ms | obj=浅色木桌_桌面 | material=default | distance=0.018 | cause=contact | point=(2.22,0.78,2.05)
+[276] [INFO ] m03-contact              | t=16412.7ms | frame=970 | dt=16.7 | contactForce=1 | penetration=0.0179 | penMm=17.9 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[277] [INFO ] m03-contact              | t=16579.2ms | frame=980 | dt=16.7 | contactForce=0.8624 | penetration=0.0129 | penMm=12.9 | tOnCane=0.977 | obj=浅色木桌_桌面 | hysteresis=0
+[278] [INFO ] m03-contact              | t=16662.5ms | frame=985 | dt=16.5 | contactForce=0.1548 | penetration=0.0023 | penMm=2.3 | tOnCane=0.996 | obj=浅色木桌_桌面 | hysteresis=0
+[279] [INFO ] m03-collision            | t=16679.4ms | obj=浅色木桌_桌面 | material=default | distance=0.012 | cause=contact | point=(2.23,0.78,2.11)
+[280] [INFO ] m03-contact              | t=16745.9ms | frame=990 | dt=16.8 | contactForce=0.6909 | penetration=0.0104 | penMm=10.4 | tOnCane=0.981 | obj=浅色木桌_桌面 | hysteresis=0
+[281] [INFO ] m03-contact              | t=16829.2ms | frame=995 | dt=16.6 | contactForce=0.2942 | penetration=0.0044 | penMm=4.4 | tOnCane=0.992 | obj=浅色木桌_桌面 | hysteresis=0
+[282] [INFO ] m03-contact              | t=16912.5ms | frame=1000 | dt=16.6 | contactForce=0.3431 | penetration=0.0051 | penMm=5.1 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[283] [INFO ] m03-collision            | t=16945.9ms | obj=浅色木桌_桌面 | material=default | distance=0.004 | cause=contact | point=(2.27,0.78,2.21)
+[284] [INFO ] m03-contact-end          | t=17045.9ms | forceAtEnd=0.0086 | hysteresisFrames=5 | smoothedForce=0.0121
+[285] [INFO ] m03-physics              | t=17246.0ms | frame=1020 | tag=idle | dt=16.7 | springAngleDeg=2.01 | angularVel=0.1394 | cur2lookDeg=1.87 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=17
+[286] [INFO ] m03-timeline             | t=17246.0ms | frame=1020 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8499,-0.1776,0.4961) | lookDir=(0.8526,-0.1455,0.5019) | handPos=(0.28,1.34,1.09) | cur2lookDeg=1.87 | contactForce=0 | hasCollision=false | contactHysteresis=17 | angularVel=0.1394 | isInContact=false | nColliders=14
+[287] [INFO ] m03-contact-start        | t=17895.8ms | force=0.2596 | penMm=3.9 | obj=浅色木桌_桌面 | tOnCane=0.993
+[288] [INFO ] m03-collision            | t=17895.8ms | obj=浅色木桌_桌面 | material=default | distance=0.004 | cause=contact | point=(2.25,0.78,2.22)
+[289] [INFO ] m03-contact              | t=17912.7ms | frame=1060 | dt=16.9 | contactForce=0.3246 | penetration=0.0049 | penMm=4.9 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[290] [INFO ] m03-contact              | t=17995.8ms | frame=1065 | dt=16.7 | contactForce=0.3014 | penetration=0.0045 | penMm=4.5 | tOnCane=0.992 | obj=浅色木桌_桌面 | hysteresis=0
+[291] [INFO ] m03-contact              | t=18079.1ms | frame=1070 | dt=16.5 | contactForce=0.2998 | penetration=0.0045 | penMm=4.5 | tOnCane=0.992 | obj=浅色木桌_桌面 | hysteresis=0
+[292] [INFO ] m03-collision            | t=18145.9ms | obj=浅色木桌_桌面 | material=default | distance=0.005 | cause=contact | point=(2.23,0.78,2.19)
+[293] [INFO ] m03-contact              | t=18162.5ms | frame=1075 | dt=16.6 | contactForce=0.3447 | penetration=0.0052 | penMm=5.2 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[294] [INFO ] m03-contact              | t=18245.8ms | frame=1080 | dt=16.7 | contactForce=0.4995 | penetration=0.0075 | penMm=7.5 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[295] [INFO ] m03-physics              | t=18245.8ms | frame=1080 | tag=collision | dt=16.7 | springAngleDeg=15.88 | angularVel=0.5623 | penMm=7.5 | tOnCane=0.987 | contactForce=0.4995 | cur2lookDeg=15.89 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[296] [INFO ] m03-timeline             | t=18245.8ms | frame=1080 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8512,-0.2241,0.4745) | lookDir=(0.7776,-0.4812,0.4048) | handPos=(0.18,1.35,1.03) | cur2lookDeg=15.89 | contactForce=0.4995 | hasCollision=true | contactHysteresis=0 | angularVel=0.5623 | isInContact=true | nColliders=14
+[297] [INFO ] m03-contact              | t=18329.1ms | frame=1085 | dt=16.6 | contactForce=0.5791 | penetration=0.0087 | penMm=8.7 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[298] [INFO ] m03-collision            | t=18412.6ms | obj=浅色木桌_桌面 | material=default | distance=0.014 | cause=contact | point=(2.13,0.78,2.10)
+[299] [INFO ] m03-contact              | t=18412.6ms | frame=1090 | dt=16.7 | contactForce=0.9281 | penetration=0.0139 | penMm=13.9 | tOnCane=0.976 | obj=浅色木桌_桌面 | hysteresis=0
+[300] [INFO ] m03-contact              | t=18495.8ms | frame=1095 | dt=16.6 | contactForce=0.3333 | penetration=0.005 | penMm=5 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[301] [INFO ] m03-contact              | t=18579.3ms | frame=1100 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.964 | obj=浅色木桌_桌面 | hysteresis=0
+[302] [INFO ] m03-contact              | t=18662.5ms | frame=1105 | dt=16.8 | contactForce=0.9175 | penetration=0.0138 | penMm=13.8 | tOnCane=0.978 | obj=浅色木桌_桌面 | hysteresis=0
+[303] [INFO ] m03-collision            | t=18679.1ms | obj=浅色木桌_桌面 | material=default | distance=0.019 | cause=contact | point=(2.08,0.78,2.02)
+[304] [INFO ] m03-contact              | t=18745.7ms | frame=1110 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.966 | obj=浅色木桌_桌面 | hysteresis=0
+[305] [INFO ] m03-contact              | t=18829.1ms | frame=1115 | dt=16.8 | contactForce=1 | penetration=0.0197 | penMm=19.7 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[306] [INFO ] m03-contact              | t=18912.5ms | frame=1120 | dt=16.8 | contactForce=1 | penetration=0.0199 | penMm=19.9 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[307] [INFO ] m03-collision            | t=18929.2ms | obj=浅色木桌_桌面 | material=default | distance=0.019 | cause=contact | point=(2.08,0.78,1.97)
+[308] [INFO ] m03-contact              | t=18995.7ms | frame=1125 | dt=16.7 | contactForce=1 | penetration=0.0199 | penMm=19.9 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[309] [INFO ] m03-contact              | t=19079.2ms | frame=1130 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[310] [INFO ] m03-contact              | t=19162.5ms | frame=1135 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[311] [INFO ] m03-collision            | t=19196.1ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.09,0.78,1.94)
+[312] [INFO ] m03-contact              | t=19245.7ms | frame=1140 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[313] [INFO ] m03-physics              | t=19245.7ms | frame=1140 | tag=collision | dt=16.6 | springAngleDeg=37.85 | angularVel=2.062 | penMm=20 | tOnCane=0.969 | contactForce=1 | cur2lookDeg=37.86 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[314] [INFO ] m03-timeline             | t=19245.7ms | frame=1140 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8811,-0.2351,0.4104) | lookDir=(0.5690,-0.7821,0.2541) | handPos=(0.06,1.40,0.99) | cur2lookDeg=37.86 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=2.062 | isInContact=true | nColliders=14
+[315] [INFO ] m03-contact              | t=19329.0ms | frame=1145 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.969 | obj=浅色木桌_桌面 | hysteresis=0
+[316] [INFO ] m03-contact              | t=19412.5ms | frame=1150 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.96 | obj=浅色木桌_桌面 | hysteresis=0
+[317] [INFO ] m03-collision            | t=19462.4ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.00,0.77,1.89)
+[318] [INFO ] m03-contact              | t=19495.7ms | frame=1155 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.944 | obj=浅色木桌_桌面 | hysteresis=0
+[319] [INFO ] m03-contact              | t=19579.1ms | frame=1160 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.909 | obj=浅色木桌_桌面 | hysteresis=0
+[320] [INFO ] m03-contact              | t=19662.6ms | frame=1165 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.853 | obj=浅色木桌_桌面 | hysteresis=0
+[321] [INFO ] m03-collision            | t=19712.4ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(1.67,0.75,1.74)
+[322] [INFO ] m03-contact              | t=19745.7ms | frame=1170 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.815 | obj=浅色木桌_桌面 | hysteresis=0
+[323] [INFO ] m03-contact              | t=19829.0ms | frame=1175 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.795 | obj=浅色木桌_桌面 | hysteresis=0
+[324] [INFO ] m03-contact              | t=19912.4ms | frame=1180 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.772 | obj=浅色木桌_桌面 | hysteresis=0
+[325] [INFO ] m03-collision            | t=19962.4ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(1.57,0.75,1.70)
+[326] [INFO ] m03-contact              | t=19995.7ms | frame=1185 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.779 | obj=浅色木桌_桌面 | hysteresis=0
+[327] [INFO ] m03-contact              | t=20079.0ms | frame=1190 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.807 | obj=浅色木桌_桌面 | hysteresis=0
+[328] [INFO ] m03-contact              | t=20162.4ms | frame=1195 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.831 | obj=浅色木桌_桌面 | hysteresis=0
+[329] [INFO ] m03-collision            | t=20212.5ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(1.75,0.75,1.78)
+[330] [INFO ] m03-contact              | t=20245.6ms | frame=1200 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.849 | obj=浅色木桌_桌面 | hysteresis=0
+[331] [INFO ] m03-physics              | t=20245.6ms | frame=1200 | tag=collision | dt=16.6 | springAngleDeg=42.19 | angularVel=2.295 | penMm=20 | tOnCane=0.849 | contactForce=1 | cur2lookDeg=42.25 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[332] [INFO ] m03-timeline             | t=20245.6ms | frame=1200 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8621,-0.2999,0.4085) | lookDir=(0.4556,-0.8634,0.2167) | handPos=(0.03,1.44,0.97) | cur2lookDeg=42.25 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=2.295 | isInContact=true | nColliders=14
+[333] [INFO ] m03-contact              | t=20329.1ms | frame=1205 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.857 | obj=浅色木桌_桌面 | hysteresis=0
+[334] [INFO ] m03-contact              | t=20412.3ms | frame=1210 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.862 | obj=浅色木桌_桌面 | hysteresis=0
+[335] [INFO ] m03-collision            | t=20479.0ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(1.78,0.75,1.80)
+[336] [INFO ] m03-contact              | t=20495.6ms | frame=1215 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.845 | obj=浅色木桌_桌面 | hysteresis=0
+[337] [INFO ] m03-contact              | t=20579.1ms | frame=1220 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.85 | obj=浅色木桌_桌面 | hysteresis=0
+[338] [INFO ] m03-contact              | t=20662.5ms | frame=1225 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.939 | obj=浅色木桌_桌面 | hysteresis=0
+[339] [INFO ] m03-collision            | t=20729.1ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.18,0.78,1.99)
+[340] [INFO ] m03-contact              | t=20745.8ms | frame=1230 | dt=16.7 | contactForce=0.5077 | penetration=0.0076 | penMm=7.6 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[341] [INFO ] m03-contact              | t=20829.0ms | frame=1235 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.963 | obj=浅色木桌_桌面 | hysteresis=0
+[342] [INFO ] m03-contact              | t=20912.6ms | frame=1240 | dt=16.8 | contactForce=0.2442 | penetration=0.0037 | penMm=3.7 | tOnCane=0.993 | obj=浅色木桌_桌面 | hysteresis=0
+[343] [INFO ] m03-collision            | t=20995.9ms | obj=浅色木桌_桌面 | material=default | distance=0.02 | cause=contact | point=(2.20,0.78,2.02)
+[344] [INFO ] m03-contact              | t=20995.9ms | frame=1245 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.966 | obj=浅色木桌_桌面 | hysteresis=0
+[345] [INFO ] m03-contact              | t=21162.3ms | frame=1255 | dt=16.6 | contactForce=1 | penetration=0.0172 | penMm=17.2 | tOnCane=0.97 | obj=浅色木桌_桌面 | hysteresis=0
+[346] [INFO ] m03-physics              | t=21245.7ms | frame=1260 | tag=idle | dt=16.6 | springAngleDeg=15.81 | angularVel=0.8624 | cur2lookDeg=14.99 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0.5 | hysteresis=1
+[347] [INFO ] m03-timeline             | t=21245.7ms | frame=1260 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8724,-0.2265,0.4332) | lookDir=(0.7875,-0.4706,0.3980) | handPos=(0.18,1.34,1.04) | cur2lookDeg=14.99 | contactForce=0.5 | hasCollision=false | contactHysteresis=1 | angularVel=0.8624 | isInContact=true | nColliders=14
+[348] [INFO ] m03-collision            | t=21262.3ms | obj=浅色木桌_桌面 | material=default | distance=0.016 | cause=contact | point=(2.21,0.78,2.05)
+[349] [INFO ] m03-contact              | t=21329.0ms | frame=1265 | dt=16.8 | contactForce=1 | penetration=0.0159 | penMm=15.9 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[350] [INFO ] m03-contact              | t=21412.4ms | frame=1270 | dt=16.7 | contactForce=0.0532 | penetration=0.0008 | penMm=0.8 | tOnCane=0.999 | obj=浅色木桌_桌面 | hysteresis=0
+[351] [INFO ] m03-contact              | t=21495.7ms | frame=1275 | dt=16.5 | contactForce=1 | penetration=0.0161 | penMm=16.1 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[352] [INFO ] m03-collision            | t=21529.0ms | obj=浅色木桌_桌面 | material=default | distance=0.017 | cause=contact | point=(2.21,0.78,2.05)
+[353] [INFO ] m03-contact              | t=21579.1ms | frame=1280 | dt=16.6 | contactForce=0.0019 | penetration=0 | penMm=0 | tOnCane=1 | obj=浅色木桌_桌面 | hysteresis=0
+[354] [INFO ] m03-contact              | t=21662.5ms | frame=1285 | dt=16.8 | contactForce=1 | penetration=0.0164 | penMm=16.4 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[355] [INFO ] m03-collision            | t=21795.6ms | obj=浅色木桌_桌面 | material=default | distance=0.016 | cause=contact | point=(2.20,0.78,2.06)
+[356] [INFO ] m03-contact              | t=21828.9ms | frame=1295 | dt=16.5 | contactForce=1 | penetration=0.016 | penMm=16 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[357] [INFO ] m03-contact              | t=21912.3ms | frame=1300 | dt=16.8 | contactForce=0.0341 | penetration=0.0005 | penMm=0.5 | tOnCane=0.999 | obj=浅色木桌_桌面 | hysteresis=0
+[358] [INFO ] m03-contact              | t=21995.7ms | frame=1305 | dt=16.6 | contactForce=1 | penetration=0.0167 | penMm=16.7 | tOnCane=0.971 | obj=浅色木桌_桌面 | hysteresis=0
+[359] [INFO ] m03-collision            | t=22062.3ms | obj=浅色木桌_桌面 | material=default | distance=0.017 | cause=contact | point=(2.20,0.78,2.06)
+[360] [INFO ] m03-contact              | t=22162.3ms | frame=1315 | dt=16.7 | contactForce=1 | penetration=0.0162 | penMm=16.2 | tOnCane=0.972 | obj=浅色木桌_桌面 | hysteresis=0
+[361] [INFO ] m03-contact              | t=22245.7ms | frame=1320 | dt=16.9 | contactForce=0.0418 | penetration=0.0006 | penMm=0.6 | tOnCane=0.999 | obj=浅色木桌_桌面 | hysteresis=0
+[362] [INFO ] m03-physics              | t=22245.7ms | frame=1320 | tag=collision | dt=16.9 | springAngleDeg=15.75 | angularVel=0.8399 | penMm=0.6 | tOnCane=0.999 | contactForce=0.0418 | cur2lookDeg=14.94 | effectiveLength=2.4 | baseLength=2.4 | obj=浅色木桌_桌面
+[363] [INFO ] m03-timeline             | t=22245.7ms | frame=1320 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.8693,-0.2272,0.4390) | lookDir=(0.7875,-0.4706,0.3980) | handPos=(0.18,1.34,1.04) | cur2lookDeg=14.94 | contactForce=0.0418 | hasCollision=true | contactHysteresis=0 | angularVel=0.8399 | isInContact=true | nColliders=14
+[364] [INFO ] m03-collision            | t=22329.0ms | obj=浅色木桌_桌面 | material=default | distance=0.017 | cause=contact | point=(2.20,0.78,2.06)
+[365] [INFO ] m03-contact              | t=22329.0ms | frame=1325 | dt=16.4 | contactForce=1 | penetration=0.0168 | penMm=16.8 | tOnCane=0.971 | obj=浅色木桌_桌面 | hysteresis=0
+[366] [INFO ] m03-contact              | t=22495.7ms | frame=1335 | dt=16.7 | contactForce=1 | penetration=0.0158 | penMm=15.8 | tOnCane=0.973 | obj=浅色木桌_桌面 | hysteresis=0
+[367] [INFO ] m03-collision            | t=22595.7ms | obj=浅色木桌_桌面 | material=default | distance=0.015 | cause=contact | point=(2.24,0.78,2.06)
+[368] [INFO ] m03-contact              | t=22662.3ms | frame=1345 | dt=16.8 | contactForce=0.5386 | penetration=0.0081 | penMm=8.1 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[369] [INFO ] m03-contact              | t=22745.6ms | frame=1350 | dt=16.7 | contactForce=0.177 | penetration=0.0027 | penMm=2.7 | tOnCane=0.995 | obj=浅色木桌_桌面 | hysteresis=0
+[370] [INFO ] m03-contact-end          | t=22845.5ms | forceAtEnd=0.0099 | hysteresisFrames=5 | smoothedForce=0.0111
+[371] [INFO ] m03-physics              | t=23245.5ms | frame=1380 | tag=idle | dt=16.5 | springAngleDeg=37.33 | angularVel=2.4847 | cur2lookDeg=34.98 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=29
+[372] [INFO ] m03-timeline             | t=23245.5ms | frame=1380 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.6432,-0.1654,-0.7476) | lookDir=(0.1003,-0.0819,-0.9916) | handPos=(0.48,1.34,0.88) | cur2lookDeg=34.98 | contactForce=0 | hasCollision=false | contactHysteresis=29 | angularVel=2.4847 | isInContact=false | nColliders=14
+[373] [WARN ] m03-ghosting             | t=23695.6ms | frame=1407 | tOnCane=0.22 | penMm=20 | obj=前墙 | endAPenMm=0 | endBPenMm=0 | caneLen=2.4
+[374] [WARN ] m03-ghosting             | t=23712.1ms | frame=1408 | tOnCane=0.22 | penMm=20 | obj=前墙 | endAPenMm=0 | endBPenMm=0 | caneLen=2.4
+[375] [WARN ] m03-ghosting             | t=23728.9ms | frame=1409 | tOnCane=0.22 | penMm=20 | obj=前墙 | endAPenMm=0 | endBPenMm=0 | caneLen=2.4
+[376] [INFO ] m03-contact-start        | t=23812.2ms | force=0.2037 | penMm=3.1 | obj=金属管B | tOnCane=0.989
+[377] [INFO ] m03-collision            | t=23812.2ms | obj=金属管B | material=metal | distance=0.003 | cause=contact | point=(0.94,1.19,-2.97)
+[378] [INFO ] m03-contact              | t=23828.8ms | frame=1415 | dt=16.7 | contactForce=0.0616 | penetration=0.0009 | penMm=0.9 | tOnCane=0.989 | obj=金属管B | hysteresis=0
+[379] [INFO ] m03-contact              | t=23995.4ms | frame=1425 | dt=16.6 | contactForce=0.1327 | penetration=0.002 | penMm=2 | tOnCane=0.693 | obj=金属管B | hysteresis=0
+[380] [INFO ] m03-collision            | t=24062.2ms | obj=金属管B | material=metal | distance=0.003 | cause=contact | point=(0.94,1.26,-3.06)
+[381] [INFO ] m03-contact              | t=24162.2ms | frame=1435 | dt=16.6 | contactForce=0.2672 | penetration=0.004 | penMm=4 | tOnCane=0.701 | obj=金属管B | hysteresis=0
+[382] [INFO ] m03-contact              | t=24245.6ms | frame=1440 | dt=16.6 | contactForce=0.4594 | penetration=0.0069 | penMm=6.9 | tOnCane=0.704 | obj=金属管B | hysteresis=0
+[383] [INFO ] m03-physics              | t=24245.6ms | frame=1440 | tag=collision | dt=16.6 | springAngleDeg=21.39 | angularVel=0.6578 | penMm=6.9 | tOnCane=0.704 | contactForce=0.4594 | cur2lookDeg=21.45 | effectiveLength=2.4 | baseLength=2.4 | obj=金属管B
+[384] [INFO ] m03-timeline             | t=24245.6ms | frame=1440 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.0983,-0.0570,-0.9935) | lookDir=(0.4537,-0.0859,-0.8870) | handPos=(0.74,1.34,-1.34) | cur2lookDeg=21.45 | contactForce=0.4594 | hasCollision=true | contactHysteresis=0 | angularVel=0.6578 | isInContact=true | nColliders=14
+[385] [INFO ] m03-collision            | t=24312.2ms | obj=金属管B | material=metal | distance=0.009 | cause=contact | point=(0.94,1.24,-3.00)
+[386] [INFO ] m03-contact              | t=24328.9ms | frame=1445 | dt=16.7 | contactForce=0.5453 | penetration=0.0082 | penMm=8.2 | tOnCane=0.704 | obj=金属管B | hysteresis=0
+[387] [INFO ] m03-contact              | t=24412.0ms | frame=1450 | dt=16.5 | contactForce=1 | penetration=0.0172 | penMm=17.2 | tOnCane=0.702 | obj=金属管B | hysteresis=0
+[388] [INFO ] m03-contact              | t=24495.6ms | frame=1455 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.704 | obj=金属管B | hysteresis=0
+[389] [INFO ] m03-contact-end          | t=24629.0ms | forceAtEnd=0.0417 | hysteresisFrames=5 | smoothedForce=0.0496
+[390] [INFO ] m03-physics              | t=25245.4ms | frame=1500 | tag=idle | dt=16.7 | springAngleDeg=15.53 | angularVel=0.6898 | cur2lookDeg=14.87 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=42
+[391] [INFO ] m03-timeline             | t=25245.4ms | frame=1500 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.2842,-0.0883,-0.9547) | lookDir=(0.0287,-0.0879,-0.9957) | handPos=(0.73,1.34,-1.41) | cur2lookDeg=14.87 | contactForce=0 | hasCollision=false | contactHysteresis=42 | angularVel=0.6898 | isInContact=false | nColliders=14
+[392] [INFO ] m03-contact-start        | t=25328.8ms | force=0.3894 | penMm=5.8 | obj=金属管B | tOnCane=0.654
+[393] [INFO ] m03-collision            | t=25328.8ms | obj=金属管B | material=metal | distance=0.006 | cause=contact | point=(1.06,1.20,-2.95)
+[394] [INFO ] m03-contact              | t=25328.8ms | frame=1505 | dt=16.6 | contactForce=0.3894 | penetration=0.0058 | penMm=5.8 | tOnCane=0.654 | obj=金属管B | hysteresis=0
+[395] [INFO ] m03-contact              | t=25412.0ms | frame=1510 | dt=16.7 | contactForce=0.616 | penetration=0.0092 | penMm=9.2 | tOnCane=0.657 | obj=金属管B | hysteresis=0
+[396] [INFO ] m03-contact              | t=25495.4ms | frame=1515 | dt=16.6 | contactForce=0.4537 | penetration=0.0068 | penMm=6.8 | tOnCane=0.651 | obj=金属管B | hysteresis=0
+[397] [INFO ] m03-collision            | t=25578.8ms | obj=金属管B | material=metal | distance=0.011 | cause=contact | point=(1.06,1.20,-2.97)
+[398] [INFO ] m03-contact              | t=25578.8ms | frame=1520 | dt=16.7 | contactForce=0.7555 | penetration=0.0113 | penMm=11.3 | tOnCane=0.659 | obj=金属管B | hysteresis=0
+[399] [INFO ] m03-contact              | t=25662.0ms | frame=1525 | dt=16.5 | contactForce=0.2495 | penetration=0.0037 | penMm=3.7 | tOnCane=0.647 | obj=金属管B | hysteresis=0
+[400] [INFO ] m03-contact              | t=25745.4ms | frame=1530 | dt=16.5 | contactForce=0.8971 | penetration=0.0135 | penMm=13.5 | tOnCane=0.663 | obj=金属管B | hysteresis=0
+[401] [INFO ] m03-collision            | t=25845.3ms | obj=金属管B | material=metal | distance=0.017 | cause=contact | point=(1.06,1.20,-3.00)
+[402] [INFO ] m03-contact              | t=25912.1ms | frame=1540 | dt=16.6 | contactForce=1 | penetration=0.0162 | penMm=16.2 | tOnCane=0.668 | obj=金属管B | hysteresis=0
+[403] [INFO ] m03-contact              | t=26078.7ms | frame=1550 | dt=16.5 | contactForce=0.8981 | penetration=0.0135 | penMm=13.5 | tOnCane=0.663 | obj=金属管B | hysteresis=0
+[404] [INFO ] m03-collision            | t=26112.0ms | obj=金属管B | material=metal | distance=0.016 | cause=contact | point=(1.06,1.20,-2.99)
+[405] [INFO ] m03-contact              | t=26245.3ms | frame=1560 | dt=16.6 | contactForce=1 | penetration=0.0164 | penMm=16.4 | tOnCane=0.669 | obj=金属管B | hysteresis=0
+[406] [INFO ] m03-physics              | t=26245.3ms | frame=1560 | tag=collision | dt=16.6 | springAngleDeg=20.27 | angularVel=1.1363 | penMm=16.4 | tOnCane=0.669 | contactForce=1 | cur2lookDeg=21.52 | effectiveLength=2.4 | baseLength=2.4 | obj=金属管B
+[407] [INFO ] m03-timeline             | t=26245.3ms | frame=1560 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.2560,-0.0858,-0.9629) | lookDir=(-0.1165,-0.0879,-0.9893) | handPos=(0.72,1.34,-1.43) | cur2lookDeg=21.52 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=1.1363 | isInContact=true | nColliders=14
+[408] [INFO ] m03-contact-end          | t=26345.4ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0561
+[409] [INFO ] m03-contact-start        | t=27162.0ms | force=0.9434 | penMm=14.2 | obj=金属管B | tOnCane=0.638
+[410] [INFO ] m03-collision            | t=27162.0ms | obj=金属管B | material=metal | distance=0.014 | cause=contact | point=(0.94,1.22,-3.00)
+[411] [INFO ] m03-contact              | t=27162.1ms | frame=1615 | dt=16.6 | contactForce=0.9434 | penetration=0.0142 | penMm=14.2 | tOnCane=0.638 | obj=金属管B | hysteresis=0
+[412] [INFO ] m03-physics              | t=27245.5ms | frame=1620 | tag=idle | dt=16.9 | springAngleDeg=3.17 | angularVel=0.0927 | cur2lookDeg=3.08 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0.0381 | hysteresis=3
+[413] [INFO ] m03-timeline             | t=27245.5ms | frame=1620 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1422,-0.0308,-0.9894) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(1.41,1.34,-1.52) | cur2lookDeg=3.08 | contactForce=0.0381 | hasCollision=false | contactHysteresis=3 | angularVel=0.0927 | isInContact=true | nColliders=14
+[414] [INFO ] m03-contact-end          | t=27278.6ms | forceAtEnd=0.0191 | hysteresisFrames=5 | smoothedForce=0.0321
+[415] [INFO ] m03-contact-start        | t=27562.1ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[416] [INFO ] m03-collision            | t=27562.1ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.02,1.25,-3.00)
+[417] [INFO ] m03-contact              | t=27578.7ms | frame=1640 | dt=16.7 | contactForce=0.3669 | penetration=0.0055 | penMm=5.5 | tOnCane=0.622 | obj=金属管B | hysteresis=0
+[418] [INFO ] m03-contact-end          | t=27662.0ms | forceAtEnd=0.0229 | hysteresisFrames=5 | smoothedForce=0.0288
+[419] [INFO ] m03-contact-start        | t=27878.6ms | force=0.4578 | penMm=6.9 | obj=金属管B | tOnCane=0.627
+[420] [INFO ] m03-collision            | t=27878.7ms | obj=金属管B | material=metal | distance=0.007 | cause=contact | point=(0.94,1.26,-2.98)
+[421] [INFO ] m03-contact-end          | t=27978.6ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0444
+[422] [INFO ] m03-contact-start        | t=28145.3ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[423] [INFO ] m03-collision            | t=28145.3ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.02,1.28,-3.00)
+[424] [INFO ] m03-contact              | t=28161.9ms | frame=1675 | dt=16.5 | contactForce=0.3963 | penetration=0.0059 | penMm=5.9 | tOnCane=0.623 | obj=金属管B | hysteresis=0
+[425] [INFO ] m03-contact-end          | t=28245.3ms | forceAtEnd=0.0248 | hysteresisFrames=5 | smoothedForce=0.0299
+[426] [INFO ] m03-physics              | t=28245.3ms | frame=1680 | tag=idle | dt=16.8 | springAngleDeg=4.23 | angularVel=0.2113 | cur2lookDeg=4.03 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=5
+[427] [INFO ] m03-timeline             | t=28245.3ms | frame=1680 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1326,-0.0095,-0.9911) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(0.72,1.34,-1.44) | cur2lookDeg=4.03 | contactForce=0 | hasCollision=false | contactHysteresis=5 | angularVel=0.2113 | isInContact=false | nColliders=14
+[428] [INFO ] m03-contact-start        | t=28362.0ms | force=0.3403 | penMm=5.1 | obj=金属管B | tOnCane=0.621
+[429] [INFO ] m03-contact-end          | t=28461.9ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0426
+[430] [INFO ] m03-contact-start        | t=28561.9ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.632
+[431] [INFO ] m03-collision            | t=28561.9ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.02,1.31,-3.00)
+[432] [INFO ] m03-contact              | t=28578.6ms | frame=1700 | dt=16.7 | contactForce=0.3936 | penetration=0.0059 | penMm=5.9 | tOnCane=0.623 | obj=金属管B | hysteresis=0
+[433] [INFO ] m03-contact-end          | t=28662.1ms | forceAtEnd=0.0246 | hysteresisFrames=5 | smoothedForce=0.0298
+[434] [INFO ] m03-contact-start        | t=29078.5ms | force=0.9038 | penMm=13.6 | obj=金属管B | tOnCane=0.638
+[435] [INFO ] m03-collision            | t=29078.5ms | obj=金属管B | material=metal | distance=0.014 | cause=contact | point=(0.94,1.24,-3.00)
+[436] [INFO ] m03-contact              | t=29078.5ms | frame=1730 | dt=16.6 | contactForce=0.9038 | penetration=0.0136 | penMm=13.6 | tOnCane=0.638 | obj=金属管B | hysteresis=0
+[437] [INFO ] m03-contact-end          | t=29195.2ms | forceAtEnd=0.0109 | hysteresisFrames=5 | smoothedForce=0.027
+[438] [INFO ] m03-physics              | t=29245.2ms | frame=1740 | tag=idle | dt=16.6 | springAngleDeg=2.92 | angularVel=0.1556 | cur2lookDeg=2.78 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=8
+[439] [INFO ] m03-timeline             | t=29245.3ms | frame=1740 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1380,-0.0345,-0.9898) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(1.51,1.34,-1.53) | cur2lookDeg=2.78 | contactForce=0 | hasCollision=false | contactHysteresis=8 | angularVel=0.1556 | isInContact=false | nColliders=14
+[440] [INFO ] m03-contact-start        | t=29511.8ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[441] [INFO ] m03-collision            | t=29511.8ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.03,1.25,-3.00)
+[442] [INFO ] m03-contact-end          | t=29611.8ms | forceAtEnd=0.0346 | hysteresisFrames=5 | smoothedForce=0.0358
+[443] [INFO ] m03-contact-start        | t=29795.2ms | force=0.3928 | penMm=5.9 | obj=金属管B | tOnCane=0.624
+[444] [INFO ] m03-collision            | t=29795.2ms | obj=金属管B | material=metal | distance=0.006 | cause=contact | point=(0.94,1.27,-2.97)
+[445] [INFO ] m03-contact-end          | t=29895.3ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0434
+[446] [INFO ] m03-contact-start        | t=30178.5ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[447] [INFO ] m03-collision            | t=30178.5ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.03,1.26,-3.00)
+[448] [INFO ] m03-physics              | t=30245.2ms | frame=1800 | tag=idle | dt=16.6 | springAngleDeg=4.15 | angularVel=0.1672 | cur2lookDeg=3.99 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0.0937 | hysteresis=3
+[449] [INFO ] m03-timeline             | t=30245.2ms | frame=1800 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1443,-0.0141,-0.9894) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(0.82,1.34,-1.45) | cur2lookDeg=3.99 | contactForce=0.0937 | hasCollision=false | contactHysteresis=3 | angularVel=0.1672 | isInContact=true | nColliders=14
+[450] [INFO ] m03-contact-end          | t=30278.5ms | forceAtEnd=0.0468 | hysteresisFrames=5 | smoothedForce=0.0431
+[451] [INFO ] m03-contact-start        | t=30478.5ms | force=0.3459 | penMm=5.2 | obj=金属管B | tOnCane=0.621
+[452] [INFO ] m03-collision            | t=30478.5ms | obj=金属管B | material=metal | distance=0.005 | cause=contact | point=(0.94,1.27,-2.96)
+[453] [INFO ] m03-contact              | t=30495.1ms | frame=1815 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.634 | obj=金属管B | hysteresis=0
+[454] [INFO ] m03-contact-end          | t=30578.6ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0427
+[455] [INFO ] m03-contact-start        | t=30861.7ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[456] [INFO ] m03-collision            | t=30861.7ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.03,1.26,-3.00)
+[457] [INFO ] m03-contact-end          | t=30961.9ms | forceAtEnd=0.0424 | hysteresisFrames=5 | smoothedForce=0.0405
+[458] [INFO ] m03-physics              | t=31245.1ms | frame=1860 | tag=idle | dt=16.8 | springAngleDeg=1.21 | angularVel=0.1069 | cur2lookDeg=1.11 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=22
+[459] [INFO ] m03-timeline             | t=31245.1ms | frame=1860 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1236,-0.0600,-0.9905) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(0.82,1.34,-1.45) | cur2lookDeg=1.11 | contactForce=0 | hasCollision=false | contactHysteresis=22 | angularVel=0.1069 | isInContact=false | nColliders=14
+[460] [INFO ] m03-contact-start        | t=31612.0ms | force=1 | penMm=16.9 | obj=金属管B | tOnCane=0.638
+[461] [INFO ] m03-collision            | t=31612.0ms | obj=金属管B | material=metal | distance=0.017 | cause=contact | point=(0.94,1.22,-3.00)
+[462] [INFO ] m03-contact-end          | t=31728.7ms | forceAtEnd=0.0412 | hysteresisFrames=5 | smoothedForce=0.0457
+[463] [INFO ] m03-contact-start        | t=32195.0ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[464] [INFO ] m03-collision            | t=32195.0ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.03,1.23,-3.00)
+[465] [INFO ] m03-physics              | t=32245.2ms | frame=1920 | tag=idle | dt=16.6 | springAngleDeg=3.82 | angularVel=0.0979 | cur2lookDeg=3.73 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0.2322 | hysteresis=2
+[466] [INFO ] m03-timeline             | t=32245.2ms | frame=1920 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1522,-0.0236,-0.9881) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(0.92,1.34,-1.46) | cur2lookDeg=3.73 | contactForce=0.2322 | hasCollision=false | contactHysteresis=2 | angularVel=0.0979 | isInContact=true | nColliders=14
+[467] [INFO ] m03-contact-end          | t=32295.1ms | forceAtEnd=0.058 | hysteresisFrames=5 | smoothedForce=0.0498
+[468] [INFO ] m03-contact-start        | t=32961.6ms | force=1 | penMm=15.8 | obj=金属管B | tOnCane=0.638
+[469] [INFO ] m03-collision            | t=32961.6ms | obj=金属管B | material=metal | distance=0.016 | cause=contact | point=(0.94,1.23,-3.00)
+[470] [INFO ] m03-contact              | t=32995.1ms | frame=1965 | dt=16.6 | contactForce=0.5286 | penetration=0.0079 | penMm=7.9 | tOnCane=0.643 | obj=金属管B | hysteresis=0
+[471] [INFO ] m03-contact-end          | t=33078.4ms | forceAtEnd=0.033 | hysteresisFrames=5 | smoothedForce=0.0408
+[472] [INFO ] m03-physics              | t=33245.2ms | frame=1980 | tag=idle | dt=16.8 | springAngleDeg=1.8 | angularVel=0.1191 | cur2lookDeg=1.69 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=15
+[473] [INFO ] m03-timeline             | t=33245.2ms | frame=1980 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1293,-0.0514,-0.9903) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(1.91,1.34,-1.58) | cur2lookDeg=1.69 | contactForce=0 | hasCollision=false | contactHysteresis=15 | angularVel=0.1191 | isInContact=false | nColliders=14
+[474] [INFO ] m03-contact-start        | t=33761.7ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[475] [INFO ] m03-collision            | t=33761.7ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.04,1.23,-3.00)
+[476] [INFO ] m03-contact-end          | t=33861.6ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0525
+[477] [INFO ] m03-contact-start        | t=34044.9ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.634
+[478] [INFO ] m03-collision            | t=34044.9ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.00,1.27,-3.00)
+[479] [INFO ] m03-contact-end          | t=34128.2ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0375
+[480] [INFO ] m03-physics              | t=34245.2ms | frame=2040 | tag=idle | dt=16.9 | springAngleDeg=2.79 | angularVel=0.1809 | cur2lookDeg=2.61 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=12
+[481] [INFO ] m03-timeline             | t=34245.2ms | frame=2040 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1292,-0.0341,-0.9910) | lookDir=(-0.1166,-0.0779,-0.9901) | handPos=(2.01,1.34,-1.59) | cur2lookDeg=2.61 | contactForce=0 | hasCollision=false | contactHysteresis=12 | angularVel=0.1809 | isInContact=false | nColliders=14
+[482] [INFO ] m03-contact-start        | t=34378.3ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.633
+[483] [INFO ] m03-collision            | t=34378.3ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.03,1.26,-3.00)
+[484] [INFO ] m03-contact-end          | t=34478.3ms | forceAtEnd=0.034 | hysteresisFrames=5 | smoothedForce=0.0354
+[485] [INFO ] m03-contact-start        | t=34828.3ms | force=0.7071 | penMm=10.6 | obj=金属管B | tOnCane=0.638
+[486] [INFO ] m03-collision            | t=34828.3ms | obj=金属管B | material=metal | distance=0.011 | cause=contact | point=(0.94,1.24,-3.00)
+[487] [INFO ] m03-contact              | t=34828.4ms | frame=2075 | dt=16.7 | contactForce=0.7071 | penetration=0.0106 | penMm=10.6 | tOnCane=0.638 | obj=金属管B | hysteresis=0
+[488] [INFO ] m03-contact-end          | t=34928.4ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0481
+[489] [INFO ] m03-physics              | t=35244.9ms | frame=2100 | tag=idle | dt=16.6 | springAngleDeg=1.17 | angularVel=0.092 | cur2lookDeg=1.08 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=24
+[490] [INFO ] m03-timeline             | t=35244.9ms | frame=2100 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.1213,-0.0608,-0.9907) | lookDir=(-0.1028,-0.0640,-0.9926) | handPos=(1.31,1.34,-1.51) | cur2lookDeg=1.08 | contactForce=0 | hasCollision=false | contactHysteresis=24 | angularVel=0.092 | isInContact=false | nColliders=14
+[491] [INFO ] m03-contact-start        | t=35678.3ms | force=0.1977 | penMm=3 | obj=金属管B | tOnCane=0.618
+[492] [INFO ] m03-collision            | t=35678.3ms | obj=金属管B | material=metal | distance=0.003 | cause=contact | point=(1.06,1.36,-3.06)
+[493] [INFO ] m03-contact              | t=35745.0ms | frame=2130 | dt=16.8 | contactForce=0.365 | penetration=0.0055 | penMm=5.5 | tOnCane=0.605 | obj=金属管B | hysteresis=0
+[494] [INFO ] m03-contact              | t=35828.3ms | frame=2135 | dt=16.5 | contactForce=0.483 | penetration=0.0072 | penMm=7.2 | tOnCane=0.592 | obj=金属管B | hysteresis=0
+[495] [INFO ] m03-contact              | t=35911.5ms | frame=2140 | dt=16.6 | contactForce=0.6766 | penetration=0.0101 | penMm=10.1 | tOnCane=0.582 | obj=金属管B | hysteresis=0
+[496] [INFO ] m03-collision            | t=35928.4ms | obj=金属管B | material=metal | distance=0.008 | cause=contact | point=(1.06,1.42,-3.00)
+[497] [INFO ] m03-contact              | t=35994.9ms | frame=2145 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.585 | obj=金属管B | hysteresis=0
+[498] [INFO ] m03-contact-end          | t=36111.6ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0616
+[499] [INFO ] m03-physics              | t=36244.9ms | frame=2160 | tag=idle | dt=16.7 | springAngleDeg=19.81 | angularVel=1.3544 | cur2lookDeg=18.52 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=13
+[500] [INFO ] m03-timeline             | t=36244.9ms | frame=2160 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.4776,0.1884,-0.8581) | lookDir=(-0.7284,0.0978,-0.6781) | handPos=(1.18,1.36,-1.62) | cur2lookDeg=18.52 | contactForce=0 | hasCollision=false | contactHysteresis=13 | angularVel=1.3544 | isInContact=false | nColliders=14
+[501] [INFO ] m03-contact-start        | t=36728.3ms | force=0.5609 | penMm=8.4 | obj=金属管B | tOnCane=0.632
+[502] [INFO ] m03-collision            | t=36728.3ms | obj=金属管B | material=metal | distance=0.008 | cause=contact | point=(0.94,1.48,-2.95)
+[503] [INFO ] m03-contact              | t=36744.9ms | frame=2190 | dt=16.6 | contactForce=0.9327 | penetration=0.014 | penMm=14 | tOnCane=0.641 | obj=金属管B | hysteresis=0
+[504] [INFO ] m03-contact              | t=36828.2ms | frame=2195 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.661 | obj=金属管B | hysteresis=0
+[505] [INFO ] m03-contact-end          | t=36944.9ms | forceAtEnd=0.0312 | hysteresisFrames=5 | smoothedForce=0.0428
+[506] [INFO ] m03-physics              | t=37244.9ms | frame=2220 | tag=idle | dt=16.7 | springAngleDeg=2.51 | angularVel=0.6231 | cur2lookDeg=1.91 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=23
+[507] [INFO ] m03-timeline             | t=37244.9ms | frame=2220 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(0.2878,0.0278,-0.9573) | lookDir=(0.2637,0.0060,-0.9646) | handPos=(1.34,1.35,-1.48) | cur2lookDeg=1.91 | contactForce=0 | hasCollision=false | contactHysteresis=23 | angularVel=0.6231 | isInContact=false | nColliders=14
+[508] [INFO ] m03-contact-start        | t=37678.1ms | force=1 | penMm=20 | obj=金属管B | tOnCane=0.594
+[509] [INFO ] m03-collision            | t=37678.1ms | obj=金属管B | material=metal | distance=0.02 | cause=contact | point=(1.05,1.37,-3.00)
+[510] [INFO ] m03-contact-end          | t=37811.4ms | forceAtEnd=0.0514 | hysteresisFrames=5 | smoothedForce=0.0542
+[511] [INFO ] m03-physics              | t=38244.8ms | frame=2280 | tag=idle | dt=16.8 | springAngleDeg=19.44 | angularVel=0.6883 | cur2lookDeg=18.78 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=31
+[512] [INFO ] m03-timeline             | t=38244.9ms | frame=2280 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.6638,0.0150,-0.7477) | lookDir=(-0.8690,-0.0040,-0.4948) | handPos=(1.16,1.35,-1.60) | cur2lookDeg=18.78 | contactForce=0 | hasCollision=false | contactHysteresis=31 | angularVel=0.6883 | isInContact=false | nColliders=14
+[513] [INFO ] m03-physics              | t=39244.8ms | frame=2340 | tag=idle | dt=16.7 | springAngleDeg=0 | angularVel=0.01 | cur2lookDeg=0 | effectiveLength=2.4 | baseLength=2.4 | contactForce=0 | hysteresis=91
+[514] [INFO ] m03-timeline             | t=39244.8ms | frame=2340 | tag=snapshot | effLen=2.4 | baseLen=2.4 | curDir=(-0.9090,0.0140,-0.4165) | lookDir=(-0.9090,0.0140,-0.4165) | handPos=(1.14,1.35,-1.60) | cur2lookDeg=0 | contactForce=0 | hasCollision=false | contactHysteresis=91 | angularVel=0.01 | isInContact=false | nColliders=14

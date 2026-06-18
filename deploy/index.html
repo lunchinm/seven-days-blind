@@ -139,8 +139,60 @@
   <!-- M03 导盲杖系统 -->
   <script src="js/m03-cane.js"></script>
 
-  <!-- M04~M09 将在开发完成后添加 -->
-  <!-- <script src="js/m04-ripple.js"></script> -->
+  <!-- M04 波纹效果系统 -->
+  <script src="js/m04-ripple.js"></script>
+
+  <!-- M10 诊断日志模块 -->
+  <script src="js/m10-diag.js"></script>
+
+  <!-- M04 波纹效果演示 -->
+  <script src="js/m04-demo.js"></script>
+
+  <!-- M04 波纹着色器 -->
+  <script type="x-shader/x-vertex" id="ripple-vertex-shader">
+    varying vec2 vUv;
+    varying vec3 vWorldNormal;
+    varying vec3 vWorldPos;
+    void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldPos = worldPos.xyz;
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+    }
+  </script>
+  <script type="x-shader/x-fragment" id="ripple-fragment-shader">
+    varying vec2 vUv;
+    varying vec3 vWorldNormal;
+    varying vec3 vWorldPos;
+    uniform float uRadius;
+    uniform float uAlpha;
+    uniform float uRingWidth;
+    uniform vec3 uColor;
+    uniform int uMode;
+    uniform vec3 uCenter;
+    uniform float uWorldRadius;
+    void main() {
+        float dist;
+        float edgeFade = 1.0;
+        float innerFade = 1.0;
+        if (uMode == 0) {
+            dist = length(vUv - 0.5) * 2.0;
+            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
+            innerFade = smoothstep(0.0, 0.02, dist);
+        } else {
+            float worldDist = length(vWorldPos - uCenter);
+            dist = worldDist / max(uWorldRadius, 0.001);
+            edgeFade = 1.0 - smoothstep(uRadius - 0.05, uRadius + 0.1, dist);
+            innerFade = smoothstep(0.0, 0.02, dist);
+        }
+        float ring = 1.0 - smoothstep(0.0, uRingWidth, abs(dist - uRadius));
+        float alpha = ring * edgeFade * innerFade * uAlpha;
+        gl_FragColor = vec4(uColor, alpha);
+    }
+  </script>
+
+  <!-- M05~M09 将在开发完成后添加 -->
   <!-- <script src="js/m05-difficulty.js"></script> -->
   <!-- <script src="js/m06-audio.js"></script> -->
   <!-- <script src="js/m07-scene.js"></script> -->

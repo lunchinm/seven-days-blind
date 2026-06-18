@@ -1,5 +1,5 @@
 /**
- * M03 导盲杖系统 (CaneSystem) — v5.20 细管穿模根因修复
+ * M03 导盲杖系统 (CaneSystem) — v5.21 安全网移除 + 检测精度提升 + 方向平滑
  *
  * 核心理念：物理模拟替代纯几何解算
  * ========================================
@@ -21,7 +21,7 @@
  *    - 方向偏转量 = 杖尖被推出的角度
  *
  * 4. 支点约束（Pivot Constraint）— 杖身中段穿透：
- *    - N≈8 个采样点沿杖杆分布
+ *    - N≈10 个采样点沿杖杆分布
  *    - 每个采样点做线段检测（射线caster径向检测）
  *    - 找到最近穿透点 → 以该点为支点
  *    - 仅允许绕支点的旋转自由度
@@ -35,6 +35,7 @@
  * 6. 方向平滑：
  *    - 所有方向变化通过 slerp 平滑
  *    - 每帧变化量有上限（maxAngularVelocity * dt）
+ *    - 接触结束后临时降速，防止"弹回"跳变
  *
  * 7. 杖杆滑过表面：
  *    - 当杖杆中段碰到物体时，盲杖绕接触点旋转
@@ -45,27 +46,27 @@
  *
  * 9. 每帧计算量：
  *    - 1 次 sphere sweep（杖尖）
- *    - N 次线段检测（杖身采样点，N≈8）
+ *    - N 次线段检测（杖身采样点，N≈10）
  *    - Raycaster 够用，不需要物理引擎
  *
- * v5.20 细管穿模根因修复（用户反馈 + 日志分析 v5.19 遗留问题）:
- *    日志证据：frame 3160~3260（约0.6秒），金属管B区域，盲杖完全穿过了金属管而
- *    _detectShaftPivot 返回 null（无任何 pivot-shrink/collision 日志），effLen 保持
- *    在 2.917~3.0 满长状态，cur2lookDeg 从 39.79° 持续恢复到 3.6°。说明检测系统
- *    完全未发现金属管的存在。
+ * v5.21 安全网移除 + 检测精度提升 + 方向平滑（日志驱动分析 v5.20 遗留问题）:
+ *    日志证据（cane-diag-1781750811115.txt + cane-diag-1781712434985.txt）:
+ *    1. 安全网假阳性泛滥：safety-net-hit 对 浅色木桌_桌面 每1-3帧触发一次，
+ *       在 1781712434985.txt 中 frame 354~463 连续 100+ 帧触发，
+ *       penDepth 仅 0.003~0.005（实际是表面接近，不是穿透）
+ *    2. 安全网→收缩→恢复→再收缩循环：每帧收缩 effLen→无碰撞后恢复→下帧又触发
+ *       安全网→再收缩，形成高频振荡。oscillation-report: effLenRange=0.6094,
+ *       dirRange=11.75
+ *    3. 安全网从未捕获管道穿透：全部命中记录都是桌椅物体，0 次管道命中
+ *    4. 方向跳变 5-12°/帧: 接触结束后弹簧+ slerp 同时拉回方向导致跳变
  *    根因：
- *      1. 金属管B是薄壁 CylinderGeometry（半径 0.06m，16 个面段），射线检测需要
- *         在 8 个径向方向 × 8 个采样点 = 64 条射线中找到管壁，但管壁很薄且面段少，
- *         很多射线穿过面段间隙直接到达对面墙
- *      2. sphereSweepTip 对薄圆柱体同样不稳定 — 杖尖球体可能在两个管面之间穿过
- *      3. 当盲杖方向接近平行于管轴时，径向射线与管壁的交点面积极小
+ *      安全网(12采样点)检测到主检测(8采样点)未检测到的物体表面接近，
+ *      全部当作穿透→持续收缩→收缩-恢复循环→跳动。
+ *      安全网的设计目标（捕获管道穿透）从未被满足，只制造了假阳性。
  *    修复：
- *      A. 径向方向 8→16（减少角度间隙从 45° 到 22.5°）
- *      B. 检测半径 +0.04→+0.06（扩大检测窗口，增加射线碰到管壁的概率）
- *      C. sphereSweepTip 新增双重采样：从手部到杖尖方向，沿 3 条平行射线检测
- *         （中心线 + 偏左 + 偏右），覆盖杖尖球体的整个截面
- *      D. 新增安全网检测（safetyNet）：当 pivot 和 tip 都返回 null 且 effLen 接近
- *         baseLen 时，用更密的采样（16 个径向 × 12 个采样点）做最终检查
+ *      A. 移除安全网检测（v5.20 实验失败，弊远大于利）
+ *      B. shaftSamples 8→10（永久提升主检测精度，160条射线覆盖管壁）
+ *      C. 接触结束后 5 帧内 maxAngularVelocity 15→8 rad/s（避免弹回跳变）
  *
  * v5.18 振荡冻住+恢复竞赛修复（日志驱动分析 v5.17 遗留问题）:
  *    A. 振荡冻住：oscillating 时 stiffness=0 导致方向永久偏转22-26°，deflectCount 无限增长
@@ -103,7 +104,7 @@ class CaneSystem {
     this.tipPushMaxAngle = options.tipPushMaxAngle || 0.15;   // 单帧杖尖碰撞最大推出角度(rad) — v4.4: 0.25→0.15 减少震荡
 
     // ── 杖身采样点数 ──
-    this.shaftSamples = options.shaftSamples || 8;
+    this.shaftSamples = options.shaftSamples || 10;  // v5.21: 8→10，配合16径向=160射线，提升薄壁管道检测
 
     // ── 状态 ──
     this._length = options.defaultLength || 1.2;
@@ -185,6 +186,7 @@ class CaneSystem {
     this._contactStabilizeThreshold = 5;  // v4.7: 最短稳定帧数
     this._hasLoggedResumeThisContact = false; // v4.9: 一次连续碰撞期间只打印一次 resume 日志
     this._smoothedContactForce = 0;    // 帧间平滑后的接触力度
+    this._postContactSmoothFrames = 0;  // v5.21: 接触结束后临时降速帧数
 
     // ── 诊断日志配置 ──
     this._diagEnabled = options.diagnostics !== false;
@@ -198,7 +200,7 @@ class CaneSystem {
     // ── 输入 ──
     this._initInput();
 
-    console.log('[M03] CaneSystem v5.20 (thin-pipe penetration root-fix) initialized. Length:', this._length.toFixed(2), 'm');
+    console.log('[M03] CaneSystem v5.21 (safety-net removed + detection boost + direction smooth) initialized. Length:', this._length.toFixed(2), 'm');
     if (this._diagEnabled) {
       console.log('[M03-DIAG] 诊断日志已启用 | DiagLogger=', typeof window.DiagLogger !== 'undefined' ? '就绪' : '未加载',
         '| 间隔:', this._diagInterval, '帧 | 详细模式:', this._diagVerbose);
@@ -662,43 +664,10 @@ class CaneSystem {
     // 最终物理方向
     let physicsDir = postPivotDir.clone();
 
-    // ═══════════════════════════════════════════
-    // v5.20: 安全网检测（Safety Net Detection）
-    // ═══════════════════════════════════════════
-    //
-    // 日志 frame 3160~3260：tipCollision=null, shaftPivot=null,
-    //   effLen 保持 2.917~3.0 满长，但盲杖已穿过金属管B内部。
-    //   原因：标准检测（8 径向 × 8 采样点 + 单条中心线 sweep）
-    //   在薄壁 CylinderGeometry 上全部漏检。
-    //
-    // 安全网策略：当主检测系统返回 null 且 effLen 接近 baseLen
-    //   （差值 < 0.15m，说明没有被压缩）时，用更密的检测参数再扫一次
-    let safetyNetPivot = null;
-    if (!this._isAnimating && !tipCollision && !shaftPivot
-        && (this._length - this._effectiveLength) < 0.15) {
-      // 用临时的高灵敏度检测（16 径向 × 12 采样点，detectRadius +0.08）
-      const origSamples = this.shaftSamples;
-      this.shaftSamples = 12;
-      safetyNetPivot = this._detectShaftPivot(handPos, physicsDir, this._length);
-      this.shaftSamples = origSamples;
-
-      if (safetyNetPivot && safetyNetPivot.penDepth > 0.003) {
-        // 安全网命中！用支点约束处理
-        physicsDir = this._resolvePivotConstraint(handPos, physicsDir, safetyNetPivot);
-        shaftPivot = safetyNetPivot;  // 传递给 Step 6 处理
-
-        if (this._diagEnabled && window.DiagLogger) {
-          DiagLogger.warn('m03-safety-net-hit', {
-            frame: this._diagFrameCount,
-            penDepth: +safetyNetPivot.penDepth.toFixed(4),
-            localY: +safetyNetPivot.localY.toFixed(3),
-            effLen: +this._effectiveLength.toFixed(3),
-            baseLen: +this._length.toFixed(3),
-            obj: safetyNetPivot.hitObject?.name || '(unknown)',
-          });
-        }
-      }
-    }
+    // v5.21: 安全网检测已移除
+    // 原因（日志驱动）：安全网在 v5.20 只产生了假阳性（100+ 帧连续触发
+    //   对 浅色木桌_桌面 的表面接近当作穿透），从未捕获任何管道穿透。
+    //   替代方案：shaftSamples 8→10（主检测精度提升）
 
     // 判断是否顶墙（杖尖碰撞且弹簧力指向墙内）
     const hasAnyCollision = !!(tipCollision || shaftPivot);
@@ -821,15 +790,12 @@ class CaneSystem {
           });
         }
       } else if (penDepth > 0.003) {
-        // v5.20: 中等穿透（0.3cm~1cm）：不仅不恢复，还要微缩 effLen
-        //   安全网检测到的穿模可能 penDepth 在 0.003~0.01 之间（因为检测半径更大，
-        //   检测到的 penDepth 相对小），但这些仍然是真实穿模。
-        //   微缩策略：缩到 localY（如果 localY < effLen），否则缩 penDepth*0.5
-        if (shaftPivot.localY < this._effectiveLength) {
-          this._effectiveLength = Math.max(this.minLength, shaftPivot.localY);
-        } else {
-          this._effectiveLength = Math.max(this.minLength, this._effectiveLength - penDepth * 0.5);
-        }
+        // v5.21: 中等穿透（0.3cm~1cm）：保持当前长度不缩不恢复
+        //   回退 v5.20 的激进微缩策略，因为：
+        //   1. 安全网已移除，主检测(10采样点)的 penDepth 0.003-0.01
+        //      通常是表面接近而非真正穿透
+        //   2. 微缩→恢复→再微缩循环是 effLen 振荡的根源
+        //   3. 维持在"刚好碰到表面"的稳定状态，优于每帧微调
       } else {
         // 浅穿透：恢复
         let lerpRate;
@@ -856,9 +822,15 @@ class CaneSystem {
     //
     // 将当前方向平滑过渡到物理计算方向
     // 每帧变化量有上限：maxAngularVelocity * dt
+    // v5.21: 接触结束后 5 帧内降低上限 (15→8 rad/s)，防止"弹回"跳变
     const cosDelta = THREE.MathUtils.clamp(this._currentDir.dot(physicsDir), -1, 1);
     const deltaAngle = Math.acos(cosDelta);
-    const maxDelta = this.maxAngularVelocity * dtClamped;
+    let effectiveMaxAngVel = this.maxAngularVelocity;
+    if (this._postContactSmoothFrames > 0) {
+      effectiveMaxAngVel = 8.0;  // 降速 ~47%
+      this._postContactSmoothFrames--;
+    }
+    const maxDelta = effectiveMaxAngVel * dtClamped;
 
     let smoothedDir;
     if (deltaAngle < 0.0001) {
@@ -1952,6 +1924,8 @@ class CaneSystem {
         this.contactForce = 0;
         // 缓慢衰减平滑力度
         this._smoothedContactForce *= 0.3;
+        // v5.21: 接触结束后 5 帧内降低方向变化速度，防止"弹回"跳变
+        this._postContactSmoothFrames = 5;
         // v4.9: 接触真正结束，重置 resume 日志标志（下次恢复时可以再次打印）
         this._hasLoggedResumeThisContact = false;
       } else {

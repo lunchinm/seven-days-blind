@@ -459,6 +459,41 @@ class CaneSystem {
     }
 
     // ================================================================
+    // Step 3.5: 地面穿透 clip（最低风险：直接限制方向，不依赖旋转修正）
+    // ================================================================
+    //
+    // 问题：地面穿透最深达 89mm，旋转修正上限 35° 不足以推出。
+    // 解决：检查盲杖尖端是否低于地面（y=0），如果是则 clip 方向，
+    //       使尖端不穿透地面。地面是固定平面，直接 clip 零风险。
+    //
+    const tipPos = v.tempVec3.copy(handPos).addScaledVector(finalDir, this._effectiveLength);
+    if (tipPos.y < this.shaftRadius) {
+      // 尖端低于地面 → 需要抬高
+      const targetTipY = this.shaftRadius; // 尖端刚好在地面上
+      const handToTipY = tipPos.y - handPos.y;
+      const handToTipXZ = Math.sqrt(
+        Math.pow(finalDir.x * this._effectiveLength, 2) +
+        Math.pow(finalDir.z * this._effectiveLength, 2)
+      );
+
+      if (handToTipXZ > 0.001) {
+        // 有水平分量：调整方向使尖端抬高到地面以上
+        const newTipY = targetTipY;
+        const dy = newTipY - handPos.y;
+        const newLen = Math.sqrt(handToTipXZ * handToTipXZ + dy * dy);
+        if (newLen > 0.001) {
+          const newDirX = finalDir.x * this._effectiveLength / newLen;
+          const newDirZ = finalDir.z * this._effectiveLength / newLen;
+          const newDirY = dy / newLen;
+          finalDir = new THREE.Vector3(newDirX, newDirY, newDirZ).normalize();
+        }
+      } else if (handPos.y < targetTipY) {
+        // 纯垂直向下且手部也低于地面：直接把方向翻到水平
+        finalDir = new THREE.Vector3(0, 0, -1);
+      }
+    }
+
+    // ================================================================
     // Step 4: 应用到 3D 模型
     // ================================================================
     const finalQuat = new THREE.Quaternion().setFromUnitVectors(
@@ -876,7 +911,7 @@ class CaneSystem {
    * @returns {{ axis: THREE.Vector3, angle: number, blockAxis: THREE.Vector3 }|null} 旋转修正，无 ghosting 时返回 null
    */
   _checkGhosting(capsuleA, capsuleB, capsuleRadius, handPos, currentDir) {
-    const N_SAMPLES = 8; // 中间采样点数（不含两端）
+    const N_SAMPLES = 16; // 中间采样点数（不含两端），v6.4 从 8→16 增强细管检测
     const v = this._v;
     const caneVec = v.tempVec.subVectors(capsuleB, capsuleA);
     const caneLen = caneVec.length();

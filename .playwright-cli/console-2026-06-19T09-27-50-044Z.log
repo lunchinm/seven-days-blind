@@ -1,0 +1,10 @@
+[     425ms] Identifier 'FPSController' has already been declared
+[     427ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/favicon.ico:0
+[   39759ms] [WARNING] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:87
+[   39759ms] [LOG] [M06] AudioSystem initialized. (state=suspended, sr=48000Hz) @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:113
+[   39763ms] [WARNING] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:533
+[   39763ms] [LOG] [M06] Ambient started: indoor @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:541
+[   39792ms] [LOG] [M03] CaneSystem v6.0 (physics capsule-constraint) initialized. Length: 1.50 m @ http://localhost:3001/dev/modules/m03-cane-system/m03-cane.js:129
+[   39878ms] [LOG] [M06 Scene v4.0] 交互场景已启动（复用 M02 + M03 + M05） @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:314
+[   39878ms] [LOG]   左键=导盲杖敲击 | WASD=移动 | 1/2/3=难度 | Esc=暂停 @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:315
+[   39878ms] [LOG]   对接: M02.isMoving→playMove | M03.onCollision→playSFX | M05.soundEnabled→mute @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:316

@@ -65,12 +65,25 @@ class RippleSystem {
     this._sustainedTimer = 0;
     this._lastContactState = null;
 
-    console.log(
-      `[M04] RippleSystem v3.0 initialized. ` +
-      `maxRipples=${this._maxRipples}, maxRadius=${this._maxRadius}m, ` +
-      `ringWidth=${this._ringWidth}m, ` +
-      `sustainedInterval=${this._sustainedInterval}s`
-    );
+    // ── 点光源池（波纹照亮物体） ──
+    /** @type {THREE.PointLight[]} 空闲光源 */
+    this._lightPool = [];
+    /** @type {Map<object, THREE.PointLight>} 活跃波纹 → 光源 */
+    this._lightMap = new Map();
+    /** @type {'hard'|'medium'|'easy'} 当前难度级别 */
+    this._difficultyLevel = 'medium';
+    this._maxLights = options.maxLights ?? 8;
+
+    if (window.DiagLogger) {
+      DiagLogger.log('m04-init', {
+        version: 'v3.0',
+        maxRipples: this._maxRipples,
+        maxRadius: this._maxRadius.toFixed(2),
+        ringWidth: this._ringWidth.toFixed(2),
+        sustainedInterval: this._sustainedInterval.toFixed(2),
+        maxLights: this._maxLights,
+      });
+    }
   }
 
   /**
@@ -91,9 +104,21 @@ class RippleSystem {
 
     if (this._vertexShader && this._fragmentShader) {
       this._shadersLoaded = true;
-      console.log('[M04] Shaders loaded successfully (v3.0).');
+      if (window.DiagLogger) DiagLogger.log('m04-shaders', { status: 'loaded', version: 'v3.0' });
     } else {
-      console.warn('[M04] Shaders not found. Call loadShaders(src, src) before triggering ripples.');
+      if (window.DiagLogger) DiagLogger.warn('m04-shaders', { status: 'not-found' });
+    }
+  }
+
+  /**
+   * 设置当前难度级别（控制是否使用点光源照亮物体）
+   * @param {'hard'|'medium'|'easy'} level
+   */
+  setDifficulty(level) {
+    this._difficultyLevel = level;
+    // 非 medium 时回收所有活跃光源
+    if (level !== 'medium') {
+      this._recycleAllLights();
     }
   }
 
@@ -107,7 +132,7 @@ class RippleSystem {
    */
   trigger(position, normal, opts = {}) {
     if (!this._shadersLoaded) {
-      console.warn('[M04] Cannot trigger ripple: shaders not loaded.');
+      if (window.DiagLogger) DiagLogger.warn('m04-warn', { type: 'shaders-not-loaded' });
       return;
     }
 
@@ -209,6 +234,35 @@ class RippleSystem {
         upy: meshUp.y.toFixed(3),
         upz: meshUp.z.toFixed(3),
       });
+    }
+
+    // ── 点光源：medium 难度下为波纹附加光源照亮物体 ──
+    if (this._difficultyLevel === 'medium') {
+      const light = this._getLight();
+      if (light) {
+        light.position.copy(position);
+        // 光源放在波纹前方（沿法线偏移 0.15m），确保照亮接触面
+        if (normal && normal.lengthSq() > 0.001) {
+          light.position.addScaledVector(normal.clone().normalize(), 0.15);
+        }
+        light.intensity = 0;
+        light.distance = maxRadius * 1.5;
+        this._lightMap.set(ripple, light);
+        if (window.DiagLogger) {
+          DiagLogger.log('m04-light-attach', {
+            px: position.x.toFixed(2),
+            py: position.y.toFixed(2),
+            pz: position.z.toFixed(2),
+            poolRemaining: this._lightPool.length,
+          });
+        }
+      } else {
+        if (window.DiagLogger) DiagLogger.warn('m04-light-warn', { type: 'maxLights-reached' });
+      }
+    } else {
+      if (window.DiagLogger) {
+        DiagLogger.log('m04-light-skip', { difficulty: this._difficultyLevel });
+      }
     }
 
     this._active.push(ripple);
@@ -319,6 +373,21 @@ class RippleSystem {
       // 缩放平面
       ripple.mesh.scale.setScalar(radius);
 
+      // 同步点光源（medium 难度）
+      const light = this._lightMap.get(ripple);
+      if (light) {
+        const prevIntensity = light.intensity;
+        light.intensity = alpha * 3.0; // 光强拉满测试
+        light.distance = radius * 2.5;  // 光照范围跟随波纹半径
+        // 仅光强跨越 1.0 阈值时输出一次（减少日志轰炸）
+        if (window.DiagLogger && (prevIntensity <= 1 && light.intensity > 1) || (prevIntensity > 1 && light.intensity <= 1)) {
+          DiagLogger.log('m04-light-active', {
+            intensity: light.intensity.toFixed(2),
+            distance: light.distance.toFixed(2),
+          });
+        }
+      }
+
       // 回收已完成的波纹
       if (progress >= 1.0) {
         if (window.DiagLogger) {
@@ -362,6 +431,16 @@ class RippleSystem {
   dispose() {
     this.clear();
 
+    // 清理光源池
+    for (const light of this._lightPool) {
+      if (light.parent) light.parent.remove(light);
+    }
+    this._lightPool = [];
+    for (const [ripple, light] of this._lightMap) {
+      if (light.parent) light.parent.remove(light);
+    }
+    this._lightMap.clear();
+
     for (const ripple of this._pool) {
       ripple.material.dispose();
       if (ripple.mesh.parent) {
@@ -383,12 +462,37 @@ class RippleSystem {
       this._planeGeometry = null;
     }
 
-    console.log('[M04] RippleSystem v3.0 disposed.');
+    if (window.DiagLogger) DiagLogger.log('m04-dispose', { version: 'v3.0' });
   }
 
   // ═══════════════════════════════════════════
   // 内部方法
   // ═══════════════════════════════════════════
+
+  /**
+   * 从光源池获取或创建 PointLight
+   * @returns {THREE.PointLight|null}
+   */
+  _getLight() {
+    if (this._lightPool.length > 0) {
+      return this._lightPool.pop();
+    }
+    if (this._lightMap.size >= this._maxLights) {
+      return null; // 已达上限
+    }
+    const light = new THREE.PointLight(this._color, 0, 2.0);
+    this._scene.add(light);
+    return light;
+  }
+
+  /** 回收所有活跃光源 */
+  _recycleAllLights() {
+    for (const [ripple, light] of this._lightMap) {
+      light.intensity = 0;
+      this._lightPool.push(light);
+    }
+    this._lightMap.clear();
+  }
 
   /**
    * 从对象池获取或创建新 mesh
@@ -457,6 +561,14 @@ class RippleSystem {
     ripple.mesh.scale.setScalar(0.01);
     this._active.splice(index, 1);
     this._pool.push(ripple);
+
+    // 回收关联点光源
+    const light = this._lightMap.get(ripple);
+    if (light) {
+      light.intensity = 0;
+      this._lightMap.delete(ripple);
+      this._lightPool.push(light);
+    }
   }
 }
 

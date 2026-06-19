@@ -307,7 +307,7 @@ class RippleSystem {
 
 ---
 
-### M05：难度与视觉系统（Difficulty System）
+### M05：难度与视觉系统（Difficulty System） ✅ 已完成
 
 **目标**：三档难度配置，控制场景光照、雾效、物体可见度。
 
@@ -337,14 +337,14 @@ class DifficultySystem {
 
 | 参数 | 最难 (HARD) | 中等 (MEDIUM) | 最易 (EASY) |
 |------|-------------|---------------|-------------|
-| 环境光 | 0.0 | 0.0 | 0.3 |
-| 方向光 | 0.0 | 0.0 | 0.4 |
-| 雾密度 | 0.15 | 0.08 | 0.02 |
-| 物体透明度 | 0.0 | 0.0 | 0.3 |
+| 环境光 | 0.0 | 0.05 | 0.3 |
+| 方向光 | 0.0 | 0.05 | 0.3 |
+| 雾密度 | 0.15 | 0.08 | 0.3 |
+| 物体透明度 | 0.0 | 0.03 | 0.05 |
 | 波纹（沿表面） | ✅ | ✅ | ✅ |
 | 声音提示 | ❌ | ✅ | ✅ |
-| 物体可见 | ❌ | ❌ | ✅（模糊光亮） |
-| 场景亮度 | 0.0 | 0.0 | 0.4 |
+| 物体可见 | ❌ | ✅ | ✅ |
+| 场景亮度 | 0.0 | 0.05 | 0.3 |
 
 **验证内容**：
 - 场景包含多种物体（墙、桌子、椅子、金属管等）
@@ -355,46 +355,101 @@ class DifficultySystem {
 
 ---
 
-### M06：音频系统（Audio System）
+### M06：音频系统（Audio System） ✅ v5.0 — 外部 mp3 播放 + 场景环境音 + 材质音效
 
-**目标**：使用 Web Audio API 合成不同材质的碰撞音效和环境音，无需外部音频文件。
+**目标**：使用 Web Audio API 实现游戏音效系统。所有音效改用外部 mp3 音频文件播放（替代程序化合成），移动脚步声、场景背景环境音、材质碰撞/摩擦音效均通过 fetch + decodeAudioData + BufferSourceNode 模式实现。
 
-**依赖**：M03 导盲杖系统（接收碰撞事件）
+**依赖**：M02 FPS 控制器（移动状态 → playMove/stopMove）、M03 导盲杖系统（碰撞事件 → playSFX）、M05 难度系统（soundEnabled → mute/unmute）
 
 **输出文件**：
 - `modules/m06-audio-system/m06-audio.js` — 音频管理器
-- `modules/m06-audio-system/demo.html` — 调试入口
-- `modules/m06-audio-system/demo.js` — 调试脚本
+- `modules/m06-audio-system/demo.html` — 音效测试台（调试入口）
+- `modules/m06-audio-system/demo.js` — 测试台脚本
+- `modules/m06-audio-system/scene.html` — 交互场景（复用 M02/M03/M05）
+- `modules/m06-audio-system/scene.js` — 场景脚本（整合逻辑）
 
 **公共接口**：
 ```javascript
-class AudioManager {
+class AudioSystem {
   constructor(options);
-  init();                       // 初始化（需用户手势）
-  playSFX(material);            // 播放材质音效（wood/metal/wall/default）
-  playAmbient(type);            // 播放环境音（indoor/outdoor）
+  init();                       // 初始化 AudioContext + GainNode 管线（需用户手势）
+
+  // SFX 音效（外部 mp3 文件，M03 对接面）
+  playSFX(material, opts);      // 播放材质音效（wood/metal/wall/default）
+                                // opts: { cause: 'thrust'|'poke'|'contact'|'extend', intensity: 0~1 }
+  stopRub();                    // 停止 contact 循环摩擦
+
+  // 移动音效（外部音频文件，M02 对接面）✅ 已实现
+  playMove(material = 'wood');  // 循环播放脚步声（sounds/move/）
+  stopMove();                   // 停止移动音效
+
+  // 环境音（外部 mp3 文件，M07 对接面）🟡 框架就绪，待接入7天场景
+  playAmbient(type);            // 播放环境音，type 支持:
+                                //   'indoor' | 'hospital' | 'mall' | 'outdoor'
+                                //   | 'street' | 'subway' | 'rain'
+                                //   | 'nightmarket' | 'seaside'
   stopAmbient();                // 停止环境音
-  setMasterVolume(v);           // 设置主音量
-  setSFXVolume(v);              // 设置音效音量
-  setAmbientVolume(v);          // 设置环境音量
-  setMuted(muted);              // 静音开关
+
+  // 音量控制
+  setMasterVolume(v); setSFXVolume(v); setAmbientVolume(v);
+  mute() / unmute() / toggleMute();
   dispose();
 }
 ```
 
+**v5.0 场景架构（scene.js）**：
+- **M02 FPSController**：WASD 移动 + 鼠标环顾 + Pointer Lock + 碰撞检测（墙壁），每帧 `fps.update(dt)`
+- **M03 CaneSystem**：导盲杖物理模型 + 动画，传入 `fpsController: fps`，碰撞体注册所有场景物体
+- **M05 DifficultySystem**：`applyToScene(scene, objects, {ambient, directional})` 控制光照/雾/可见性
+- **M06 AudioSystem**：接收 M03 碰撞回调 → `playSFX(material, {cause, intensity})` + `stopRub()`；接收 M02 移动状态 → `playMove/stopMove`；接收 M05 soundEnabled → `mute/unmute`
+- **敲击/摩擦音效已启用**：左键敲击木箱→wood hit，敲击金属管→metal hit，敲击墙面→wall hit；持续接触→摩擦循环音效
+
+**对接关系**：
+```
+M02.isMoving()         → audio.playMove('wood') / audio.stopMove()
+M03.onCollision(data)  → audio.playSFX(material, {cause, intensity})  ✅ 已启用
+M05.getConfig()        → config.soundEnabled ? audio.unmute() : audio.mute()
+M05.applyToScene()     → 控制场景光照/雾/物体可见性
+M07 关卡切换           → audio.playAmbient(levelType)                  🟡 待接入
+```
+
+**v5.0 变更（从 v4.1）**：
+- **全面切换为外部 mp3**：所有音效（碰撞/摩擦/环境音）从程序化合成改为加载 `sounds/` 目录下的外部 mp3 文件
+- **材质音效**：`playSFX` 的 hit/rub 分支改为 fetch + decodeAudioData → BufferSourceNode 播放 wood/metal/wall 的 hit.mp3 和 rub.mp3
+- **环境音**：`playAmbient(type)` 改为加载 `sounds/ambient/{type}.mp3`，支持 9 种 type（indoor/hospital/mall/outdoor/street/subway/rain/nightmarket/seaside）
+- **hospital 和 mall 独立**：从 indoor 中拆分出 `hospital` 和 `mall` 两种独立环境音 type
+- **删除程序化合成代码**：删除 6 个 `_synth*` 方法 + 7 个 `_ambient*` 方法（约 730 行）
+- **新增 mp3 缓存**：AudioBuffer 按 material/type 缓存，避免重复 decode
+- **M07 通过整合层对接**：M07 保持自己的 ambientType 命名（home/hospital/street/subway/mall/community/quiet），在 `main.js` 中做映射转换后调用 `audio.playAmbient()`
+
 **音效设计**：
-- **wood**：正弦波，200Hz → 80Hz 衰减，模拟木质闷响
-- **metal**：方波 + 正弦波，高频金属撞击声
-- **wall**：滤波白噪声，模拟墙面/地面的粗糙碰撞
-- **default**：三角波，通用音效
-- **ambient**：循环白噪声 + 低通滤波，营造环境氛围
+
+| 类型 | 实现方式 | 状态 |
+|------|---------|------|
+| 移动脚步声（wood） | 外部 mp3 文件，循环播放 | ✅ 已实现 |
+| 移动脚步声（metal/stone） | 外部音频文件 | 🔜 未来扩展 |
+| 碰撞音效（wood/metal/wall hit） | 外部 mp3 文件（sounds/{material}/{material}-hit.mp3） | ✅ 已实现 |
+| 摩擦音效（wood/metal/wall rub） | 外部 mp3 文件（sounds/{material}/{material}-rub.mp3），循环播放 | ✅ 已实现 |
+| 环境音（9 场景） | 外部 mp3 文件（sounds/ambient/{type}.mp3），循环播放 | ✅ 已实现 |
+
+**7 天场景背景音设计**（M07 通过整合层调用 M06 playAmbient）：
+
+| 关卡 | 场景 | M07 ambientType | M06 playAmbient type | 音效文件 |
+|------|------|-----------------|----------------------|----------|
+| Day1 | 家中卧室 | `'home'` | `'indoor'` | indoor.mp3 |
+| Day2 | 医院走廊 | `'hospital'` | `'hospital'` | hospital.mp3 |
+| Day3 | 街道 | `'street'` | `'street'` | street.mp3 |
+| Day4 | 地铁站 | `'subway'` | `'subway'` | subway.mp3 |
+| Day5 | 商场 | `'mall'` | `'mall'` | mall.mp3 |
+| Day6 | 社区公园 | `'community'` | `'outdoor'` | outdoor.mp3 |
+| Day7 | 房间 | `'quiet'` | `'indoor'` | indoor.mp3 |
 
 **验证内容**：
-- 点击进入后初始化音频
-- 左键敲击木桌 → 听到木质闷响
-- 敲击金属管 → 听到金属清脆声
-- 敲击墙壁 → 听到粗糙撞击声
-- 右下角显示最近一次触发的音效类型
+- 音效测试台：点击材质按钮即时听到程序化合成音效
+- 交互场景：WASD 移动播放脚步声，左键敲击物体听到碰撞音效
+- 难度切换（1/2/3）：hard 静音+全黑，medium/easy 有声音+可见
+- 碰撞点闪光反馈
+- M02 碰撞检测生效（靠近墙壁被阻挡）
 
 ---
 
@@ -706,12 +761,13 @@ project-root/
 │   │   ├── day5-mall.json
 │   │   ├── day6-community.json
 │   │   └── day7-epilogue.json
-│   ├── assets/                      # 未来生成的素材（纹理/音频/着色器）
-│   │   ├── textures/
-│   │   ├── audio/
-│   │   │   ├── sfx/
-│   │   │   └── ambient/
-│   │   └── shaders/
+│   ├── sounds/                       # 音频素材（与 dev 结构一致）
+│   │   ├── ambient/                   # 9 个环境音 mp3
+│   │   ├── wood/                      # 木质材质音效
+│   │   ├── metal/                     # 金属材质音效
+│   │   ├── wall/                      # 墙面材质音效
+│   │   └── move/                      # 移动脚步声
+│   ├── shaders/                       # 着色器文件
 │   │       ├── ripple-vertex.glsl
 │   │       └── ripple-fragment.glsl
 │   └── .gitignore                   # 部署时忽略开发文件
@@ -763,7 +819,7 @@ project-root/
 | `deploy/` | 最终上线文件，包含所有运行必需代码 | ✅ 必须上传 |
 | `deploy/js/` | 12个模块/脚本文件（含 m04-demo、m10-diag、module-registry、three.min） | ✅ 包含在 deploy/ 中 |
 | `deploy/config/` | 7天场景 JSON 配置 | ✅ 包含在 deploy/ 中 |
-| `deploy/assets/` | 纹理、音频、着色器等素材 | ✅ 包含在 deploy/ 中 |
+| `deploy/sounds/` | 环境音、材质音效、移动脚步声 mp3 文件 | ✅ 包含在 deploy/ 中 |
 | `dev/` | 开发调试文件，含各模块 demo | ❌ 不部署 |
 | `dev/modules/*/demo.html` | 各模块独立验证页面 | ❌ 仅开发使用 |
 | `PLAN.md` | 规划文档 | ❌ 不部署 |

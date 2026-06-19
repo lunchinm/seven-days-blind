@@ -1,0 +1,13 @@
+- generic [active]:
+  - generic [ref=e4]:
+    - generic [ref=e5]: 🦯
+    - heading "盲杖敲击交互场景" [level=2] [ref=e6]
+    - paragraph [ref=e7]: 左键 — 敲击盲杖（发出碰撞音效）
+    - paragraph [ref=e8]: WASD — 移动（播放脚步声）
+    - paragraph [ref=e9]: 鼠标 — 环顾四周
+    - paragraph [ref=e10]: Esc — 暂停
+    - button "🖱 点击进入" [ref=e11] [cursor=pointer]
+  - generic: ＋
+  - generic:
+    - generic: 等待敲击…
+    - generic: 静止

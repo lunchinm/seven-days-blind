@@ -6,6 +6,13 @@
  * 核心验证：任何难度下盲杖始终可见。
  */
 
+// ── 0. 初始化诊断日志 ──
+DiagLogger.init({
+  serverUrl: 'http://localhost:3001',
+  maxLogs: 10000,
+  exportPrefix: 'm05-demo',
+});
+
 // ── 1. 初始化引擎 ──
 const engine = new CoreEngine('canvas-container');
 engine.init();
@@ -192,7 +199,12 @@ cane.onCollision((data) => {
   const point = data.point;
   const normal = data.normal;
 
-  console.log(`[Cane] 触碰: ${objName} (${matType}), dist=${dist.toFixed(2)}m, cause=${data.cause}`);
+  DiagLogger.log('m05-cane-hit', {
+    objName,
+    matType,
+    dist: dist.toFixed(2),
+    cause: data.cause,
+  });
 
   // 触发碰撞大波纹
   if (point && normal) {
@@ -203,12 +215,36 @@ cane.onCollision((data) => {
   showTouchHint(objName);
 });
 
+// ── 俯仰角指示器 ──
+const pitchIndicator = document.getElementById('pitch-indicator');
+const pitchDot = pitchIndicator.querySelector('.dot');
+
+/** 根据俯仰角更新指示器圆点位置 */
+function updatePitchIndicator() {
+  const pitch = camera.rotation.x; // -π/2(仰头) ~ +π/2(低头)
+  const clamped = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, pitch));
+  const pct = (clamped + Math.PI / 2) / Math.PI; // 0(仰头) ~ 1(低头)
+  pitchDot.style.top = `${(1 - pct) * 100}%`; // 反转：仰头在上，低头在下
+}
+
 // 更新盲杖 HUD
 const caneHud = document.getElementById('cane-hud');
 
 // ── 5. 初始化难度系统 ──
 const diff = new DifficultySystem({ defaultLevel: 'medium' });
 diff.applyToScene(scene, sceneObjects);
+
+// 初始化波纹难度级别（medium 启用点光源）
+ripple.setDifficulty('medium');
+
+// 验证俯仰指示器 DOM
+DiagLogger.log('m05-demo-init', {
+  pitchIndicatorInDOM: !!pitchIndicator,
+  pitchDotInDOM: !!pitchDot,
+  sceneObjectsCount: sceneObjects.length,
+  sceneBg: scene.background ? scene.background.getHexString() : 'none',
+  fogDensity: scene.fog ? scene.fog.density.toFixed(4) : 'none',
+});
 
 // ── 6. UI 更新函数 ──
 function updateStatus() {
@@ -263,10 +299,15 @@ diff.onChange((level, cfg) => {
   updateStatus();
   updateBadge(level, cfg);
   updateButtons(level);
+  // 俯仰指示器全难度显示
+  pitchIndicator.classList.add('visible');
+  // 波纹点光源仅 medium 启用
+  ripple.setDifficulty(level);
 });
 
 // 初始状态
 updateStatus();
+pitchIndicator.classList.add('visible'); // 全难度显示俯仰指示器
 
 // ── 10. 渲染循环 ──
 const clock = new THREE.Clock();
@@ -296,7 +337,13 @@ engine.startLoop(() => {
   // 盲杖 HUD
   const len = cane.getCurrentLength();
   caneHud.textContent = `盲杖: ${len.toFixed(2)}m`;
+
+  // 俯仰指示器
+  updatePitchIndicator();
 });
 
-console.log('[M05 Demo] 难度系统调试已启动 — WASD 移动 · 左键敲击 · 1/2/3 切换难度');
-console.log('[M05 Demo] 核心验证：任何难度下盲杖始终可见');
+DiagLogger.log('m05-demo-ready', {
+  message: '难度系统调试已启动',
+  controls: 'WASD 移动 · 左键敲击 · 1/2/3 切换难度',
+  verify: '任何难度下盲杖始终可见',
+});

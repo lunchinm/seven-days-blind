@@ -1,0 +1,18 @@
+[     386ms] [LOG] [DiagLogger] 模块已就绪 (v2.0) @ http://localhost:3001/dev/modules/m10-diag-logger/m10-diag.js:398
+[     431ms] [LOG] [DiagLogger] 已初始化 | server=http://localhost:3001 | maxLogs=5000 @ http://localhost:3001/dev/modules/m10-diag-logger/m10-diag.js:70
+[     431ms] [LOG] [M06 Scene] DiagLogger (M10) 已初始化 @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:28
+[     525ms] [WARNING] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:126
+[     525ms] [LOG] [M06] AudioSystem initialized. (state=suspended, sr=48000Hz) @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:116
+[     526ms] [WARNING] The AudioContext was not allowed to start. It must be resumed (or created) after a user gesture on the page. https://developer.chrome.com/blog/autoplay/#web_audio @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:126
+[     553ms] [LOG] [M03] CaneSystem v6.0 (physics capsule-constraint) initialized. Length: 1.50 m @ http://localhost:3001/dev/modules/m03-cane-system/m03-cane.js:129
+[     620ms] [LOG] [M06 Scene v4.2] 交互场景已启动（复用 M02 + M03） @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:284
+[     620ms] [LOG]   左键=导盲杖敲击 | WASD=移动 | Esc=暂停 @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:285
+[     620ms] [LOG]   对接: M02.isMoving→playMove | M03.onCollision→playSFX @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:286
+[     621ms] [LOG] [M06 Scene] 诊断日志已就绪（点击左下角按钮导出） @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:289
+[     633ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/favicon.ico:0
+[    7421ms] [LOG] [M06] AudioContext resumed. (state=running) @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:127
+[    7421ms] [LOG] [M06] AudioContext resumed. (state=running) @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:127
+[    7421ms] [LOG] [M06] AudioContext resumed. (state=running) @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:127
+[    7423ms] [LOG] [M06] Ambient started: indoor @ http://localhost:3001/dev/modules/m06-audio-system/m06-audio.js:577
+[    7423ms] [LOG] [M06 Scene] Pointer Lock 已激活, AudioContext state=running @ http://localhost:3001/dev/modules/m06-audio-system/scene.js:167
+[    7431ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://localhost:3001/favicon.ico:0

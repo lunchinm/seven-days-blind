@@ -54,14 +54,14 @@ const DIFFICULTY_CONFIG = {
     label: '中等难度',
     labelEn: 'MEDIUM',
     description: '微弱光亮，物体几乎不可见',
-    ambientIntensity: 0.0,
-    directionalIntensity: 0.0,
+    ambientIntensity: 0.05,
+    directionalIntensity: 0.05,
     fogDensity: 0.08,
-    objectOpacity: 0.0,
+    objectOpacity: 0.03,
     rippleEnabled: true,
     soundEnabled: true,
-    objectsVisible: false,
-    sceneBrightness: 0.0,
+    objectsVisible: true,
+    sceneBrightness: 0.05,
   },
   easy: {
     label: '低难度',
@@ -103,7 +103,9 @@ class DifficultySystem {
     this._externalLights = false;
     this._externalFog = false;
 
-    console.log('[M05] DifficultySystem initialized. Level:', this._level);
+    if (window.DiagLogger) {
+      DiagLogger.log('m05-init', { difficultyLevel: this._level });
+    }
   }
 
   // ──── 公开 API ────
@@ -114,13 +116,19 @@ class DifficultySystem {
    */
   setLevel(level) {
     if (!DIFFICULTY_CONFIG[level]) {
-      console.warn(`[M05] 无效难度: ${level}`);
+      if (window.DiagLogger) DiagLogger.warn('m05-warn', { type: 'invalid-level', level });
       return;
     }
     if (this._level === level) return;
     this._level = level;
     const cfg = DIFFICULTY_CONFIG[level];
-    console.log(`[M05] 难度切换: ${cfg.labelEn} (${cfg.label}) — ${cfg.description}`);
+    if (window.DiagLogger) {
+      DiagLogger.log('m05-level-change', {
+        level,
+        label: cfg.labelEn,
+        description: cfg.description,
+      });
+    }
 
     // 立即应用当前配置到已有引用
     this._applyCurrentConfig();
@@ -192,10 +200,15 @@ class DifficultySystem {
     // ── 4. 物体透明度 / 可见性 ──
     this._applyObjectVisibility(cfg);
 
-    console.log(
-      `[M05] 场景已应用: ambient=${cfg.ambientIntensity}, dir=${cfg.directionalIntensity}, ` +
-      `fog=${cfg.fogDensity}, opacity=${cfg.objectOpacity}, objectsVisible=${cfg.objectsVisible}`
-    );
+    if (window.DiagLogger) {
+      DiagLogger.log('m05-scene-apply', {
+        ambientIntensity: cfg.ambientIntensity,
+        directionalIntensity: cfg.directionalIntensity,
+        fogDensity: cfg.fogDensity.toFixed(4),
+        objectOpacity: cfg.objectOpacity,
+        objectsVisible: cfg.objectsVisible,
+      });
+    }
   }
 
   /**
@@ -228,7 +241,7 @@ class DifficultySystem {
       this._fog = null;
     }
 
-    console.log('[M05] DifficultySystem disposed');
+    if (window.DiagLogger) DiagLogger.log('m05-dispose', {});
   }
 
   // ──── 内部方法 ────
@@ -251,8 +264,12 @@ class DifficultySystem {
 
   /** 设置场景物体的透明度和可见性 */
   _applyObjectVisibility(cfg) {
+    let sampleObj = null;
+    let floorObj = null;
+    let totalObjects = 0;
     for (const obj of this._sceneObjects) {
       if (!obj || !obj.material) continue;
+      totalObjects++;
 
       // 跳过盲杖（任何难度都必须可见）
       if (this._isCaneObject(obj)) continue;
@@ -270,20 +287,44 @@ class DifficultySystem {
         mat.transparent = true;
 
         if (cfg.objectsVisible) {
-          // EASY: 半透明可见
+          // EASY/MEDIUM: 半透明或全透明但可见
           mat.opacity = cfg.objectOpacity;
           obj.visible = true;
+          if (!sampleObj && !isFloor) sampleObj = obj;
         } else {
-          // HARD / MEDIUM: 完全透明不可见（地面除外）
+          // HARD: 完全透明不可见（地面除外）
           if (isFloor) {
             mat.opacity = 0.15; // 地面保留微弱可见性用于导航
             obj.visible = true;
+            floorObj = obj;
           } else {
             mat.opacity = 0.0;
             obj.visible = false;
           }
         }
       }
+    }
+
+    if (window.DiagLogger) {
+      const logData = {
+        totalObjects,
+        objectsVisible: cfg.objectsVisible,
+        objectOpacity: cfg.objectOpacity.toFixed(4),
+      };
+      if (sampleObj) {
+        logData.sampleName = sampleObj.name;
+        logData.sampleVisible = sampleObj.visible;
+        logData.sampleOpacity = sampleObj.material.opacity.toFixed(4);
+        logData.sampleTransparent = sampleObj.material.transparent;
+        logData.sampleColor = sampleObj.material.color.getHexString();
+        logData.sampleType = sampleObj.material.type;
+      }
+      if (floorObj) {
+        logData.floorName = floorObj.name;
+        logData.floorVisible = floorObj.visible;
+        logData.floorOpacity = floorObj.material.opacity.toFixed(4);
+      }
+      DiagLogger.log('m05-object-visibility', logData);
     }
   }
 
@@ -309,7 +350,7 @@ class DifficultySystem {
       try {
         cb(level, cfg);
       } catch (e) {
-        console.error('[M05] onChange error:', e);
+        if (window.DiagLogger) DiagLogger.error('m05-error', { type: 'onChange-callback', message: e.message });
       }
     }
   }

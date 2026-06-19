@@ -82,6 +82,41 @@
       transition: opacity 0.6s;
     }
 
+    /* ── 俯仰角指示器（仅 hard 难度） ── */
+    #pitch-indicator {
+      position: fixed;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+      width: 14px; height: 120px;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    #pitch-indicator.visible { opacity: 1; }
+    #pitch-indicator .track {
+      position: absolute; left: 50%; top: 0;
+      width: 2px; height: 100%;
+      background: rgba(247,247,247,0.25);
+      transform: translateX(-50%);
+      box-shadow: 0 0 6px rgba(78,205,196,0.15);
+    }
+    #pitch-indicator .mark {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: 9px; color: rgba(247,247,247,0.2); line-height: 1;
+    }
+    #pitch-indicator .mark.top { top: -12px; }
+    #pitch-indicator .mark.bottom { bottom: -12px; }
+    #pitch-indicator .dot {
+      position: absolute; left: 50%;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: rgba(78,205,196,0.7);
+      box-shadow: 0 0 8px rgba(78,205,196,0.5);
+      transform: translate(-50%, -50%);
+      transition: top 0.06s linear;
+    }
+
     /* ── 触碰提示容器 ── */
     #touch-hint-container {
       position: fixed; bottom: 0; left: 0; width: 100%;
@@ -143,6 +178,12 @@
     <div class="desc">微弱光亮，物体几乎不可见</div>
   </div>
   <div id="cane-hud">盲杖: 1.2m</div>
+  <div id="pitch-indicator">
+    <div class="track"></div>
+    <div class="mark top">▲</div>
+    <div class="mark bottom">▼</div>
+    <div class="dot"></div>
+  </div>
   <div id="touch-hint-container"></div>
   <div id="key-hint">WASD 移动 · 左键敲击 · 滚轮调节盲杖 · 1/2/3 切换难度</div>
 
@@ -153,6 +194,7 @@
   <script src="../../../deploy/js/m03-cane.js"></script>
   <script src="../../../deploy/js/m04-ripple.js"></script>
   <script src="../../../deploy/js/m05-difficulty.js"></script>
+  <script src="../../../deploy/js/m10-diag.js"></script>
 
   <!-- M04 波纹着色器 -->
   <script type="x-shader/x-vertex" id="ripple-vertex-shader">

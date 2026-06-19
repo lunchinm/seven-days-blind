@@ -18,6 +18,7 @@
   const FPSController = ModuleRegistry.get('FPSController') || window.FPSController;
   const CaneSystem = ModuleRegistry.get('CaneSystem') || window.CaneSystem;
   const DifficultySystem = ModuleRegistry.get('DifficultySystem') || window.DifficultySystem;
+  const AudioSystem = ModuleRegistry.get('AudioSystem') || window.AudioSystem;
 
   // ── 全局游戏状态 ──
   const GameState = {
@@ -33,6 +34,7 @@
   let fps = null;
   let cane = null;
   let diff = null;
+  let audio = null;
   let scene = null;
   let camera = null;
   let renderer = null;
@@ -80,6 +82,9 @@
     // 2.5. M05: 初始化难度系统
     diff = new DifficultySystem();
     diff.applyToScene(scene, sceneObjects);
+
+    // 2.6. M06: 初始化音频系统
+    audio = new AudioSystem({ masterVolume: 0.7, sfxVolume: 1.0, ambientVolume: 0.3 });
 
     // 键盘快捷键：按 1/2/3 切换难度
     window.addEventListener('keydown', (e) => {
@@ -160,7 +165,18 @@
 
   function gameLoop(dt) {
     // M02: 移动和碰撞
+    const wasMoving = fps.isMoving?.() || false;
     fps.update(dt);
+    const isMoving = fps.isMoving?.() || false;
+
+    // M06: 移动脚步声
+    if (audio) {
+      if (isMoving && !wasMoving) {
+        audio.playMove('wood');
+      } else if (!isMoving && wasMoving) {
+        audio.stopMove();
+      }
+    }
 
     // M03: 导盲杖位置和动画
     cane.updatePosition();
@@ -183,10 +199,12 @@
     // 日志
     console.log(`[M10] 碰撞事件: ${objName} (${material}) @ ${distance.toFixed(2)}m, cause: ${cause}`);
 
-    // 这里后续将接入:
-    // - M04 RippleSystem.trigger(point, normal, mode)
-    // - M06 AudioSystem.playSFX(material)
-    // - M08 NarrativeSystem.showSubtitle(text, duration)
+    // M06: 播放材质音效
+    if (audio) {
+      audio.init(); // 确保在用户交互后初始化 AudioContext
+      const intensity = Math.min(1, distance > 0 ? 1 / distance : 1);
+      audio.playSFX(material, { cause, intensity });
+    }
 
     // 临时: 显示碰撞提示到字幕区
     showSubtitle(`触碰到了 ${material === 'wood' ? '木质' : material === 'metal' ? '金属' : material === 'wall' ? '墙面' : ''} ${objName}`, 1.5);

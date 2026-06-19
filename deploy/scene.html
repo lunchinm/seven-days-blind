@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>M06 交互场景 — 盲杖敲击</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { overflow: hidden; background: #000; font-family: 'Microsoft YaHei', sans-serif; }
+
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+
+    /* 启动覆盖层 */
+    #start-overlay {
+      position: fixed; inset: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.85);
+    }
+    #start-overlay.hidden { opacity: 0; pointer-events: none; }
+    .start-box {
+      text-align: center; color: #fff; padding: 40px 56px;
+      border: 2px solid rgba(78,205,196,0.4); border-radius: 14px;
+      background: rgba(0,0,0,0.7);
+      max-width: 520px;
+    }
+    .start-box .icon { font-size: 52px; margin-bottom: 14px; }
+    .start-box h2 { margin: 0 0 16px; font-size: 24px; color: #4ECDC4; }
+    .start-box p { margin: 6px 0; font-size: 14px; color: #bbb; line-height: 2.2; }
+    .start-box p span { color: #FFD93D; }
+    .start-box .btn {
+      display: inline-block; margin-top: 20px; padding: 10px 32px;
+      border: 1px solid #4ECDC4; border-radius: 6px;
+      background: rgba(78,205,196,0.1); color: #4ECDC4;
+      font-size: 15px; cursor: pointer; transition: all 0.2s;
+    }
+    .start-box .btn:hover { background: rgba(78,205,196,0.2); }
+
+    /* 暂停覆盖层 */
+    #pause-overlay {
+      position: fixed; inset: 0; z-index: 9;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.75);
+    }
+    #pause-overlay.show { display: flex; }
+    .pause-box {
+      text-align: center; color: #fff; padding: 32px 48px;
+      border: 2px solid rgba(78,205,196,0.3); border-radius: 14px;
+      background: rgba(0,0,0,0.7);
+    }
+    .pause-box h3 { color: #4ECDC4; margin-bottom: 12px; }
+
+    /* HUD */
+    #hud {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 5; display: flex; gap: 16px; pointer-events: none;
+    }
+    .hud-item {
+      padding: 6px 14px;
+      background: rgba(0,0,0,0.6);
+      border: 1px solid rgba(247,247,247,0.12);
+      border-radius: 4px;
+      color: #B0B0B0;
+      font-size: 12px;
+    }
+    .hud-item.highlight { color: #4ECDC4; border-color: rgba(78,205,196,0.3); }
+
+    /* 十字准星 */
+    #crosshair {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4; pointer-events: none;
+      color: rgba(78,205,196,0.5);
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- 启动覆盖层 -->
+  <div id="start-overlay">
+    <div class="start-box">
+      <div class="icon">🦯</div>
+      <h2>盲杖敲击交互场景</h2>
+      <p><span>左键</span> — 敲击盲杖（发出碰撞音效）</p>
+      <p><span>WASD</span> — 移动（播放脚步声）</p>
+      <p><span>鼠标</span> — 环顾四周</p>
+      <p><span>Esc</span> — 暂停</p>
+      <button class="btn" id="btn-start">🖱 点击进入</button>
+    </div>
+  </div>
+
+  <!-- 暂停覆盖层 -->
+  <div id="pause-overlay">
+    <div class="pause-box">
+      <h3>⏸ 已暂停</h3>
+      <p style="color:#909090;font-size:13px;">点击画面继续</p>
+    </div>
+  </div>
+
+  <!-- 十字准星 -->
+  <div id="crosshair">＋</div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item" id="hud-last-hit">等待敲击…</div>
+    <div class="hud-item" id="hud-move">静止</div>
+  </div>
+
+  <!-- 加载模块：M10 诊断 → M06 音频 → Three.js → M02 FPS → M03 导盲杖 -->
+  <script src="../m10-diag-logger/m10-diag.js"></script>
+  <script src="../m06-audio-system/m06-audio.js"></script>
+  <script src="../../../deploy/js/three.min.js"></script>
+  <script src="../m02-fps-controller/m02-fps.js"></script>
+  <script src="../m03-cane-system/m03-cane.js"></script>
+  <script src="scene.js"></script>
+</body>
+</html>

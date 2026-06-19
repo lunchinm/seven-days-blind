@@ -1,0 +1,17 @@
+- generic [active]:
+  - generic [ref=e3]:
+    - generic [ref=e4]: 🦯
+    - heading "盲杖敲击交互场景" [level=2] [ref=e5]
+    - paragraph [ref=e6]: 左键 — 敲击盲杖（发出碰撞音效）
+    - paragraph [ref=e7]: WASD — 移动（播放脚步声）
+    - paragraph [ref=e8]: 鼠标 — 环顾四周
+    - paragraph [ref=e9]: Esc — 暂停
+    - paragraph [ref=e10]: 1/2/3 — 切换难度（控制光照）
+    - button "🖱 点击进入" [ref=e11] [cursor=pointer]
+  - generic: ＋
+  - generic:
+    - generic: 等待敲击…
+    - generic: 静止
+    - generic: 中等
+  - link "← 返回测试台" [ref=e12] [cursor=pointer]:
+    - /url: demo.html

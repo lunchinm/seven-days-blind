@@ -77,6 +77,13 @@ const server = http.createServer((req, res) => {
       '.css': 'text/css',
       '.json': 'application/json',
       '.glsl': 'text/plain',
+      '.mp3': 'audio/mpeg',
+      '.wav': 'audio/wav',
+      '.ogg': 'audio/ogg',
+      '.png': 'image/png',
+      '.jpg': 'image/jpeg',
+      '.gif': 'image/gif',
+      '.svg': 'image/svg+xml',
     }[ext] || 'text/plain';
     res.writeHead(200, { 'Content-Type': mime });
     res.end(content);

@@ -3,42 +3,276 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>M06 音频系统 - 独立调试</title>
-  <link rel="stylesheet" href="../../../deploy/css/main.css">
+  <title>M06 音效测试台 - v3.0</title>
   <style>
-    body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #0A0A0A; }
-    #panel { width: 400px; padding: 32px; background: rgba(10,10,10,0.9); border: 1px solid rgba(247,247,247,0.1); border-radius: 8px; text-align: center; }
-    #panel h3 { color: #4ECDC4; margin-bottom: 20px; }
-    .sfx-btn { display: inline-block; margin: 8px; padding: 10px 20px; border: 1px solid rgba(247,247,247,0.3); background: transparent; color: #F7F7F7; cursor: pointer; border-radius: 4px; transition: all 0.3s; }
-    .sfx-btn:hover { background: rgba(78,205,196,0.15); border-color: #4ECDC4; }
-    .slider-group { margin: 16px 0; text-align: left; }
-    .slider-group label { display: block; margin-bottom: 4px; color: #B0B0B0; font-size: 13px; }
-    .slider-group input { width: 100%; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #0A0A0A;
+      font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+      color: #F7F7F7;
+    }
+    #panel {
+      width: 500px;
+      padding: 32px;
+      background: rgba(10,10,10,0.95);
+      border: 1px solid rgba(247,247,247,0.1);
+      border-radius: 8px;
+    }
+    #panel h3 {
+      color: #4ECDC4;
+      margin-bottom: 4px;
+      font-size: 18px;
+      text-align: center;
+    }
+    #panel .desc {
+      color: #808080;
+      font-size: 11px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .section {
+      margin-bottom: 18px;
+    }
+    .section-title {
+      color: #B0B0B0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(247,247,247,0.08);
+    }
+
+    /* 材质按钮 */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sfx-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 10px 6px;
+      border: 1px solid rgba(247,247,247,0.2);
+      background: transparent;
+      color: #F7F7F7;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .sfx-btn:hover { background: rgba(78,205,196,0.12); border-color: #4ECDC4; }
+    .sfx-btn.active { background: rgba(78,205,196,0.2); border-color: #4ECDC4; }
+
+    /* cause 按钮 */
+    .cause-row {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .cause-btn {
+      flex: 1;
+      min-width: 55px;
+      padding: 7px 4px;
+      border: 1px solid rgba(247,247,247,0.15);
+      background: transparent;
+      color: #909090;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 11px;
+      transition: all 0.2s;
+    }
+    .cause-btn:hover { border-color: #4ECDC4; color: #B0B0B0; }
+    .cause-btn.active { background: rgba(78,205,196,0.15); border-color: #4ECDC4; color: #4ECDC4; }
+
+    /* 移动音效 */
+    .move-row {
+      display: flex;
+      gap: 6px;
+    }
+    .move-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid rgba(247,247,247,0.15);
+      background: transparent;
+      color: #B0B0B0;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .move-btn:hover { border-color: #4ECDC4; }
+    .move-btn.active { background: rgba(78,205,196,0.15); border-color: #4ECDC4; color: #4ECDC4; }
+    .move-btn.stop { color: #E06060; border-color: rgba(224,96,96,0.3); }
+    .move-btn.stop:hover { background: rgba(224,96,96,0.1); border-color: #E06060; }
+
+    /* 环境音 */
+    .ambient-row {
+      display: flex;
+      gap: 6px;
+    }
+    .ambient-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid rgba(247,247,247,0.15);
+      background: transparent;
+      color: #B0B0B0;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+      transition: all 0.2s;
+    }
+    .ambient-btn:hover { border-color: #4ECDC4; }
+    .ambient-btn.active { background: rgba(78,205,196,0.15); border-color: #4ECDC4; color: #4ECDC4; }
+    .ambient-btn.stop { color: #E06060; border-color: rgba(224,96,96,0.3); }
+    .ambient-btn.stop:hover { background: rgba(224,96,96,0.1); border-color: #E06060; }
+
+    /* 滑块 */
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+    }
+    .slider-group label {
+      width: 70px;
+      color: #808080;
+      font-size: 12px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .slider-group input[type=range] {
+      flex: 1;
+      accent-color: #4ECDC4;
+    }
+    .slider-group .val {
+      width: 36px;
+      color: #4ECDC4;
+      font-size: 11px;
+    }
+
+    /* 场景入口 */
+    .scene-link {
+      display: block;
+      margin-top: 16px;
+      padding: 10px;
+      border: 1px solid rgba(78,205,196,0.3);
+      border-radius: 4px;
+      background: rgba(78,205,196,0.05);
+      color: #4ECDC4;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .scene-link:hover { background: rgba(78,205,196,0.12); }
+
+    #status {
+      color: #606060;
+      font-size: 11px;
+      margin-top: 12px;
+      min-height: 16px;
+      text-align: center;
+    }
+    #status.warn { color: #E0A060; }
   </style>
 </head>
 <body>
   <div id="panel">
-    <h3>M06 音频系统调试</h3>
-    <p style="color:#B0B0B0; margin-bottom:16px;">点击按钮播放不同材质碰撞音效</p>
-    <div>
-      <button class="sfx-btn" data-material="wood">🪵 木质</button>
-      <button class="sfx-btn" data-material="metal">🔩 金属</button>
-      <button class="sfx-btn" data-material="wall">🧱 墙面</button>
-      <button class="sfx-btn" data-material="glass">🪟 玻璃</button>
-      <button class="sfx-btn" data-material="default">默认</button>
+    <h3>M06 音效测试台 v3.0</h3>
+    <p class="desc">纯 Web Audio API 程序化合成 · 零外部音频文件 · 7场景环境音</p>
+
+    <!-- 材质选择 -->
+    <div class="section">
+      <div class="section-title">碰撞材质</div>
+      <div class="btn-row">
+        <button class="sfx-btn active" data-material="wood">🪵 木质</button>
+        <button class="sfx-btn" data-material="metal">🔩 金属</button>
+        <button class="sfx-btn" data-material="wall">🧱 墙面</button>
+        <button class="sfx-btn" data-material="default">默认</button>
+      </div>
     </div>
-    <div class="slider-group">
-      <label>主音量</label>
-      <input type="range" id="master-vol" min="0" max="100" value="80">
+
+    <!-- 碰撞原因 -->
+    <div class="section">
+      <div class="section-title">碰撞原因</div>
+      <div class="cause-row">
+        <button class="cause-btn active" data-cause="thrust">🔨 前刺</button>
+        <button class="cause-btn" data-cause="poke">👆 敲击</button>
+        <button class="cause-btn" data-cause="contact">🤚 持续接触(摩擦)</button>
+        <button class="cause-btn" data-cause="extend">📏 伸长受阻</button>
+      </div>
     </div>
-    <div class="slider-group">
-      <label>音效音量</label>
-      <input type="range" id="sfx-vol" min="0" max="100" value="100">
+
+    <!-- 强度 -->
+    <div class="section">
+      <div class="section-title">碰撞强度</div>
+      <div class="slider-group">
+        <label>强度</label>
+        <input type="range" id="intensity" min="0" max="100" value="60">
+        <span class="val" id="intensity-val">0.60</span>
+      </div>
     </div>
+
+    <!-- 移动音效 -->
+    <div class="section">
+      <div class="section-title">移动音效 (外部音频文件)</div>
+      <div class="move-row">
+        <button class="move-btn" data-move="wood">🪵 木板</button>
+        <button class="move-btn stop" id="stop-move">⏹ 停止</button>
+      </div>
+    </div>
+
+    <!-- 环境音 -->
+    <div class="section">
+      <div class="section-title">环境音 (程序化合成 · 7场景)</div>
+      <div class="ambient-row" style="margin-bottom:6px">
+        <button class="ambient-btn" data-ambient="indoor">🏠 室内</button>
+        <button class="ambient-btn" data-ambient="outdoor">🌳 户外/公园</button>
+        <button class="ambient-btn" data-ambient="street">🛣️ 街道</button>
+        <button class="ambient-btn" data-ambient="subway">🚇 地铁</button>
+      </div>
+      <div class="ambient-row">
+        <button class="ambient-btn" data-ambient="rain">🌧️ 雨天</button>
+        <button class="ambient-btn" data-ambient="nightmarket">🏮 夜市</button>
+        <button class="ambient-btn" data-ambient="seaside">🌊 海边</button>
+        <button class="ambient-btn stop" id="stop-ambient">⏹ 停止</button>
+      </div>
+    </div>
+
+    <!-- 音量控制 -->
+    <div class="section">
+      <div class="section-title">音量控制</div>
+      <div class="slider-group">
+        <label>主音量</label>
+        <input type="range" id="master-vol" min="0" max="100" value="80">
+        <span class="val" id="master-vol-val">0.80</span>
+      </div>
+      <div class="slider-group">
+        <label>音效音量</label>
+        <input type="range" id="sfx-vol" min="0" max="100" value="100">
+        <span class="val" id="sfx-vol-val">1.00</span>
+      </div>
+      <div class="slider-group">
+        <label>环境音量</label>
+        <input type="range" id="ambient-vol" min="0" max="100" value="50">
+        <span class="val" id="ambient-vol-val">0.50</span>
+      </div>
+    </div>
+
+    <!-- 场景入口 -->
+    <a class="scene-link" href="scene.html">🎮 进入交互场景（盲杖敲击 + 人物移动）</a>
+
+    <!-- 状态 -->
+    <div id="status">点击材质按钮播放音效（首次点击初始化 AudioContext）</div>
   </div>
 
-  <script src="../../../deploy/js/module-registry.js"></script>
-  <script src="../../../deploy/js/m06-audio.js"></script>
+  <script src="m06-audio.js"></script>
   <script src="demo.js"></script>
 </body>
 </html>

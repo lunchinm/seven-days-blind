@@ -124,10 +124,20 @@ function getDaySlug(day) {
   return slugs[day - 1] || 'unknown';
 }
 
+// M07 ambientType → M06 playAmbient type 映射表
+const AMBIENT_TYPE_MAP = {
+  home: 'indoor',
+  hospital: 'hospital',
+  street: 'street',
+  subway: 'subway',
+  mall: 'mall',
+  community: 'outdoor',
+  quiet: 'indoor',
+};
+
 // ============ 游戏流程 ============
 async function startNewGame() {
   audio.init();
-  audio.playAmbient('indoor');
   currentDay = 1;
   isGameStarted = true;
   saveProgress({ day: 1, difficulty: difficulty.getLevel() });
@@ -143,7 +153,6 @@ async function continueGame() {
     difficulty.setLevel(progress.difficulty || Difficulty.MEDIUM);
   }
   audio.init();
-  audio.playAmbient('indoor');
   isGameStarted = true;
   ui.hideMenu();
   await loadDay(currentDay);
@@ -172,6 +181,11 @@ async function loadDay(day) {
   currentObjects = built.objects;
   currentColliders = built.colliders;
   currentTriggers = built.triggers;
+
+  // 切换环境音：M07 ambientType → M06 playAmbient type
+  const m07AmbientType = built.ambientType;
+  const m06AmbientType = AMBIENT_TYPE_MAP[m07AmbientType] || 'indoor';
+  audio.playAmbient(m06AmbientType);
 
   currentObjects.forEach(obj => scene.add(obj));
   fps.addColliders(currentColliders);

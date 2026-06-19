@@ -1,0 +1,489 @@
+[1] [INFO ] m04-init                 | t=279.5ms | version=v3.0 | maxRipples=30 | maxRadius=1.50 | ringWidth=0.06 | sustainedInterval=0.15 | maxLights=8
+[2] [INFO ] m04-shaders              | t=279.5ms | status=loaded | version=v3.0
+[3] [medium] m05-init                 | t=279.5ms | 
+[4] [INFO ] m05-object-visibility    | t=279.9ms | totalObjects=17 | objectsVisible=true | objectOpacity=0.0000 | sampleName=wall_object | sampleVisible=true | sampleOpacity=0.0000 | sampleTransparent=true | sampleColor=665544 | sampleType=MeshStandardMaterial
+[5] [INFO ] m05-scene-apply          | t=280.0ms | ambientIntensity=0 | directionalIntensity=0 | fogDensity=0.0800 | objectOpacity=0 | objectsVisible=true
+[6] [INFO ] m05-demo-init            | t=280.0ms | pitchIndicatorInDOM=true | pitchDotInDOM=true | sceneObjectsCount=17 | sceneBg=000000 | fogDensity=0.0800
+[7] [INFO ] m03-contact-start        | t=281.4ms | force=1 | penMm=1320 | obj=floor | tOnCane=0
+[8] [INFO ] m03-collision            | t=281.5ms | obj=floor | material=floor | distance=1.32 | cause=contact | point=(0.15,1.25,0.00)
+[9] [INFO ] m05-cane-hit             | t=281.6ms | objName=floor | matType=floor | dist=1.32 | cause=contact
+[10] [INFO ] m04-trigger              | t=281.9ms | intensity=0.5000 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=1 | px=0.150 | py=1.250 | pz=0.000 | nx=0.000 | ny=0.000 | nz=1.000 | fwx=0.000 | fwy=0.000 | fwz=1.000 | upx=0.000 | upy=1.000 | upz=0.000
+[11] [INFO ] m04-light-attach         | t=282.0ms | px=0.15 | py=1.25 | pz=0.00 | poolRemaining=0
+[12] [INFO ] m03-warn                 | t=282.2ms | frame=1 | type=deep-penetration | penMm=1320 | obj=floor | tOnCane=0 | effectiveLength=1.2
+[13] [INFO ] m04-trigger              | t=282.4ms | intensity=1.0000 | isSustained=NO | lifetime=1.50 | maxRadius=1.50 | brightness=1.00 | ringCount=2 | activeCount=2 | px=0.150 | py=1.250 | pz=0.000 | nx=0.000 | ny=0.000 | nz=1.000 | fwx=0.000 | fwy=0.000 | fwz=1.000 | upx=0.000 | upy=1.000 | upz=0.000
+[14] [INFO ] m04-light-attach         | t=282.4ms | px=0.15 | py=1.25 | pz=0.00 | poolRemaining=0
+[15] [INFO ] m04-contact-start        | t=282.4ms | intensity=1.0000 | px=0.150 | py=1.250 | pz=0.000 | nx=0.000 | ny=0.000 | nz=1.000
+[16] [INFO ] m05-demo-ready           | t=305.0ms | message=难度系统调试已启动 | controls=WASD 移动 · 左键敲击 · 1/2/3 切换难度 | verify=任何难度下盲杖始终可见
+[17] [INFO ] m04-light-active         | t=334.4ms | intensity=1.88 | distance=0.11 | px=0.15 | py=1.25 | pz=0.15
+[18] [INFO ] m03-contact-end          | t=351.0ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0375
+[19] [INFO ] m04-contact-end          | t=351.1ms | activeRipples=2
+[20] [INFO ] m04-light-active         | t=351.1ms | intensity=1.72 | distance=0.17 | px=0.15 | py=1.25 | pz=0.15
+[21] [INFO ] m04-light-active         | t=351.1ms | intensity=2.47 | distance=0.15 | px=0.15 | py=1.25 | pz=0.15
+[22] [INFO ] m04-light-active         | t=367.6ms | intensity=2.13 | distance=0.21 | px=0.15 | py=1.25 | pz=0.15
+[23] [INFO ] m04-light-active         | t=367.6ms | intensity=3.00 | distance=0.18 | px=0.15 | py=1.25 | pz=0.15
+[24] [INFO ] m04-light-active         | t=384.3ms | intensity=2.55 | distance=0.25 | px=0.15 | py=1.25 | pz=0.15
+[25] [INFO ] m04-light-active         | t=384.3ms | intensity=3.00 | distance=0.22 | px=0.15 | py=1.25 | pz=0.15
+[26] [INFO ] m04-light-active         | t=400.9ms | intensity=2.96 | distance=0.30 | px=0.15 | py=1.25 | pz=0.15
+[27] [INFO ] m04-light-active         | t=400.9ms | intensity=3.00 | distance=0.26 | px=0.15 | py=1.25 | pz=0.15
+[28] [INFO ] m04-light-active         | t=417.6ms | intensity=3.00 | distance=0.34 | px=0.15 | py=1.25 | pz=0.15
+[29] [INFO ] m04-light-active         | t=417.6ms | intensity=3.00 | distance=0.29 | px=0.15 | py=1.25 | pz=0.15
+[30] [INFO ] m04-light-active         | t=434.5ms | intensity=3.00 | distance=0.38 | px=0.15 | py=1.25 | pz=0.15
+[31] [INFO ] m04-light-active         | t=434.5ms | intensity=3.00 | distance=0.33 | px=0.15 | py=1.25 | pz=0.15
+[32] [INFO ] m04-light-active         | t=450.8ms | intensity=3.00 | distance=0.42 | px=0.15 | py=1.25 | pz=0.15
+[33] [INFO ] m04-light-active         | t=450.8ms | intensity=3.00 | distance=0.36 | px=0.15 | py=1.25 | pz=0.15
+[34] [INFO ] m04-light-active         | t=467.5ms | intensity=3.00 | distance=0.46 | px=0.15 | py=1.25 | pz=0.15
+[35] [INFO ] m04-light-active         | t=467.5ms | intensity=3.00 | distance=0.40 | px=0.15 | py=1.25 | pz=0.15
+[36] [INFO ] m04-light-active         | t=484.3ms | intensity=3.00 | distance=0.50 | px=0.15 | py=1.25 | pz=0.15
+[37] [INFO ] m04-light-active         | t=484.3ms | intensity=3.00 | distance=0.43 | px=0.15 | py=1.25 | pz=0.15
+[38] [INFO ] m04-light-active         | t=500.9ms | intensity=3.00 | distance=0.55 | px=0.15 | py=1.25 | pz=0.15
+[39] [INFO ] m04-light-active         | t=500.9ms | intensity=3.00 | distance=0.47 | px=0.15 | py=1.25 | pz=0.15
+[40] [INFO ] m04-light-active         | t=517.5ms | intensity=3.00 | distance=0.59 | px=0.15 | py=1.25 | pz=0.15
+[41] [INFO ] m04-light-active         | t=517.5ms | intensity=3.00 | distance=0.50 | px=0.15 | py=1.25 | pz=0.15
+[42] [INFO ] m04-light-active         | t=534.2ms | intensity=3.00 | distance=0.63 | px=0.15 | py=1.25 | pz=0.15
+[43] [INFO ] m04-light-active         | t=534.2ms | intensity=3.00 | distance=0.54 | px=0.15 | py=1.25 | pz=0.15
+[44] [INFO ] m04-light-active         | t=550.8ms | intensity=3.00 | distance=0.67 | px=0.15 | py=1.25 | pz=0.15
+[45] [INFO ] m04-light-active         | t=550.8ms | intensity=3.00 | distance=0.58 | px=0.15 | py=1.25 | pz=0.15
+[46] [INFO ] m04-light-active         | t=567.4ms | intensity=3.00 | distance=0.71 | px=0.15 | py=1.25 | pz=0.15
+[47] [INFO ] m04-light-active         | t=567.4ms | intensity=3.00 | distance=0.61 | px=0.15 | py=1.25 | pz=0.15
+[48] [INFO ] m04-light-active         | t=584.4ms | intensity=3.00 | distance=0.76 | px=0.15 | py=1.25 | pz=0.15
+[49] [INFO ] m04-light-active         | t=584.4ms | intensity=3.00 | distance=0.65 | px=0.15 | py=1.25 | pz=0.15
+[50] [INFO ] m04-light-active         | t=600.7ms | intensity=3.00 | distance=0.80 | px=0.15 | py=1.25 | pz=0.15
+[51] [INFO ] m04-light-active         | t=600.7ms | intensity=3.00 | distance=0.68 | px=0.15 | py=1.25 | pz=0.15
+[52] [INFO ] m04-light-active         | t=617.6ms | intensity=3.00 | distance=0.84 | px=0.15 | py=1.25 | pz=0.15
+[53] [INFO ] m04-light-active         | t=617.6ms | intensity=3.00 | distance=0.72 | px=0.15 | py=1.25 | pz=0.15
+[54] [INFO ] m04-light-active         | t=634.3ms | intensity=3.00 | distance=0.88 | px=0.15 | py=1.25 | pz=0.15
+[55] [INFO ] m04-light-active         | t=634.3ms | intensity=3.00 | distance=0.76 | px=0.15 | py=1.25 | pz=0.15
+[56] [INFO ] m04-light-active         | t=650.7ms | intensity=3.00 | distance=0.92 | px=0.15 | py=1.25 | pz=0.15
+[57] [INFO ] m04-light-active         | t=650.7ms | intensity=3.00 | distance=0.79 | px=0.15 | py=1.25 | pz=0.15
+[58] [INFO ] m04-light-active         | t=667.7ms | intensity=3.00 | distance=0.96 | px=0.15 | py=1.25 | pz=0.15
+[59] [INFO ] m04-light-active         | t=667.7ms | intensity=3.00 | distance=0.83 | px=0.15 | py=1.25 | pz=0.15
+[60] [INFO ] m04-light-active         | t=684.1ms | intensity=3.00 | distance=1.00 | px=0.15 | py=1.25 | pz=0.15
+[61] [INFO ] m04-light-active         | t=684.1ms | intensity=3.00 | distance=0.86 | px=0.15 | py=1.25 | pz=0.15
+[62] [INFO ] m04-light-active         | t=700.8ms | intensity=3.00 | distance=1.05 | px=0.15 | py=1.25 | pz=0.15
+[63] [INFO ] m04-light-active         | t=700.8ms | intensity=3.00 | distance=0.90 | px=0.15 | py=1.25 | pz=0.15
+[64] [INFO ] m04-light-active         | t=717.4ms | intensity=3.00 | distance=1.09 | px=0.15 | py=1.25 | pz=0.15
+[65] [INFO ] m04-light-active         | t=717.4ms | intensity=3.00 | distance=0.93 | px=0.15 | py=1.25 | pz=0.15
+[66] [INFO ] m04-light-active         | t=734.0ms | intensity=3.00 | distance=1.13 | px=0.15 | py=1.25 | pz=0.15
+[67] [INFO ] m04-light-active         | t=734.0ms | intensity=3.00 | distance=0.97 | px=0.15 | py=1.25 | pz=0.15
+[68] [INFO ] m04-light-active         | t=756.3ms | intensity=3.00 | distance=1.18 | px=0.15 | py=1.25 | pz=0.15
+[69] [INFO ] m04-light-active         | t=756.3ms | intensity=3.00 | distance=1.02 | px=0.15 | py=1.25 | pz=0.15
+[70] [INFO ] m04-light-active         | t=768.4ms | intensity=3.00 | distance=1.21 | px=0.15 | py=1.25 | pz=0.15
+[71] [INFO ] m04-light-active         | t=768.4ms | intensity=3.00 | distance=1.04 | px=0.15 | py=1.25 | pz=0.15
+[72] [INFO ] m04-light-active         | t=784.3ms | intensity=3.00 | distance=1.25 | px=0.15 | py=1.25 | pz=0.15
+[73] [INFO ] m04-light-active         | t=784.3ms | intensity=3.00 | distance=1.08 | px=0.15 | py=1.25 | pz=0.15
+[74] [INFO ] m04-light-active         | t=801.0ms | intensity=3.00 | distance=1.30 | px=0.15 | py=1.25 | pz=0.15
+[75] [INFO ] m04-light-active         | t=801.0ms | intensity=3.00 | distance=1.11 | px=0.15 | py=1.25 | pz=0.15
+[76] [INFO ] m04-light-active         | t=818.0ms | intensity=3.00 | distance=1.34 | px=0.15 | py=1.25 | pz=0.15
+[77] [INFO ] m04-light-active         | t=818.0ms | intensity=3.00 | distance=1.15 | px=0.15 | py=1.25 | pz=0.15
+[78] [INFO ] m04-light-active         | t=834.2ms | intensity=3.00 | distance=1.38 | px=0.15 | py=1.25 | pz=0.15
+[79] [INFO ] m04-light-active         | t=834.2ms | intensity=3.00 | distance=1.18 | px=0.15 | py=1.25 | pz=0.15
+[80] [INFO ] m04-light-active         | t=850.9ms | intensity=3.00 | distance=1.42 | px=0.15 | py=1.25 | pz=0.15
+[81] [INFO ] m04-light-active         | t=850.9ms | intensity=3.00 | distance=1.22 | px=0.15 | py=1.25 | pz=0.15
+[82] [INFO ] m04-light-active         | t=867.6ms | intensity=3.00 | distance=1.46 | px=0.15 | py=1.25 | pz=0.15
+[83] [INFO ] m04-light-active         | t=867.6ms | intensity=2.95 | distance=1.26 | px=0.15 | py=1.25 | pz=0.15
+[84] [INFO ] m04-light-active         | t=884.3ms | intensity=3.00 | distance=1.50 | px=0.15 | py=1.25 | pz=0.15
+[85] [INFO ] m04-light-active         | t=884.3ms | intensity=2.84 | distance=1.29 | px=0.15 | py=1.25 | pz=0.15
+[86] [INFO ] m04-light-active         | t=900.8ms | intensity=3.00 | distance=1.55 | px=0.15 | py=1.25 | pz=0.15
+[87] [INFO ] m04-light-active         | t=900.8ms | intensity=2.74 | distance=1.33 | px=0.15 | py=1.25 | pz=0.15
+[88] [INFO ] m04-light-active         | t=917.6ms | intensity=3.00 | distance=1.59 | px=0.15 | py=1.25 | pz=0.15
+[89] [INFO ] m04-light-active         | t=917.6ms | intensity=2.63 | distance=1.36 | px=0.15 | py=1.25 | pz=0.15
+[90] [INFO ] m04-light-active         | t=934.2ms | intensity=3.00 | distance=1.63 | px=0.15 | py=1.25 | pz=0.15
+[91] [INFO ] m04-light-active         | t=934.2ms | intensity=2.53 | distance=1.40 | px=0.15 | py=1.25 | pz=0.15
+[92] [INFO ] m04-light-active         | t=950.8ms | intensity=3.00 | distance=1.67 | px=0.15 | py=1.25 | pz=0.15
+[93] [INFO ] m04-light-active         | t=950.8ms | intensity=2.42 | distance=1.43 | px=0.15 | py=1.25 | pz=0.15
+[94] [INFO ] m04-light-active         | t=967.7ms | intensity=3.00 | distance=1.71 | px=0.15 | py=1.25 | pz=0.15
+[95] [INFO ] m04-light-active         | t=967.7ms | intensity=2.31 | distance=1.47 | px=0.15 | py=1.25 | pz=0.15
+[96] [INFO ] m04-light-active         | t=984.0ms | intensity=3.00 | distance=1.75 | px=0.15 | py=1.25 | pz=0.15
+[97] [INFO ] m04-light-active         | t=984.0ms | intensity=2.21 | distance=1.50 | px=0.15 | py=1.25 | pz=0.15
+[98] [INFO ] m04-light-active         | t=1000.8ms | intensity=3.00 | distance=1.80 | px=0.15 | py=1.25 | pz=0.15
+[99] [INFO ] m04-light-active         | t=1000.8ms | intensity=2.10 | distance=1.54 | px=0.15 | py=1.25 | pz=0.15
+[100] [INFO ] m04-light-active         | t=1017.5ms | intensity=3.00 | distance=1.84 | px=0.15 | py=1.25 | pz=0.15
+[101] [INFO ] m04-light-active         | t=1017.5ms | intensity=2.00 | distance=1.58 | px=0.15 | py=1.25 | pz=0.15
+[102] [INFO ] m04-light-active         | t=1034.0ms | intensity=3.00 | distance=1.88 | px=0.15 | py=1.25 | pz=0.15
+[103] [INFO ] m04-light-active         | t=1034.0ms | intensity=1.89 | distance=1.61 | px=0.15 | py=1.25 | pz=0.15
+[104] [INFO ] m04-light-active         | t=1050.8ms | intensity=3.00 | distance=1.92 | px=0.15 | py=1.25 | pz=0.15
+[105] [INFO ] m04-light-active         | t=1050.8ms | intensity=1.78 | distance=1.65 | px=0.15 | py=1.25 | pz=0.15
+[106] [INFO ] m04-light-active         | t=1067.5ms | intensity=3.00 | distance=1.96 | px=0.15 | py=1.25 | pz=0.15
+[107] [INFO ] m04-light-active         | t=1067.5ms | intensity=1.68 | distance=1.68 | px=0.15 | py=1.25 | pz=0.15
+[108] [INFO ] m04-light-active         | t=1084.6ms | intensity=3.00 | distance=2.01 | px=0.15 | py=1.25 | pz=0.15
+[109] [INFO ] m04-light-active         | t=1084.6ms | intensity=1.57 | distance=1.72 | px=0.15 | py=1.25 | pz=0.15
+[110] [INFO ] m04-light-active         | t=1101.0ms | intensity=3.00 | distance=2.05 | px=0.15 | py=1.25 | pz=0.15
+[111] [INFO ] m04-light-active         | t=1117.5ms | intensity=2.96 | distance=2.09 | px=0.15 | py=1.25 | pz=0.15
+[112] [INFO ] m04-light-active         | t=1134.3ms | intensity=2.88 | distance=2.13 | px=0.15 | py=1.25 | pz=0.15
+[113] [INFO ] m04-light-active         | t=1150.9ms | intensity=2.81 | distance=2.17 | px=0.15 | py=1.25 | pz=0.15
+[114] [INFO ] m04-light-active         | t=1167.4ms | intensity=2.73 | distance=2.21 | px=0.15 | py=1.25 | pz=0.15
+[115] [INFO ] m04-light-active         | t=1184.1ms | intensity=2.66 | distance=2.25 | px=0.15 | py=1.25 | pz=0.15
+[116] [INFO ] m04-light-active         | t=1200.7ms | intensity=2.59 | distance=2.30 | px=0.15 | py=1.25 | pz=0.15
+[117] [INFO ] m04-light-active         | t=1217.5ms | intensity=2.51 | distance=2.34 | px=0.15 | py=1.25 | pz=0.15
+[118] [INFO ] m04-light-active         | t=1234.2ms | intensity=2.44 | distance=2.38 | px=0.15 | py=1.25 | pz=0.15
+[119] [INFO ] m03-physics              | t=1250.7ms | frame=60 | tag=idle | dt=16.4 | springAngleDeg=0 | angularVel=0.0136 | cur2lookDeg=0 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0 | hysteresis=59
+[120] [INFO ] m03-timeline             | t=1250.7ms | frame=60 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(-0.0080,0.0319,-0.9995) | lookDir=(-0.0080,0.0320,-0.9995) | handPos=(-1.36,1.35,-1.30) | cur2lookDeg=0 | contactForce=0 | hasCollision=false | contactHysteresis=59 | angularVel=0.0136 | isInContact=false | nColliders=17
+[121] [INFO ] m04-light-active         | t=1250.7ms | intensity=2.36 | distance=2.42 | px=0.15 | py=1.25 | pz=0.15
+[122] [INFO ] m04-light-active         | t=1267.6ms | intensity=2.29 | distance=2.46 | px=0.15 | py=1.25 | pz=0.15
+[123] [INFO ] m04-light-active         | t=1284.1ms | intensity=2.22 | distance=2.50 | px=0.15 | py=1.25 | pz=0.15
+[124] [INFO ] m04-light-active         | t=1300.8ms | intensity=2.14 | distance=2.55 | px=0.15 | py=1.25 | pz=0.15
+[125] [INFO ] m04-light-active         | t=1317.4ms | intensity=2.07 | distance=2.59 | px=0.15 | py=1.25 | pz=0.15
+[126] [INFO ] m04-light-active         | t=1334.1ms | intensity=1.99 | distance=2.63 | px=0.15 | py=1.25 | pz=0.15
+[127] [INFO ] m04-update-done          | t=1334.1ms | totalAge=1.0522 | lifetime=1.05 | intensity=0.50 | isSustained=NO | maxRadius=0.90 | ringCount=1
+[128] [INFO ] m04-light-active         | t=1350.7ms | intensity=1.92 | distance=2.67 | px=0.15 | py=1.25 | pz=0.15
+[129] [INFO ] m04-light-active         | t=1367.6ms | intensity=1.84 | distance=2.71 | px=0.15 | py=1.25 | pz=0.15
+[130] [INFO ] m04-light-active         | t=1384.2ms | intensity=1.77 | distance=2.75 | px=0.15 | py=1.25 | pz=0.15
+[131] [INFO ] m04-light-active         | t=1400.8ms | intensity=1.70 | distance=2.80 | px=0.15 | py=1.25 | pz=0.15
+[132] [INFO ] m04-light-active         | t=1417.4ms | intensity=1.62 | distance=2.84 | px=0.15 | py=1.25 | pz=0.15
+[133] [INFO ] m04-light-active         | t=1434.0ms | intensity=1.55 | distance=2.88 | px=0.15 | py=1.25 | pz=0.15
+[134] [INFO ] m04-update-done          | t=1789.7ms | totalAge=1.5073 | lifetime=1.50 | intensity=1.00 | isSustained=NO | maxRadius=1.50 | ringCount=2
+[135] [INFO ] m03-contact-start        | t=2140.2ms | force=0.5062 | penMm=7.6 | obj=wood_object | tOnCane=0.988
+[136] [INFO ] m03-collision            | t=2140.2ms | obj=wood_object | material=wood | distance=0.008 | cause=contact | point=(-2.38,0.73,-3.42)
+[137] [INFO ] m05-cane-hit             | t=2140.2ms | objName=wood_object | matType=wood | dist=0.01 | cause=contact
+[138] [INFO ] m04-trigger              | t=2140.2ms | intensity=0.5000 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=1 | px=-2.377 | py=0.730 | pz=-3.421 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[139] [INFO ] m04-light-attach         | t=2140.2ms | px=-2.38 | py=0.73 | pz=-3.42 | poolRemaining=1
+[140] [INFO ] m04-trigger              | t=2140.4ms | intensity=0.5062 | isSustained=NO | lifetime=1.06 | maxRadius=0.91 | brightness=0.65 | ringCount=1 | activeCount=2 | px=-2.377 | py=0.730 | pz=-3.421 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[141] [INFO ] m04-light-attach         | t=2140.4ms | px=-2.38 | py=0.73 | pz=-3.42 | poolRemaining=0
+[142] [INFO ] m04-contact-start        | t=2140.4ms | intensity=0.5062 | px=-2.377 | py=0.730 | pz=-3.421 | nx=0.000 | ny=1.000 | nz=0.000
+[143] [INFO ] m03-contact              | t=2173.3ms | frame=115 | dt=16.9 | contactForce=0.9924 | penetration=0.0149 | penMm=14.9 | tOnCane=0.977 | obj=wood_object | hysteresis=0
+[144] [INFO ] m04-light-active         | t=2190.2ms | intensity=1.77 | distance=0.11 | px=-2.38 | py=0.88 | pz=-3.42
+[145] [INFO ] m04-light-active         | t=2190.2ms | intensity=1.79 | distance=0.11 | px=-2.38 | py=0.88 | pz=-3.42
+[146] [INFO ] m04-light-active         | t=2206.2ms | intensity=2.34 | distance=0.14 | px=-2.38 | py=0.88 | pz=-3.42
+[147] [INFO ] m04-light-active         | t=2206.2ms | intensity=2.36 | distance=0.14 | px=-2.38 | py=0.88 | pz=-3.42
+[148] [INFO ] m04-light-active         | t=2223.5ms | intensity=2.96 | distance=0.18 | px=-2.38 | py=0.88 | pz=-3.42
+[149] [INFO ] m04-light-active         | t=2223.5ms | intensity=2.97 | distance=0.18 | px=-2.38 | py=0.88 | pz=-3.42
+[150] [INFO ] m04-light-active         | t=2239.9ms | intensity=3.00 | distance=0.21 | px=-2.38 | py=0.88 | pz=-3.42
+[151] [INFO ] m04-light-active         | t=2239.9ms | intensity=3.00 | distance=0.21 | px=-2.38 | py=0.88 | pz=-3.42
+[152] [INFO ] m03-contact              | t=2250.7ms | frame=120 | dt=10.7 | contactForce=0.7419 | penetration=0.0111 | penMm=11.1 | tOnCane=0.983 | obj=wood_object | hysteresis=0
+[153] [INFO ] m03-physics              | t=2250.7ms | frame=120 | tag=collision | dt=10.7 | springAngleDeg=24.31 | angularVel=1.1145 | penMm=11.1 | tOnCane=0.983 | contactForce=0.7419 | cur2lookDeg=24.23 | effectiveLength=2.1 | baseLength=2.1 | obj=wood_object
+[154] [INFO ] m03-timeline             | t=2250.7ms | frame=120 | tag=snapshot | effLen=2.1 | baseLen=2.1 | curDir=(-0.2221,-0.2948,-0.9294) | lookDir=(-0.2799,-0.6473,-0.7090) | handPos=(-1.97,1.37,-1.44) | cur2lookDeg=24.23 | contactForce=0.7419 | hasCollision=true | contactHysteresis=0 | angularVel=1.1145 | isInContact=true | nColliders=17
+[155] [INFO ] m04-light-active         | t=2250.7ms | intensity=3.00 | distance=0.24 | px=-2.38 | py=0.88 | pz=-3.42
+[156] [INFO ] m04-light-active         | t=2250.7ms | intensity=3.00 | distance=0.24 | px=-2.38 | py=0.88 | pz=-3.42
+[157] [INFO ] m04-light-active         | t=2267.3ms | intensity=3.00 | distance=0.27 | px=-2.38 | py=0.88 | pz=-3.42
+[158] [INFO ] m04-light-active         | t=2267.3ms | intensity=3.00 | distance=0.27 | px=-2.38 | py=0.88 | pz=-3.42
+[159] [INFO ] m04-light-active         | t=2284.0ms | intensity=3.00 | distance=0.31 | px=-2.38 | py=0.88 | pz=-3.42
+[160] [INFO ] m04-light-active         | t=2284.0ms | intensity=3.00 | distance=0.31 | px=-2.38 | py=0.88 | pz=-3.42
+[161] [INFO ] m04-trigger              | t=2300.8ms | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=3 | px=-2.447 | py=0.730 | pz=-3.309 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[162] [INFO ] m04-light-attach         | t=2300.8ms | px=-2.45 | py=0.73 | pz=-3.31 | poolRemaining=0
+[163] [INFO ] m04-contact-sustained    | t=2300.8ms | intensity=1.0000 | dt=0.0167 | activeRipples=3 | nx=0.000 | ny=1.000 | nz=0.000
+[164] [INFO ] m04-light-active         | t=2300.8ms | intensity=3.00 | distance=0.34 | px=-2.38 | py=0.88 | pz=-3.42
+[165] [INFO ] m04-light-active         | t=2300.8ms | intensity=3.00 | distance=0.34 | px=-2.38 | py=0.88 | pz=-3.42
+[166] [INFO ] m04-light-active         | t=2317.5ms | intensity=3.00 | distance=0.38 | px=-2.38 | py=0.88 | pz=-3.42
+[167] [INFO ] m04-light-active         | t=2317.5ms | intensity=3.00 | distance=0.38 | px=-2.38 | py=0.88 | pz=-3.42
+[168] [INFO ] m03-contact              | t=2334.0ms | frame=125 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.97 | obj=wood_object | hysteresis=0
+[169] [INFO ] m04-light-active         | t=2334.0ms | intensity=2.07 | distance=0.06 | px=-2.45 | py=0.88 | pz=-3.31
+[170] [INFO ] m04-light-active         | t=2334.0ms | intensity=3.00 | distance=0.42 | px=-2.38 | py=0.88 | pz=-3.42
+[171] [INFO ] m04-light-active         | t=2334.0ms | intensity=3.00 | distance=0.42 | px=-2.38 | py=0.88 | pz=-3.42
+[172] [INFO ] m04-light-active         | t=2350.8ms | intensity=3.00 | distance=0.08 | px=-2.45 | py=0.88 | pz=-3.31
+[173] [INFO ] m04-light-active         | t=2350.8ms | intensity=3.00 | distance=0.45 | px=-2.38 | py=0.88 | pz=-3.42
+[174] [INFO ] m04-light-active         | t=2350.8ms | intensity=3.00 | distance=0.45 | px=-2.38 | py=0.88 | pz=-3.42
+[175] [INFO ] m04-light-active         | t=2367.4ms | intensity=3.00 | distance=0.11 | px=-2.45 | py=0.88 | pz=-3.31
+[176] [INFO ] m04-light-active         | t=2367.4ms | intensity=3.00 | distance=0.49 | px=-2.38 | py=0.88 | pz=-3.42
+[177] [INFO ] m04-light-active         | t=2367.4ms | intensity=3.00 | distance=0.49 | px=-2.38 | py=0.88 | pz=-3.42
+[178] [INFO ] m04-light-active         | t=2384.2ms | intensity=3.00 | distance=0.14 | px=-2.45 | py=0.88 | pz=-3.31
+[179] [INFO ] m04-light-active         | t=2384.2ms | intensity=3.00 | distance=0.52 | px=-2.38 | py=0.88 | pz=-3.42
+[180] [INFO ] m04-light-active         | t=2384.2ms | intensity=3.00 | distance=0.52 | px=-2.38 | py=0.88 | pz=-3.42
+[181] [INFO ] m03-collision            | t=2400.7ms | obj=wood_object | material=wood | distance=0.02 | cause=contact | point=(-2.48,0.72,-3.25)
+[182] [INFO ] m05-cane-hit             | t=2400.7ms | objName=wood_object | matType=wood | dist=0.02 | cause=contact
+[183] [INFO ] m04-trigger              | t=2400.8ms | intensity=0.5000 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=4 | px=-2.480 | py=0.723 | pz=-3.251 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[184] [INFO ] m04-light-attach         | t=2400.8ms | px=-2.48 | py=0.72 | pz=-3.25 | poolRemaining=0
+[185] [INFO ] m04-light-active         | t=2400.8ms | intensity=3.00 | distance=0.17 | px=-2.45 | py=0.88 | pz=-3.31
+[186] [INFO ] m04-light-active         | t=2400.8ms | intensity=3.00 | distance=0.56 | px=-2.38 | py=0.88 | pz=-3.42
+[187] [INFO ] m04-light-active         | t=2400.8ms | intensity=3.00 | distance=0.56 | px=-2.38 | py=0.88 | pz=-3.42
+[188] [INFO ] m03-contact              | t=2417.4ms | frame=130 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.957 | obj=wood_object | hysteresis=0
+[189] [INFO ] m04-light-active         | t=2417.4ms | intensity=3.00 | distance=0.19 | px=-2.45 | py=0.88 | pz=-3.31
+[190] [INFO ] m04-light-active         | t=2417.4ms | intensity=3.00 | distance=0.60 | px=-2.38 | py=0.88 | pz=-3.42
+[191] [INFO ] m04-light-active         | t=2417.4ms | intensity=3.00 | distance=0.59 | px=-2.38 | py=0.88 | pz=-3.42
+[192] [INFO ] m04-light-active         | t=2434.0ms | intensity=3.00 | distance=0.22 | px=-2.45 | py=0.88 | pz=-3.31
+[193] [INFO ] m04-light-active         | t=2434.0ms | intensity=3.00 | distance=0.63 | px=-2.38 | py=0.88 | pz=-3.42
+[194] [INFO ] m04-light-active         | t=2434.0ms | intensity=3.00 | distance=0.63 | px=-2.38 | py=0.88 | pz=-3.42
+[195] [INFO ] m04-trigger              | t=2450.7ms | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=5 | px=-2.491 | py=0.713 | pz=-3.210 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[196] [INFO ] m04-light-attach         | t=2450.9ms | px=-2.49 | py=0.71 | pz=-3.21 | poolRemaining=0
+[197] [INFO ] m04-contact-sustained    | t=2450.9ms | intensity=1.0000 | dt=0.0167 | activeRipples=5 | nx=0.000 | ny=1.000 | nz=0.000
+[198] [INFO ] m04-light-active         | t=2450.9ms | intensity=1.79 | distance=0.11 | px=-2.48 | py=0.87 | pz=-3.25
+[199] [INFO ] m04-light-active         | t=2450.9ms | intensity=3.00 | distance=0.25 | px=-2.45 | py=0.88 | pz=-3.31
+[200] [INFO ] m04-light-active         | t=2450.9ms | intensity=3.00 | distance=0.67 | px=-2.38 | py=0.88 | pz=-3.42
+[201] [INFO ] m04-light-active         | t=2450.9ms | intensity=3.00 | distance=0.67 | px=-2.38 | py=0.88 | pz=-3.42
+[202] [INFO ] m04-light-active         | t=2467.5ms | intensity=2.39 | distance=0.14 | px=-2.48 | py=0.87 | pz=-3.25
+[203] [INFO ] m04-light-active         | t=2467.5ms | intensity=3.00 | distance=0.28 | px=-2.45 | py=0.88 | pz=-3.31
+[204] [INFO ] m04-light-active         | t=2467.5ms | intensity=3.00 | distance=0.70 | px=-2.38 | py=0.88 | pz=-3.42
+[205] [INFO ] m04-light-active         | t=2467.5ms | intensity=3.00 | distance=0.70 | px=-2.38 | py=0.88 | pz=-3.42
+[206] [INFO ] m04-light-active         | t=2484.1ms | intensity=2.09 | distance=0.06 | px=-2.49 | py=0.86 | pz=-3.21
+[207] [INFO ] m04-light-active         | t=2484.1ms | intensity=2.98 | distance=0.18 | px=-2.48 | py=0.87 | pz=-3.25
+[208] [INFO ] m04-light-active         | t=2484.1ms | intensity=3.00 | distance=0.31 | px=-2.45 | py=0.88 | pz=-3.31
+[209] [INFO ] m04-light-active         | t=2484.1ms | intensity=3.00 | distance=0.74 | px=-2.38 | py=0.88 | pz=-3.42
+[210] [INFO ] m04-light-active         | t=2484.1ms | intensity=3.00 | distance=0.74 | px=-2.38 | py=0.88 | pz=-3.42
+[211] [INFO ] m03-contact              | t=2500.8ms | frame=135 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.933 | obj=wood_object | hysteresis=0
+[212] [INFO ] m04-light-active         | t=2500.8ms | intensity=3.00 | distance=0.08 | px=-2.49 | py=0.86 | pz=-3.21
+[213] [INFO ] m04-light-active         | t=2500.8ms | intensity=3.00 | distance=0.21 | px=-2.48 | py=0.87 | pz=-3.25
+[214] [INFO ] m04-light-active         | t=2500.8ms | intensity=3.00 | distance=0.33 | px=-2.45 | py=0.88 | pz=-3.31
+[215] [INFO ] m04-light-active         | t=2500.8ms | intensity=3.00 | distance=0.77 | px=-2.38 | py=0.88 | pz=-3.42
+[216] [INFO ] m04-light-active         | t=2500.8ms | intensity=3.00 | distance=0.77 | px=-2.38 | py=0.88 | pz=-3.42
+[217] [INFO ] m04-light-active         | t=2517.8ms | intensity=3.00 | distance=0.11 | px=-2.49 | py=0.86 | pz=-3.21
+[218] [INFO ] m04-light-active         | t=2517.8ms | intensity=3.00 | distance=0.25 | px=-2.48 | py=0.87 | pz=-3.25
+[219] [INFO ] m04-light-active         | t=2517.8ms | intensity=3.00 | distance=0.36 | px=-2.45 | py=0.88 | pz=-3.31
+[220] [INFO ] m04-light-active         | t=2517.9ms | intensity=3.00 | distance=0.81 | px=-2.38 | py=0.88 | pz=-3.42
+[221] [INFO ] m04-light-active         | t=2517.9ms | intensity=3.00 | distance=0.81 | px=-2.38 | py=0.88 | pz=-3.42
+[222] [INFO ] m04-light-active         | t=2534.1ms | intensity=3.00 | distance=0.14 | px=-2.49 | py=0.86 | pz=-3.21
+[223] [INFO ] m04-light-active         | t=2534.1ms | intensity=3.00 | distance=0.29 | px=-2.48 | py=0.87 | pz=-3.25
+[224] [INFO ] m04-light-active         | t=2534.1ms | intensity=3.00 | distance=0.39 | px=-2.45 | py=0.88 | pz=-3.31
+[225] [INFO ] m04-light-active         | t=2534.1ms | intensity=3.00 | distance=0.85 | px=-2.38 | py=0.88 | pz=-3.42
+[226] [INFO ] m04-light-active         | t=2534.1ms | intensity=3.00 | distance=0.84 | px=-2.38 | py=0.88 | pz=-3.42
+[227] [INFO ] m04-light-active         | t=2550.8ms | intensity=3.00 | distance=0.17 | px=-2.49 | py=0.86 | pz=-3.21
+[228] [INFO ] m04-light-active         | t=2550.8ms | intensity=3.00 | distance=0.32 | px=-2.48 | py=0.87 | pz=-3.25
+[229] [INFO ] m04-light-active         | t=2550.8ms | intensity=3.00 | distance=0.42 | px=-2.45 | py=0.88 | pz=-3.31
+[230] [INFO ] m04-light-active         | t=2550.8ms | intensity=3.00 | distance=0.88 | px=-2.38 | py=0.88 | pz=-3.42
+[231] [INFO ] m04-light-active         | t=2550.8ms | intensity=3.00 | distance=0.88 | px=-2.38 | py=0.88 | pz=-3.42
+[232] [INFO ] m04-light-active         | t=2567.3ms | intensity=3.00 | distance=0.19 | px=-2.49 | py=0.86 | pz=-3.21
+[233] [INFO ] m04-light-active         | t=2567.3ms | intensity=3.00 | distance=0.36 | px=-2.48 | py=0.87 | pz=-3.25
+[234] [INFO ] m04-light-active         | t=2567.3ms | intensity=3.00 | distance=0.44 | px=-2.45 | py=0.88 | pz=-3.31
+[235] [INFO ] m04-light-active         | t=2567.3ms | intensity=3.00 | distance=0.92 | px=-2.38 | py=0.88 | pz=-3.42
+[236] [INFO ] m04-light-active         | t=2567.3ms | intensity=3.00 | distance=0.92 | px=-2.38 | py=0.88 | pz=-3.42
+[237] [INFO ] m03-contact              | t=2584.1ms | frame=140 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.888 | obj=wood_object | hysteresis=0
+[238] [INFO ] m04-light-active         | t=2584.1ms | intensity=3.00 | distance=0.22 | px=-2.49 | py=0.86 | pz=-3.21
+[239] [INFO ] m04-light-active         | t=2584.1ms | intensity=3.00 | distance=0.39 | px=-2.48 | py=0.87 | pz=-3.25
+[240] [INFO ] m04-light-active         | t=2584.1ms | intensity=3.00 | distance=0.47 | px=-2.45 | py=0.88 | pz=-3.31
+[241] [INFO ] m04-light-active         | t=2584.1ms | intensity=3.00 | distance=0.95 | px=-2.38 | py=0.88 | pz=-3.42
+[242] [INFO ] m04-light-active         | t=2584.1ms | intensity=3.00 | distance=0.95 | px=-2.38 | py=0.88 | pz=-3.42
+[243] [INFO ] m04-trigger              | t=2600.7ms | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=6 | px=-2.498 | py=0.700 | pz=-3.046 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[244] [INFO ] m04-light-attach         | t=2600.7ms | px=-2.50 | py=0.70 | pz=-3.05 | poolRemaining=0
+[245] [INFO ] m04-contact-sustained    | t=2600.7ms | intensity=1.0000 | dt=0.0165 | activeRipples=6 | nx=0.000 | ny=1.000 | nz=0.000
+[246] [INFO ] m04-light-active         | t=2600.7ms | intensity=3.00 | distance=0.25 | px=-2.49 | py=0.86 | pz=-3.21
+[247] [INFO ] m04-light-active         | t=2600.7ms | intensity=3.00 | distance=0.43 | px=-2.48 | py=0.87 | pz=-3.25
+[248] [INFO ] m04-light-active         | t=2600.7ms | intensity=3.00 | distance=0.50 | px=-2.45 | py=0.88 | pz=-3.31
+[249] [INFO ] m04-light-active         | t=2600.7ms | intensity=3.00 | distance=0.99 | px=-2.38 | py=0.88 | pz=-3.42
+[250] [INFO ] m04-light-active         | t=2600.7ms | intensity=3.00 | distance=0.99 | px=-2.38 | py=0.88 | pz=-3.42
+[251] [INFO ] m04-light-active         | t=2617.4ms | intensity=3.00 | distance=0.28 | px=-2.49 | py=0.86 | pz=-3.21
+[252] [INFO ] m04-light-active         | t=2617.4ms | intensity=3.00 | distance=0.46 | px=-2.48 | py=0.87 | pz=-3.25
+[253] [INFO ] m04-light-active         | t=2617.4ms | intensity=3.00 | distance=0.53 | px=-2.45 | py=0.88 | pz=-3.31
+[254] [INFO ] m04-light-active         | t=2617.4ms | intensity=3.00 | distance=1.03 | px=-2.38 | py=0.88 | pz=-3.42
+[255] [INFO ] m04-light-active         | t=2617.4ms | intensity=3.00 | distance=1.02 | px=-2.38 | py=0.88 | pz=-3.42
+[256] [INFO ] m04-light-active         | t=2634.0ms | intensity=2.08 | distance=0.06 | px=-2.50 | py=0.85 | pz=-3.05
+[257] [INFO ] m04-light-active         | t=2634.0ms | intensity=3.00 | distance=0.31 | px=-2.49 | py=0.86 | pz=-3.21
+[258] [INFO ] m04-light-active         | t=2634.0ms | intensity=3.00 | distance=0.50 | px=-2.48 | py=0.87 | pz=-3.25
+[259] [INFO ] m04-light-active         | t=2634.0ms | intensity=2.96 | distance=0.56 | px=-2.45 | py=0.88 | pz=-3.31
+[260] [INFO ] m04-light-active         | t=2634.0ms | intensity=3.00 | distance=1.06 | px=-2.38 | py=0.88 | pz=-3.42
+[261] [INFO ] m04-light-active         | t=2634.0ms | intensity=3.00 | distance=1.06 | px=-2.38 | py=0.88 | pz=-3.42
+[262] [INFO ] m03-collision            | t=2650.7ms | obj=wood_object | material=wood | distance=0.02 | cause=contact | point=(-2.50,0.70,-3.00)
+[263] [INFO ] m05-cane-hit             | t=2650.7ms | objName=wood_object | matType=wood | dist=0.02 | cause=contact
+[264] [INFO ] m04-trigger              | t=2650.9ms | intensity=0.5000 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=7 | px=-2.499 | py=0.700 | pz=-3.000 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[265] [INFO ] m04-light-attach         | t=2650.9ms | px=-2.50 | py=0.70 | pz=-3.00 | poolRemaining=0
+[266] [INFO ] m04-light-active         | t=2650.9ms | intensity=3.00 | distance=0.08 | px=-2.50 | py=0.85 | pz=-3.05
+[267] [INFO ] m04-light-active         | t=2650.9ms | intensity=3.00 | distance=0.33 | px=-2.49 | py=0.86 | pz=-3.21
+[268] [INFO ] m04-light-active         | t=2650.9ms | intensity=3.00 | distance=0.54 | px=-2.48 | py=0.87 | pz=-3.25
+[269] [INFO ] m04-light-active         | t=2650.9ms | intensity=2.78 | distance=0.58 | px=-2.45 | py=0.88 | pz=-3.31
+[270] [INFO ] m04-light-active         | t=2650.9ms | intensity=3.00 | distance=1.10 | px=-2.38 | py=0.88 | pz=-3.42
+[271] [INFO ] m04-light-active         | t=2650.9ms | intensity=3.00 | distance=1.09 | px=-2.38 | py=0.88 | pz=-3.42
+[272] [INFO ] m03-contact              | t=2667.4ms | frame=145 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.851 | obj=wood_object | hysteresis=0
+[273] [INFO ] m04-light-active         | t=2667.4ms | intensity=3.00 | distance=0.11 | px=-2.50 | py=0.85 | pz=-3.05
+[274] [INFO ] m04-light-active         | t=2667.4ms | intensity=3.00 | distance=0.36 | px=-2.49 | py=0.86 | pz=-3.21
+[275] [INFO ] m04-light-active         | t=2667.4ms | intensity=3.00 | distance=0.57 | px=-2.48 | py=0.87 | pz=-3.25
+[276] [INFO ] m04-light-active         | t=2667.4ms | intensity=2.59 | distance=0.61 | px=-2.45 | py=0.88 | pz=-3.31
+[277] [INFO ] m04-light-active         | t=2667.4ms | intensity=3.00 | distance=1.13 | px=-2.38 | py=0.88 | pz=-3.42
+[278] [INFO ] m04-light-active         | t=2667.4ms | intensity=3.00 | distance=1.13 | px=-2.38 | py=0.88 | pz=-3.42
+[279] [INFO ] m04-light-active         | t=2684.2ms | intensity=3.00 | distance=0.14 | px=-2.50 | py=0.85 | pz=-3.05
+[280] [INFO ] m04-light-active         | t=2684.3ms | intensity=3.00 | distance=0.39 | px=-2.49 | py=0.86 | pz=-3.21
+[281] [INFO ] m04-light-active         | t=2684.3ms | intensity=3.00 | distance=0.61 | px=-2.48 | py=0.87 | pz=-3.25
+[282] [INFO ] m04-light-active         | t=2684.3ms | intensity=2.41 | distance=0.64 | px=-2.45 | py=0.88 | pz=-3.31
+[283] [INFO ] m04-light-active         | t=2684.3ms | intensity=3.00 | distance=1.17 | px=-2.38 | py=0.88 | pz=-3.42
+[284] [INFO ] m04-light-active         | t=2684.3ms | intensity=3.00 | distance=1.17 | px=-2.38 | py=0.88 | pz=-3.42
+[285] [INFO ] m04-light-active         | t=2700.8ms | intensity=1.78 | distance=0.11 | px=-2.50 | py=0.85 | pz=-3.00
+[286] [INFO ] m04-light-active         | t=2700.8ms | intensity=3.00 | distance=0.17 | px=-2.50 | py=0.85 | pz=-3.05
+[287] [INFO ] m04-light-active         | t=2700.8ms | intensity=3.00 | distance=0.42 | px=-2.49 | py=0.86 | pz=-3.21
+[288] [INFO ] m04-light-active         | t=2700.8ms | intensity=3.00 | distance=0.64 | px=-2.48 | py=0.87 | pz=-3.25
+[289] [INFO ] m04-light-active         | t=2700.8ms | intensity=2.22 | distance=0.67 | px=-2.45 | py=0.88 | pz=-3.31
+[290] [INFO ] m04-light-active         | t=2700.8ms | intensity=3.00 | distance=1.20 | px=-2.38 | py=0.88 | pz=-3.42
+[291] [INFO ] m04-light-active         | t=2700.8ms | intensity=3.00 | distance=1.20 | px=-2.38 | py=0.88 | pz=-3.42
+[292] [INFO ] m04-light-active         | t=2717.4ms | intensity=2.38 | distance=0.14 | px=-2.50 | py=0.85 | pz=-3.00
+[293] [INFO ] m04-light-active         | t=2717.4ms | intensity=3.00 | distance=0.19 | px=-2.50 | py=0.85 | pz=-3.05
+[294] [INFO ] m04-light-active         | t=2717.4ms | intensity=3.00 | distance=0.44 | px=-2.49 | py=0.86 | pz=-3.21
+[295] [INFO ] m04-light-active         | t=2717.4ms | intensity=3.00 | distance=0.68 | px=-2.48 | py=0.87 | pz=-3.25
+[296] [INFO ] m04-light-active         | t=2717.4ms | intensity=2.04 | distance=0.69 | px=-2.45 | py=0.88 | pz=-3.31
+[297] [INFO ] m04-light-active         | t=2717.4ms | intensity=3.00 | distance=1.24 | px=-2.38 | py=0.88 | pz=-3.42
+[298] [INFO ] m04-light-active         | t=2717.4ms | intensity=3.00 | distance=1.24 | px=-2.38 | py=0.88 | pz=-3.42
+[299] [INFO ] m04-light-active         | t=2734.1ms | intensity=2.97 | distance=0.18 | px=-2.50 | py=0.85 | pz=-3.00
+[300] [INFO ] m04-light-active         | t=2734.1ms | intensity=3.00 | distance=0.22 | px=-2.50 | py=0.85 | pz=-3.05
+[301] [INFO ] m04-light-active         | t=2734.1ms | intensity=3.00 | distance=0.47 | px=-2.49 | py=0.86 | pz=-3.21
+[302] [INFO ] m04-light-active         | t=2734.1ms | intensity=3.00 | distance=0.71 | px=-2.48 | py=0.87 | pz=-3.25
+[303] [INFO ] m04-light-active         | t=2734.1ms | intensity=1.85 | distance=0.72 | px=-2.45 | py=0.88 | pz=-3.31
+[304] [INFO ] m04-light-active         | t=2734.2ms | intensity=2.92 | distance=1.28 | px=-2.38 | py=0.88 | pz=-3.42
+[305] [INFO ] m04-light-active         | t=2734.2ms | intensity=2.90 | distance=1.27 | px=-2.38 | py=0.88 | pz=-3.42
+[306] [INFO ] m03-contact              | t=2750.6ms | frame=150 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.832 | obj=wood_object | hysteresis=0
+[307] [INFO ] m04-trigger              | t=2750.8ms | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=8 | px=-2.530 | py=0.700 | pz=-3.002 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[308] [INFO ] m04-light-attach         | t=2750.8ms | px=-2.53 | py=0.70 | pz=-3.00 | poolRemaining=0
+[309] [INFO ] m04-contact-sustained    | t=2750.8ms | intensity=1.0000 | dt=0.0166 | activeRipples=8 | nx=0.000 | ny=1.000 | nz=0.000
+[310] [INFO ] m04-light-active         | t=2750.8ms | intensity=3.00 | distance=0.21 | px=-2.50 | py=0.85 | pz=-3.00
+[311] [INFO ] m04-light-active         | t=2750.8ms | intensity=3.00 | distance=0.25 | px=-2.50 | py=0.85 | pz=-3.05
+[312] [INFO ] m04-light-active         | t=2750.8ms | intensity=3.00 | distance=0.50 | px=-2.49 | py=0.86 | pz=-3.21
+[313] [INFO ] m04-light-active         | t=2750.8ms | intensity=3.00 | distance=0.75 | px=-2.48 | py=0.87 | pz=-3.25
+[314] [INFO ] m04-light-active         | t=2750.8ms | intensity=1.67 | distance=0.75 | px=-2.45 | py=0.88 | pz=-3.31
+[315] [INFO ] m04-light-active         | t=2750.8ms | intensity=2.81 | distance=1.31 | px=-2.38 | py=0.88 | pz=-3.42
+[316] [INFO ] m04-light-active         | t=2750.8ms | intensity=2.79 | distance=1.31 | px=-2.38 | py=0.88 | pz=-3.42
+[317] [INFO ] m04-light-active         | t=2767.5ms | intensity=3.00 | distance=0.25 | px=-2.50 | py=0.85 | pz=-3.00
+[318] [INFO ] m04-light-active         | t=2767.5ms | intensity=3.00 | distance=0.28 | px=-2.50 | py=0.85 | pz=-3.05
+[319] [INFO ] m04-light-active         | t=2767.5ms | intensity=3.00 | distance=0.53 | px=-2.49 | py=0.86 | pz=-3.21
+[320] [INFO ] m04-light-active         | t=2767.5ms | intensity=3.00 | distance=0.79 | px=-2.48 | py=0.87 | pz=-3.25
+[321] [INFO ] m04-light-active         | t=2767.5ms | intensity=2.71 | distance=1.35 | px=-2.38 | py=0.88 | pz=-3.42
+[322] [INFO ] m04-light-active         | t=2767.5ms | intensity=2.68 | distance=1.34 | px=-2.38 | py=0.88 | pz=-3.42
+[323] [INFO ] m04-light-active         | t=2784.2ms | intensity=2.09 | distance=0.06 | px=-2.53 | py=0.85 | pz=-3.00
+[324] [INFO ] m04-light-active         | t=2784.2ms | intensity=3.00 | distance=0.29 | px=-2.50 | py=0.85 | pz=-3.00
+[325] [INFO ] m04-light-active         | t=2784.2ms | intensity=3.00 | distance=0.31 | px=-2.50 | py=0.85 | pz=-3.05
+[326] [INFO ] m04-light-active         | t=2784.2ms | intensity=2.96 | distance=0.56 | px=-2.49 | py=0.86 | pz=-3.21
+[327] [INFO ] m04-light-active         | t=2784.2ms | intensity=3.00 | distance=0.82 | px=-2.48 | py=0.87 | pz=-3.25
+[328] [INFO ] m04-light-active         | t=2784.2ms | intensity=2.60 | distance=1.38 | px=-2.38 | py=0.88 | pz=-3.42
+[329] [INFO ] m04-light-active         | t=2784.2ms | intensity=2.58 | distance=1.38 | px=-2.38 | py=0.88 | pz=-3.42
+[330] [INFO ] m04-light-active         | t=2800.8ms | intensity=3.00 | distance=0.08 | px=-2.53 | py=0.85 | pz=-3.00
+[331] [INFO ] m04-light-active         | t=2800.8ms | intensity=3.00 | distance=0.32 | px=-2.50 | py=0.85 | pz=-3.00
+[332] [INFO ] m04-light-active         | t=2800.9ms | intensity=3.00 | distance=0.33 | px=-2.50 | py=0.85 | pz=-3.05
+[333] [INFO ] m04-light-active         | t=2800.9ms | intensity=2.78 | distance=0.58 | px=-2.49 | py=0.86 | pz=-3.21
+[334] [INFO ] m04-light-active         | t=2800.9ms | intensity=3.00 | distance=0.86 | px=-2.48 | py=0.87 | pz=-3.25
+[335] [INFO ] m04-light-active         | t=2800.9ms | intensity=2.50 | distance=1.42 | px=-2.38 | py=0.88 | pz=-3.42
+[336] [INFO ] m04-light-active         | t=2800.9ms | intensity=2.47 | distance=1.42 | px=-2.38 | py=0.88 | pz=-3.42
+[337] [INFO ] m04-light-active         | t=2817.5ms | intensity=3.00 | distance=0.11 | px=-2.53 | py=0.85 | pz=-3.00
+[338] [INFO ] m04-light-active         | t=2817.5ms | intensity=3.00 | distance=0.36 | px=-2.50 | py=0.85 | pz=-3.00
+[339] [INFO ] m04-light-active         | t=2817.5ms | intensity=3.00 | distance=0.36 | px=-2.50 | py=0.85 | pz=-3.05
+[340] [INFO ] m04-light-active         | t=2817.5ms | intensity=2.59 | distance=0.61 | px=-2.49 | py=0.86 | pz=-3.21
+[341] [INFO ] m04-light-active         | t=2817.5ms | intensity=3.00 | distance=0.89 | px=-2.48 | py=0.87 | pz=-3.25
+[342] [INFO ] m04-light-active         | t=2817.5ms | intensity=2.39 | distance=1.46 | px=-2.38 | py=0.88 | pz=-3.42
+[343] [INFO ] m04-light-active         | t=2817.5ms | intensity=2.37 | distance=1.45 | px=-2.38 | py=0.88 | pz=-3.42
+[344] [INFO ] m03-contact              | t=2834.1ms | frame=155 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.891 | obj=wood_object | hysteresis=0
+[345] [INFO ] m04-light-active         | t=2834.1ms | intensity=3.00 | distance=0.14 | px=-2.53 | py=0.85 | pz=-3.00
+[346] [INFO ] m04-light-active         | t=2834.1ms | intensity=3.00 | distance=0.39 | px=-2.50 | py=0.85 | pz=-3.00
+[347] [INFO ] m04-light-active         | t=2834.1ms | intensity=3.00 | distance=0.39 | px=-2.50 | py=0.85 | pz=-3.05
+[348] [INFO ] m04-light-active         | t=2834.1ms | intensity=2.41 | distance=0.64 | px=-2.49 | py=0.86 | pz=-3.21
+[349] [INFO ] m04-light-active         | t=2834.1ms | intensity=3.00 | distance=0.93 | px=-2.48 | py=0.87 | pz=-3.25
+[350] [INFO ] m04-light-active         | t=2834.2ms | intensity=2.29 | distance=1.49 | px=-2.38 | py=0.88 | pz=-3.42
+[351] [INFO ] m04-light-active         | t=2834.2ms | intensity=2.26 | distance=1.49 | px=-2.38 | py=0.88 | pz=-3.42
+[352] [INFO ] m04-light-active         | t=2850.8ms | intensity=3.00 | distance=0.17 | px=-2.53 | py=0.85 | pz=-3.00
+[353] [INFO ] m04-light-active         | t=2850.8ms | intensity=3.00 | distance=0.43 | px=-2.50 | py=0.85 | pz=-3.00
+[354] [INFO ] m04-light-active         | t=2850.8ms | intensity=3.00 | distance=0.42 | px=-2.50 | py=0.85 | pz=-3.05
+[355] [INFO ] m04-light-active         | t=2850.9ms | intensity=2.22 | distance=0.67 | px=-2.49 | py=0.86 | pz=-3.21
+[356] [INFO ] m04-light-active         | t=2850.9ms | intensity=3.00 | distance=0.96 | px=-2.48 | py=0.87 | pz=-3.25
+[357] [INFO ] m04-light-active         | t=2850.9ms | intensity=2.18 | distance=1.53 | px=-2.38 | py=0.88 | pz=-3.42
+[358] [INFO ] m04-light-active         | t=2850.9ms | intensity=2.15 | distance=1.52 | px=-2.38 | py=0.88 | pz=-3.42
+[359] [INFO ] m04-light-active         | t=2867.4ms | intensity=3.00 | distance=0.19 | px=-2.53 | py=0.85 | pz=-3.00
+[360] [INFO ] m04-light-active         | t=2867.4ms | intensity=3.00 | distance=0.46 | px=-2.50 | py=0.85 | pz=-3.00
+[361] [INFO ] m04-light-active         | t=2867.4ms | intensity=3.00 | distance=0.44 | px=-2.50 | py=0.85 | pz=-3.05
+[362] [INFO ] m04-light-active         | t=2867.4ms | intensity=2.04 | distance=0.69 | px=-2.49 | py=0.86 | pz=-3.21
+[363] [INFO ] m04-light-active         | t=2867.4ms | intensity=3.00 | distance=1.00 | px=-2.48 | py=0.87 | pz=-3.25
+[364] [INFO ] m04-light-active         | t=2867.4ms | intensity=2.07 | distance=1.56 | px=-2.38 | py=0.88 | pz=-3.42
+[365] [INFO ] m04-light-active         | t=2867.4ms | intensity=2.05 | distance=1.56 | px=-2.38 | py=0.88 | pz=-3.42
+[366] [INFO ] m04-light-active         | t=2884.0ms | intensity=3.00 | distance=0.22 | px=-2.53 | py=0.85 | pz=-3.00
+[367] [INFO ] m04-light-active         | t=2884.0ms | intensity=3.00 | distance=0.50 | px=-2.50 | py=0.85 | pz=-3.00
+[368] [INFO ] m04-light-active         | t=2884.0ms | intensity=3.00 | distance=0.47 | px=-2.50 | py=0.85 | pz=-3.05
+[369] [INFO ] m04-light-active         | t=2884.0ms | intensity=1.85 | distance=0.72 | px=-2.49 | py=0.86 | pz=-3.21
+[370] [INFO ] m04-light-active         | t=2884.0ms | intensity=3.00 | distance=1.04 | px=-2.48 | py=0.87 | pz=-3.25
+[371] [INFO ] m04-light-active         | t=2884.0ms | intensity=1.97 | distance=1.60 | px=-2.38 | py=0.88 | pz=-3.42
+[372] [INFO ] m04-light-active         | t=2884.0ms | intensity=1.94 | distance=1.59 | px=-2.38 | py=0.88 | pz=-3.42
+[373] [INFO ] m03-collision            | t=2900.7ms | obj=wood_object | material=wood | distance=0.02 | cause=contact | point=(-2.72,0.73,-3.37)
+[374] [INFO ] m05-cane-hit             | t=2900.7ms | objName=wood_object | matType=wood | dist=0.02 | cause=contact
+[375] [INFO ] m04-trigger              | t=2900.8ms | intensity=0.5000 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=9 | px=-2.721 | py=0.727 | pz=-3.368 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[376] [WARN ] m04-light-warn           | t=2900.8ms | type=maxLights-reached
+[377] [INFO ] m04-trigger              | t=2900.8ms | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=10 | px=-2.721 | py=0.727 | pz=-3.368 | nx=0.000 | ny=1.000 | nz=0.000 | fwx=0.000 | fwy=1.000 | fwz=0.000 | upx=0.000 | upy=0.000 | upz=-1.000
+[378] [WARN ] m04-light-warn           | t=2900.8ms | type=maxLights-reached
+[379] [INFO ] m04-contact-sustained    | t=2900.8ms | intensity=1.0000 | dt=0.0167 | activeRipples=10 | nx=0.000 | ny=1.000 | nz=0.000
+[380] [INFO ] m04-light-active         | t=2900.8ms | intensity=3.00 | distance=0.25 | px=-2.53 | py=0.85 | pz=-3.00
+[381] [INFO ] m04-light-active         | t=2900.8ms | intensity=3.00 | distance=0.54 | px=-2.50 | py=0.85 | pz=-3.00
+[382] [INFO ] m04-light-active         | t=2900.8ms | intensity=3.00 | distance=0.50 | px=-2.50 | py=0.85 | pz=-3.05
+[383] [INFO ] m04-light-active         | t=2900.8ms | intensity=1.67 | distance=0.75 | px=-2.49 | py=0.86 | pz=-3.21
+[384] [INFO ] m04-light-active         | t=2900.8ms | intensity=3.00 | distance=1.07 | px=-2.48 | py=0.87 | pz=-3.25
+[385] [INFO ] m04-update-done          | t=2900.8ms | totalAge=0.6000 | lifetime=0.60 | intensity=1.00 | isSustained=YES | maxRadius=0.40 | ringCount=1
+[386] [INFO ] m04-light-active         | t=2900.8ms | intensity=1.86 | distance=1.63 | px=-2.38 | py=0.88 | pz=-3.42
+[387] [INFO ] m04-light-active         | t=2900.8ms | intensity=1.84 | distance=1.63 | px=-2.38 | py=0.88 | pz=-3.42
+[388] [INFO ] m03-contact              | t=2917.3ms | frame=160 | dt=16.7 | contactForce=0.6675 | penetration=0.01 | penMm=10 | tOnCane=0.983 | obj=wood_object | hysteresis=0
+[389] [INFO ] m04-light-active         | t=2917.3ms | intensity=3.00 | distance=0.28 | px=-2.53 | py=0.85 | pz=-3.00
+[390] [INFO ] m04-light-active         | t=2917.3ms | intensity=3.00 | distance=0.57 | px=-2.50 | py=0.85 | pz=-3.00
+[391] [INFO ] m04-light-active         | t=2917.3ms | intensity=3.00 | distance=0.53 | px=-2.50 | py=0.85 | pz=-3.05
+[392] [INFO ] m04-light-active         | t=2917.3ms | intensity=3.00 | distance=1.11 | px=-2.48 | py=0.87 | pz=-3.25
+[393] [INFO ] m04-light-active         | t=2917.3ms | intensity=1.76 | distance=1.67 | px=-2.38 | py=0.88 | pz=-3.42
+[394] [INFO ] m04-light-active         | t=2917.3ms | intensity=1.73 | distance=1.67 | px=-2.38 | py=0.88 | pz=-3.42
+[395] [INFO ] m04-light-active         | t=2934.0ms | intensity=3.00 | distance=0.31 | px=-2.53 | py=0.85 | pz=-3.00
+[396] [INFO ] m04-light-active         | t=2934.0ms | intensity=3.00 | distance=0.61 | px=-2.50 | py=0.85 | pz=-3.00
+[397] [INFO ] m04-light-active         | t=2934.0ms | intensity=2.96 | distance=0.56 | px=-2.50 | py=0.85 | pz=-3.05
+[398] [INFO ] m04-light-active         | t=2934.0ms | intensity=3.00 | distance=1.14 | px=-2.48 | py=0.87 | pz=-3.25
+[399] [INFO ] m04-light-active         | t=2934.0ms | intensity=1.65 | distance=1.71 | px=-2.38 | py=0.88 | pz=-3.42
+[400] [INFO ] m04-light-active         | t=2934.0ms | intensity=1.63 | distance=1.70 | px=-2.38 | py=0.88 | pz=-3.42
+[401] [INFO ] m04-light-active         | t=2950.6ms | intensity=3.00 | distance=0.33 | px=-2.53 | py=0.85 | pz=-3.00
+[402] [INFO ] m04-light-active         | t=2950.6ms | intensity=3.00 | distance=0.64 | px=-2.50 | py=0.85 | pz=-3.00
+[403] [INFO ] m04-light-active         | t=2950.6ms | intensity=2.78 | distance=0.58 | px=-2.50 | py=0.85 | pz=-3.05
+[404] [INFO ] m04-light-active         | t=2950.6ms | intensity=3.00 | distance=1.18 | px=-2.48 | py=0.87 | pz=-3.25
+[405] [INFO ] m04-light-active         | t=2950.6ms | intensity=1.55 | distance=1.74 | px=-2.38 | py=0.88 | pz=-3.42
+[406] [INFO ] m04-light-active         | t=2950.6ms | intensity=1.52 | distance=1.74 | px=-2.38 | py=0.88 | pz=-3.42
+[407] [INFO ] m04-light-active         | t=2967.2ms | intensity=3.00 | distance=0.36 | px=-2.53 | py=0.85 | pz=-3.00
+[408] [INFO ] m04-light-active         | t=2967.2ms | intensity=3.00 | distance=0.68 | px=-2.50 | py=0.85 | pz=-3.00
+[409] [INFO ] m04-light-active         | t=2967.2ms | intensity=2.59 | distance=0.61 | px=-2.50 | py=0.85 | pz=-3.05
+[410] [INFO ] m04-light-active         | t=2967.2ms | intensity=3.00 | distance=1.21 | px=-2.48 | py=0.87 | pz=-3.25
+[411] [INFO ] m04-contact-end          | t=2984.1ms | activeRipples=9
+[412] [INFO ] m04-light-active         | t=2984.2ms | intensity=3.00 | distance=0.39 | px=-2.53 | py=0.85 | pz=-3.00
+[413] [INFO ] m04-light-active         | t=2984.2ms | intensity=3.00 | distance=0.71 | px=-2.50 | py=0.85 | pz=-3.00
+[414] [INFO ] m04-light-active         | t=2984.2ms | intensity=2.41 | distance=0.64 | px=-2.50 | py=0.85 | pz=-3.05
+[415] [INFO ] m04-light-active         | t=2984.2ms | intensity=2.96 | distance=1.25 | px=-2.48 | py=0.87 | pz=-3.25
+[416] [INFO ] m03-contact-end          | t=3000.7ms | forceAtEnd=0.0417 | hysteresisFrames=5 | smoothedForce=0.05
+[417] [INFO ] m04-light-active         | t=3000.7ms | intensity=3.00 | distance=0.42 | px=-2.53 | py=0.85 | pz=-3.00
+[418] [INFO ] m04-light-active         | t=3000.7ms | intensity=3.00 | distance=0.75 | px=-2.50 | py=0.85 | pz=-3.00
+[419] [INFO ] m04-light-active         | t=3000.7ms | intensity=2.22 | distance=0.67 | px=-2.50 | py=0.85 | pz=-3.05
+[420] [INFO ] m04-light-active         | t=3000.7ms | intensity=2.86 | distance=1.29 | px=-2.48 | py=0.87 | pz=-3.25
+[421] [INFO ] m04-light-active         | t=3017.4ms | intensity=3.00 | distance=0.44 | px=-2.53 | py=0.85 | pz=-3.00
+[422] [INFO ] m04-light-active         | t=3017.4ms | intensity=3.00 | distance=0.79 | px=-2.50 | py=0.85 | pz=-3.00
+[423] [INFO ] m04-light-active         | t=3017.4ms | intensity=2.04 | distance=0.69 | px=-2.50 | py=0.85 | pz=-3.05
+[424] [INFO ] m04-light-active         | t=3017.4ms | intensity=2.75 | distance=1.32 | px=-2.48 | py=0.87 | pz=-3.25
+[425] [INFO ] m04-light-active         | t=3034.0ms | intensity=3.00 | distance=0.47 | px=-2.53 | py=0.85 | pz=-3.00
+[426] [INFO ] m04-light-active         | t=3034.0ms | intensity=3.00 | distance=0.82 | px=-2.50 | py=0.85 | pz=-3.00
+[427] [INFO ] m04-light-active         | t=3034.0ms | intensity=1.85 | distance=0.72 | px=-2.50 | py=0.85 | pz=-3.05
+[428] [INFO ] m04-light-active         | t=3034.0ms | intensity=2.65 | distance=1.36 | px=-2.48 | py=0.87 | pz=-3.25
+[429] [INFO ] m04-light-active         | t=3050.6ms | intensity=3.00 | distance=0.50 | px=-2.53 | py=0.85 | pz=-3.00
+[430] [INFO ] m04-light-active         | t=3050.6ms | intensity=3.00 | distance=0.86 | px=-2.50 | py=0.85 | pz=-3.00
+[431] [INFO ] m04-light-active         | t=3050.6ms | intensity=1.67 | distance=0.75 | px=-2.50 | py=0.85 | pz=-3.05
+[432] [INFO ] m04-light-active         | t=3050.6ms | intensity=2.54 | distance=1.39 | px=-2.48 | py=0.87 | pz=-3.25
+[433] [INFO ] m04-light-active         | t=3067.3ms | intensity=3.00 | distance=0.53 | px=-2.53 | py=0.85 | pz=-3.00
+[434] [INFO ] m04-light-active         | t=3067.3ms | intensity=3.00 | distance=0.89 | px=-2.50 | py=0.85 | pz=-3.00
+[435] [INFO ] m04-update-done          | t=3067.3ms | totalAge=0.6166 | lifetime=0.60 | intensity=1.00 | isSustained=YES | maxRadius=0.40 | ringCount=1
+[436] [INFO ] m04-light-active         | t=3067.3ms | intensity=2.43 | distance=1.43 | px=-2.48 | py=0.87 | pz=-3.25
+[437] [INFO ] m04-light-active         | t=3084.1ms | intensity=2.96 | distance=0.56 | px=-2.53 | py=0.85 | pz=-3.00
+[438] [INFO ] m04-light-active         | t=3084.1ms | intensity=3.00 | distance=0.93 | px=-2.50 | py=0.85 | pz=-3.00
+[439] [INFO ] m04-light-active         | t=3084.1ms | intensity=2.33 | distance=1.46 | px=-2.48 | py=0.87 | pz=-3.25
+[440] [INFO ] m04-light-active         | t=3100.7ms | intensity=2.78 | distance=0.58 | px=-2.53 | py=0.85 | pz=-3.00
+[441] [INFO ] m04-light-active         | t=3100.7ms | intensity=3.00 | distance=0.96 | px=-2.50 | py=0.85 | pz=-3.00
+[442] [INFO ] m04-light-active         | t=3100.7ms | intensity=2.22 | distance=1.50 | px=-2.48 | py=0.87 | pz=-3.25
+[443] [INFO ] m04-light-active         | t=3117.3ms | intensity=2.59 | distance=0.61 | px=-2.53 | py=0.85 | pz=-3.00
+[444] [INFO ] m04-light-active         | t=3117.3ms | intensity=3.00 | distance=1.00 | px=-2.50 | py=0.85 | pz=-3.00
+[445] [INFO ] m04-light-active         | t=3117.4ms | intensity=2.12 | distance=1.54 | px=-2.48 | py=0.87 | pz=-3.25
+[446] [INFO ] m04-light-active         | t=3134.0ms | intensity=2.41 | distance=0.64 | px=-2.53 | py=0.85 | pz=-3.00
+[447] [INFO ] m04-light-active         | t=3134.0ms | intensity=3.00 | distance=1.04 | px=-2.50 | py=0.85 | pz=-3.00
+[448] [INFO ] m04-light-active         | t=3134.0ms | intensity=2.01 | distance=1.57 | px=-2.48 | py=0.87 | pz=-3.25
+[449] [INFO ] m04-light-active         | t=3150.7ms | intensity=2.22 | distance=0.67 | px=-2.53 | py=0.85 | pz=-3.00
+[450] [INFO ] m04-light-active         | t=3150.7ms | intensity=3.00 | distance=1.07 | px=-2.50 | py=0.85 | pz=-3.00
+[451] [INFO ] m04-light-active         | t=3150.7ms | intensity=1.91 | distance=1.61 | px=-2.48 | py=0.87 | pz=-3.25
+[452] [INFO ] m04-light-active         | t=3167.3ms | intensity=2.04 | distance=0.69 | px=-2.53 | py=0.85 | pz=-3.00
+[453] [INFO ] m04-light-active         | t=3167.3ms | intensity=3.00 | distance=1.11 | px=-2.50 | py=0.85 | pz=-3.00
+[454] [INFO ] m04-light-active         | t=3167.3ms | intensity=1.80 | distance=1.64 | px=-2.48 | py=0.87 | pz=-3.25
+[455] [INFO ] m04-light-active         | t=3184.0ms | intensity=1.85 | distance=0.72 | px=-2.53 | py=0.85 | pz=-3.00
+[456] [INFO ] m04-light-active         | t=3184.0ms | intensity=3.00 | distance=1.14 | px=-2.50 | py=0.85 | pz=-3.00
+[457] [INFO ] m04-light-active         | t=3184.0ms | intensity=1.69 | distance=1.68 | px=-2.48 | py=0.87 | pz=-3.25
+[458] [INFO ] m04-light-active         | t=3200.6ms | intensity=1.67 | distance=0.75 | px=-2.53 | py=0.85 | pz=-3.00
+[459] [INFO ] m04-light-active         | t=3200.6ms | intensity=3.00 | distance=1.18 | px=-2.50 | py=0.85 | pz=-3.00
+[460] [INFO ] m04-light-active         | t=3200.6ms | intensity=1.59 | distance=1.71 | px=-2.48 | py=0.87 | pz=-3.25
+[461] [INFO ] m04-update-done          | t=3200.6ms | totalAge=1.0603 | lifetime=1.06 | intensity=0.51 | isSustained=NO | maxRadius=0.91 | ringCount=1
+[462] [INFO ] m04-update-done          | t=3200.6ms | totalAge=1.0604 | lifetime=1.05 | intensity=0.50 | isSustained=NO | maxRadius=0.90 | ringCount=1
+[463] [INFO ] m04-light-active         | t=3217.2ms | intensity=3.00 | distance=1.21 | px=-2.50 | py=0.85 | pz=-3.00
+[464] [INFO ] m04-update-done          | t=3217.3ms | totalAge=0.6165 | lifetime=0.60 | intensity=1.00 | isSustained=YES | maxRadius=0.40 | ringCount=1
+[465] [INFO ] m04-light-active         | t=3233.9ms | intensity=2.97 | distance=1.25 | px=-2.50 | py=0.85 | pz=-3.00
+[466] [INFO ] m03-physics              | t=3250.6ms | frame=180 | tag=idle | dt=16.6 | springAngleDeg=13.33 | angularVel=0.5738 | cur2lookDeg=12.79 | effectiveLength=2.1 | baseLength=2.1 | contactForce=0 | hysteresis=20
+[467] [INFO ] m03-timeline             | t=3250.6ms | frame=180 | tag=snapshot | effLen=2.1 | baseLen=2.1 | curDir=(-0.3789,-0.1621,-0.9111) | lookDir=(-0.3942,0.0600,-0.9171) | handPos=(-2.08,1.36,-1.70) | cur2lookDeg=12.79 | contactForce=0 | hasCollision=false | contactHysteresis=20 | angularVel=0.5738 | isInContact=false | nColliders=17
+[468] [INFO ] m04-light-active         | t=3250.6ms | intensity=2.86 | distance=1.29 | px=-2.50 | py=0.85 | pz=-3.00
+[469] [INFO ] m04-light-active         | t=3267.4ms | intensity=2.75 | distance=1.32 | px=-2.50 | py=0.85 | pz=-3.00
+[470] [INFO ] m04-light-active         | t=3284.1ms | intensity=2.65 | distance=1.36 | px=-2.50 | py=0.85 | pz=-3.00
+[471] [INFO ] m04-light-active         | t=3300.8ms | intensity=2.54 | distance=1.39 | px=-2.50 | py=0.85 | pz=-3.00
+[472] [INFO ] m04-light-active         | t=3317.3ms | intensity=2.44 | distance=1.43 | px=-2.50 | py=0.85 | pz=-3.00
+[473] [INFO ] m04-light-active         | t=3334.0ms | intensity=2.33 | distance=1.46 | px=-2.50 | py=0.85 | pz=-3.00
+[474] [INFO ] m04-light-active         | t=3350.6ms | intensity=2.22 | distance=1.50 | px=-2.50 | py=0.85 | pz=-3.00
+[475] [INFO ] m04-update-done          | t=3367.4ms | totalAge=0.6166 | lifetime=0.60 | intensity=1.00 | isSustained=YES | maxRadius=0.40 | ringCount=1
+[476] [INFO ] m04-light-active         | t=3367.4ms | intensity=2.12 | distance=1.54 | px=-2.50 | py=0.85 | pz=-3.00
+[477] [INFO ] m04-light-active         | t=3384.0ms | intensity=2.01 | distance=1.57 | px=-2.50 | py=0.85 | pz=-3.00
+[478] [INFO ] m04-light-active         | t=3400.6ms | intensity=1.91 | distance=1.61 | px=-2.50 | py=0.85 | pz=-3.00
+[479] [INFO ] m04-light-active         | t=3417.3ms | intensity=1.80 | distance=1.64 | px=-2.50 | py=0.85 | pz=-3.00
+[480] [INFO ] m04-light-active         | t=3433.9ms | intensity=1.70 | distance=1.68 | px=-2.50 | py=0.85 | pz=-3.00
+[481] [INFO ] m04-light-active         | t=3450.7ms | intensity=1.59 | distance=1.71 | px=-2.50 | py=0.85 | pz=-3.00
+[482] [INFO ] m04-update-done          | t=3467.4ms | totalAge=1.0667 | lifetime=1.05 | intensity=0.50 | isSustained=NO | maxRadius=0.90 | ringCount=1
+[483] [INFO ] m04-update-done          | t=3517.2ms | totalAge=0.6164 | lifetime=0.60 | intensity=1.00 | isSustained=YES | maxRadius=0.40 | ringCount=1
+[484] [INFO ] m04-update-done          | t=3717.2ms | totalAge=1.0663 | lifetime=1.05 | intensity=0.50 | isSustained=NO | maxRadius=0.90 | ringCount=1
+[485] [INFO ] m04-update-done          | t=3967.1ms | totalAge=1.0664 | lifetime=1.05 | intensity=0.50 | isSustained=NO | maxRadius=0.90 | ringCount=1
+[486] [INFO ] m03-physics              | t=4250.7ms | frame=240 | tag=idle | dt=16.8 | springAngleDeg=0.56 | angularVel=0.1274 | cur2lookDeg=0.43 | effectiveLength=2.1 | baseLength=2.1 | contactForce=0 | hysteresis=80
+[487] [INFO ] m03-timeline             | t=4250.7ms | frame=240 | tag=snapshot | effLen=2.1 | baseLen=2.1 | curDir=(0.1421,0.2937,-0.9453) | lookDir=(0.1483,0.2974,-0.9431) | handPos=(-1.99,1.40,-1.70) | cur2lookDeg=0.43 | contactForce=0 | hasCollision=false | contactHysteresis=80 | angularVel=0.1274 | isInContact=false | nColliders=17
+[488] [INFO ] m03-physics              | t=5250.6ms | frame=300 | tag=idle | dt=16.8 | springAngleDeg=0 | angularVel=0 | cur2lookDeg=0 | effectiveLength=2.1 | baseLength=2.1 | contactForce=0 | hysteresis=140
+[489] [INFO ] m03-timeline             | t=5250.6ms | frame=300 | tag=snapshot | effLen=2.1 | baseLen=2.1 | curDir=(0.1483,0.2974,-0.9432) | lookDir=(0.1483,0.2974,-0.9431) | handPos=(-1.99,1.40,-1.70) | cur2lookDeg=0 | contactForce=0 | hasCollision=false | contactHysteresis=140 | angularVel=0 | isInContact=false | nColliders=17

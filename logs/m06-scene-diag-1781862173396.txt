@@ -1,0 +1,50 @@
+[1] [INFO ] m06-scene                | t=192.3ms | event=init-start | modules=M02,M03,M06
+[2] [INFO ] m06-init                 | t=226.6ms | ctxState=suspended | sampleRate=48000 | masterVol=0.7 | sfxVol=0.9 | ambientVol=0.3
+[3] [INFO ] m06-scene                | t=305.2ms | event=ready | version=v4.2 | objects=26
+[4] [INFO ] m06-ambient-start        | t=955.7ms | type=indoor
+[5] [INFO ] m06-scene                | t=955.7ms | event=pointer-locked | ctxState=running
+[6] [INFO ] m03-contact-start        | t=1952.3ms | force=0.0816 | penMm=1.2 | obj=(unnamed) | tOnCane=0.997
+[7] [INFO ] m03-collision            | t=1969.1ms | obj=(unnamed) | material=wood | distance=0.006 | cause=contact | point=(1.86,0.80,-2.92)
+[8] [INFO ] m06-collision            | t=1969.1ms | material=wood | cause=contact | intensity=1 | distance=0.006 | point=1.86,0.80,-2.92 | objName=(unnamed)
+[9] [INFO ] m06-sfx                  | t=1969.5ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[10] [INFO ] m06-rub-start            | t=1970.3ms | material=wood | intensity=1 | source=synthesized
+[11] [INFO ] m03-collision            | t=2235.6ms | obj=(unnamed) | material=wood | distance=0.005 | cause=contact | point=(1.94,0.80,-3.02)
+[12] [INFO ] m06-collision            | t=2235.6ms | material=wood | cause=contact | intensity=1 | distance=0.005 | point=1.94,0.80,-3.02 | objName=(unnamed)
+[13] [INFO ] m06-sfx                  | t=2235.8ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[14] [INFO ] m03-collision            | t=2485.6ms | obj=(unnamed) | material=wood | distance=0.011 | cause=contact | point=(1.92,0.80,-2.93)
+[15] [INFO ] m06-collision            | t=2485.6ms | material=wood | cause=contact | intensity=1 | distance=0.011 | point=1.92,0.80,-2.93 | objName=(unnamed)
+[16] [INFO ] m06-sfx                  | t=2485.9ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[17] [INFO ] m03-collision            | t=2735.6ms | obj=(unnamed) | material=wood | distance=0.014 | cause=contact | point=(1.93,0.80,-2.89)
+[18] [INFO ] m06-collision            | t=2735.6ms | material=wood | cause=contact | intensity=1 | distance=0.014 | point=1.93,0.80,-2.89 | objName=(unnamed)
+[19] [INFO ] m06-sfx                  | t=2735.8ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[20] [INFO ] m03-contact-end          | t=3035.5ms | forceAtEnd=0.0383 | hysteresisFrames=5 | smoothedForce=0.043
+[21] [INFO ] m03-contact-start        | t=3918.8ms | force=0.8715 | penMm=13.1 | obj=(unnamed) | tOnCane=0.972
+[22] [INFO ] m03-collision            | t=3918.8ms | obj=(unnamed) | material=wood | distance=0.013 | cause=contact | point=(1.92,0.80,-2.93)
+[23] [INFO ] m06-collision            | t=3918.8ms | material=wood | cause=contact | intensity=1 | distance=0.013 | point=1.92,0.80,-2.93 | objName=(unnamed)
+[24] [INFO ] m06-sfx                  | t=3919.0ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[25] [INFO ] m03-collision            | t=4185.5ms | obj=(unnamed) | material=wood | distance=0.015 | cause=contact | point=(1.89,0.80,-2.94)
+[26] [INFO ] m06-collision            | t=4185.5ms | material=wood | cause=contact | intensity=1 | distance=0.015 | point=1.89,0.80,-2.94 | objName=(unnamed)
+[27] [INFO ] m06-sfx                  | t=4185.7ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[28] [INFO ] m03-collision            | t=4435.4ms | obj=(unnamed) | material=wood | distance=0.008 | cause=contact | point=(1.96,0.80,-3.03)
+[29] [INFO ] m06-collision            | t=4435.4ms | material=wood | cause=contact | intensity=1 | distance=0.008 | point=1.96,0.80,-3.03 | objName=(unnamed)
+[30] [INFO ] m06-sfx                  | t=4435.6ms | material=wood | cause=contact | intensity=1 | ctxState=running
+[31] [INFO ] m03-contact-end          | t=4718.8ms | forceAtEnd=0.0089 | hysteresisFrames=5 | smoothedForce=0.0091
+[32] [INFO ] m03-contact-start        | t=4985.5ms | force=1 | penMm=20 | obj=(unnamed) | tOnCane=0.966
+[33] [INFO ] m03-collision            | t=4985.5ms | obj=(unnamed) | material=wall | distance=0.02 | cause=contact | point=(3.86,0.83,-1.76)
+[34] [INFO ] m06-collision            | t=4985.5ms | material=wall | cause=contact | intensity=1 | distance=0.02 | point=3.86,0.83,-1.76 | objName=(unnamed)
+[35] [INFO ] m06-sfx                  | t=4985.7ms | material=wall | cause=contact | intensity=1 | ctxState=running
+[36] [INFO ] m06-rub-start            | t=4986.2ms | material=wall | intensity=1 | source=synthesized
+[37] [INFO ] m03-collision            | t=5252.0ms | obj=(unnamed) | material=wall | distance=0.008 | cause=contact | point=(3.85,0.78,-1.74)
+[38] [INFO ] m06-collision            | t=5252.1ms | material=wall | cause=contact | intensity=1 | distance=0.008 | point=3.85,0.78,-1.74 | objName=(unnamed)
+[39] [INFO ] m06-sfx                  | t=5252.3ms | material=wall | cause=contact | intensity=1 | ctxState=running
+[40] [INFO ] m06-rub-start            | t=5252.6ms | material=wall | intensity=1 | source=synthesized
+[41] [INFO ] m03-collision            | t=5502.0ms | obj=(unnamed) | material=wall | distance=0.01 | cause=contact | point=(3.85,0.79,-1.73)
+[42] [INFO ] m06-collision            | t=5502.1ms | material=wall | cause=contact | intensity=1 | distance=0.01 | point=3.85,0.79,-1.73 | objName=(unnamed)
+[43] [INFO ] m06-sfx                  | t=5502.2ms | material=wall | cause=contact | intensity=1 | ctxState=running
+[44] [INFO ] m03-contact-end          | t=5585.3ms | forceAtEnd=0.0405 | hysteresisFrames=5 | smoothedForce=0.0405
+[45] [INFO ] m03-contact-start        | t=6035.3ms | force=0.4794 | penMm=7.2 | obj=(unnamed) | tOnCane=0.991
+[46] [INFO ] m03-collision            | t=6035.3ms | obj=(unnamed) | material=wall | distance=0.007 | cause=contact | point=(3.85,0.88,-1.85)
+[47] [INFO ] m06-collision            | t=6035.3ms | material=wall | cause=contact | intensity=1 | distance=0.007 | point=3.85,0.88,-1.85 | objName=(unnamed)
+[48] [INFO ] m06-sfx                  | t=6035.5ms | material=wall | cause=contact | intensity=1 | ctxState=running
+[49] [INFO ] m03-contact-end          | t=6285.3ms | forceAtEnd=0.0087 | hysteresisFrames=5 | smoothedForce=0.0086
+[50] [INFO ] m06-scene                | t=6868.2ms | event=pointer-unlocked

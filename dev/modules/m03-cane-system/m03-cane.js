@@ -73,6 +73,7 @@ class CaneSystem {
     this._collisionCallbacks = [];
     this._tapStartCallbacks = [];
     this._tapEndCallbacks = [];
+    this._contactEndCallbacks = [];
 
     // ── 碰撞事件防抖 ──
     this._lastCollisionTime = 0;
@@ -423,13 +424,14 @@ class CaneSystem {
     this._currentHandPos.copy(handPos);
 
     // ================================================================
-    // Step 5: 更新公开接触信息
+    // Step 5: 更新公开接触信息 + 触发碰撞事件
     // ================================================================
+    const wasContacting = this.contactPoint !== null;  // 保存更新前的状态
     this._updateContactInfo(bestCollision);
 
     // 碰撞事件
     if (bestCollision && bestCollision.penetration > 0.002) {
-      this._fireTipCollision(bestCollision);
+      this._fireTipCollision(bestCollision, wasContacting);
     }
 
     // 诊断日志
@@ -863,6 +865,10 @@ class CaneSystem {
             smoothedForce: +this._smoothedContactForce.toFixed(4),
           });
         }
+        // 触发 contactEnd 回调
+        for (const cb of this._contactEndCallbacks) {
+          try { cb(); } catch (e) { console.error('[M03] contactEnd callback error:', e); }
+        }
         this.contactPoint = null;
         this.contactNormal = null;
         this.contactForce = 0;
@@ -1040,10 +1046,16 @@ class CaneSystem {
   // 碰撞事件
   // ====================================================================
 
-  _fireTipCollision(collision) {
+  _fireTipCollision(collision, wasContacting) {
     const now = performance.now() / 1000;
-    if (this._lastTipTime && now - this._lastTipTime < 0.25) return;
+    const isNewContact = !wasContacting;
+
+    // 首次接触 (hit) 无冷却限制；持续接触 (rub) 有冷却
+    if (!isNewContact && this._lastTipTime && now - this._lastTipTime < 0.25) return;
     this._lastTipTime = now;
+
+    const cause = isNewContact ? 'hit' : 'rub';
+    const intensity = this._smoothedContactForce;
 
     this._fireCollision({
       object: collision.object,
@@ -1051,7 +1063,8 @@ class CaneSystem {
       normal: collision.normal ? collision.normal.clone() : new THREE.Vector3(),
       distance: collision.penetration,
       material: this._getMaterialName(collision.object),
-      cause: 'contact',
+      cause,
+      intensity,
     });
   }
 
@@ -1413,6 +1426,7 @@ class CaneSystem {
   onCollision(callback) { this._collisionCallbacks.push(callback); }
   onTapStart(callback) { this._tapStartCallbacks.push(callback); }
   onTapEnd(callback) { this._tapEndCallbacks.push(callback); }
+  onContactEnd(callback) { this._contactEndCallbacks.push(callback); }
 
   // ── 诊断 API ──
   enableDiagnostics(interval = 60, verbose = false) {
@@ -1490,6 +1504,7 @@ class CaneSystem {
     this._collisionCallbacks = [];
     this._tapStartCallbacks = [];
     this._tapEndCallbacks = [];
+    this._contactEndCallbacks = [];
     this._colliders = [];
 
     console.log('[M03] CaneSystem disposed.');

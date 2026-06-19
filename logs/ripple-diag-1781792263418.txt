@@ -1,0 +1,270 @@
+[1] [INFO ] m03-contact-start        | t=284.7ms | force=1 | penMm=20 | obj=左墙 | tOnCane=0.5
+[2] [INFO ] m03-collision            | t=284.8ms | obj=左墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.35,4.30)
+[3] [INFO ] m04-trigger              | t=285.6ms | mode=1 | intensity=1.0000 | isSustained=NO | lifetime=1.50 | maxRadius=1.50 | brightness=1.00 | ringCount=2 | activeCount=1
+[4] [INFO ] m04-contact-start        | t=285.6ms | intensity=1.0000 | px=0.150 | py=1.350 | pz=4.300 | mode=1
+[5] [INFO ] m03-warn                 | t=353.1ms | frame=2 | type=direction-jump | deltaDeg=22.46 | prevDir=(0.000,0.067,-0.998) | curDir=(0.000,0.443,-0.897) | hasCollision=true | effectiveLength=1.2
+[6] [INFO ] m03-warn                 | t=356.6ms | frame=3 | type=direction-jump | deltaDeg=22.89 | prevDir=(0.000,0.443,-0.897) | curDir=(0.000,0.757,-0.654) | hasCollision=true | effectiveLength=1.2
+[7] [INFO ] m03-warn                 | t=367.2ms | frame=4 | type=direction-jump | deltaDeg=22.7 | prevDir=(0.000,0.757,-0.654) | curDir=(0.000,0.950,-0.311) | hasCollision=true | effectiveLength=1.2
+[8] [INFO ] m03-contact              | t=383.5ms | frame=5 | dt=16.3 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.09 | obj=前墙 | hysteresis=0
+[9] [INFO ] m03-warn                 | t=383.5ms | frame=5 | type=direction-jump | deltaDeg=19.56 | prevDir=(0.000,0.950,-0.311) | curDir=(0.000,1.000,0.025) | hasCollision=true | effectiveLength=1.2
+[10] [INFO ] m03-warn                 | t=417.6ms | frame=7 | type=direction-jump | deltaDeg=5.71 | prevDir=(0.000,0.998,0.068) | curDir=(0.000,0.999,-0.032) | hasCollision=true | effectiveLength=1.2
+[11] [INFO ] m04-trigger              | t=433.6ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=2
+[12] [INFO ] m04-contact-sustained    | t=433.6ms | intensity=1.0000 | dt=0.0158 | activeRipples=2
+[13] [INFO ] m04-render               | t=450.4ms | sample=10% | progress=0.110 | uRadius=0.165 | uMaxRadius=1.500 | uAlpha=1.000 | meshScale=1.000 | sphereR=1.500 | center=(0.15,1.35,4.30) | meshPos=(0.15,1.35,4.30) | visible=true | worldPos=4.51
+[14] [INFO ] m03-contact              | t=467.9ms | frame=10 | dt=17.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.5 | obj=前墙 | hysteresis=0
+[15] [INFO ] m03-warn                 | t=467.9ms | frame=10 | type=direction-jump | deltaDeg=6.79 | prevDir=(0.000,0.999,0.032) | curDir=(0.000,0.996,-0.087) | hasCollision=true | effectiveLength=1.2
+[16] [INFO ] m03-warn                 | t=483.6ms | frame=11 | type=direction-jump | deltaDeg=5.99 | prevDir=(0.000,0.996,-0.087) | curDir=(0.000,1.000,0.018) | hasCollision=true | effectiveLength=1.2
+[17] [INFO ] m04-render               | t=500.9ms | sample=10% | progress=0.112 | uRadius=0.045 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.87,4.86) | meshPos=(0.15,1.87,4.86) | visible=true | worldPos=5.21
+[18] [INFO ] m03-warn                 | t=534.1ms | frame=14 | type=direction-jump | deltaDeg=7.47 | prevDir=(0.000,1.000,0.031) | curDir=(0.000,0.995,-0.099) | hasCollision=true | effectiveLength=1.2
+[19] [INFO ] m03-collision            | t=550.2ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.56,4.86)
+[20] [INFO ] m03-contact              | t=550.2ms | frame=15 | dt=16 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.181 | obj=前墙 | hysteresis=0
+[21] [INFO ] m03-warn                 | t=550.3ms | frame=15 | type=direction-jump | deltaDeg=6.83 | prevDir=(0.000,0.995,-0.099) | curDir=(0.000,1.000,0.020) | hasCollision=true | effectiveLength=1.2
+[22] [INFO ] m04-trigger              | t=583.6ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=3
+[23] [INFO ] m04-contact-sustained    | t=583.6ms | intensity=1.0000 | dt=0.0166 | activeRipples=3
+[24] [INFO ] m03-contact              | t=633.5ms | frame=20 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.442 | obj=前墙 | hysteresis=0
+[25] [INFO ] m04-render               | t=650.0ms | sample=10% | progress=0.111 | uRadius=0.044 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.95,4.87) | meshPos=(0.15,1.95,4.87) | visible=true | worldPos=5.25
+[26] [INFO ] m03-contact              | t=716.7ms | frame=25 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.429 | obj=前墙 | hysteresis=0
+[27] [INFO ] m04-trigger              | t=733.4ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=4
+[28] [INFO ] m04-contact-sustained    | t=733.4ms | intensity=1.0000 | dt=0.0168 | activeRipples=4
+[29] [INFO ] m04-render               | t=749.9ms | sample=50% | progress=0.527 | uRadius=0.211 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.87,4.86) | meshPos=(0.15,1.87,4.86) | visible=true | worldPos=5.21
+[30] [INFO ] m03-contact              | t=800.0ms | frame=30 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.413 | obj=前墙 | hysteresis=0
+[31] [INFO ] m04-render               | t=800.0ms | sample=10% | progress=0.111 | uRadius=0.044 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.85,4.86) | meshPos=(0.15,1.85,4.86) | visible=true | worldPos=5.21
+[32] [INFO ] m03-collision            | t=816.6ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.85,4.86)
+[33] [INFO ] m03-contact              | t=883.3ms | frame=35 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.411 | obj=前墙 | hysteresis=0
+[34] [INFO ] m04-trigger              | t=883.3ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=5
+[35] [INFO ] m04-contact-sustained    | t=883.3ms | intensity=1.0000 | dt=0.0166 | activeRipples=5
+[36] [INFO ] m04-render               | t=900.0ms | sample=50% | progress=0.527 | uRadius=0.211 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.95,4.87) | meshPos=(0.15,1.95,4.87) | visible=true | worldPos=5.25
+[37] [INFO ] m04-render               | t=949.8ms | sample=10% | progress=0.111 | uRadius=0.044 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.84,4.86) | meshPos=(0.15,1.84,4.86) | visible=true | worldPos=5.20
+[38] [INFO ] m03-contact              | t=966.5ms | frame=40 | dt=16.7 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.405 | obj=前墙 | hysteresis=0
+[39] [INFO ] m04-render               | t=983.2ms | sample=90% | progress=0.916 | uRadius=0.366 | uMaxRadius=0.400 | uAlpha=0.187 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.87,4.86) | meshPos=(0.15,1.87,4.86) | visible=true | worldPos=5.21
+[40] [INFO ] m03-contact              | t=1051.4ms | frame=45 | dt=18.2 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.367 | obj=前墙 | hysteresis=0
+[41] [INFO ] m04-trigger              | t=1051.5ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=6
+[42] [INFO ] m04-contact-sustained    | t=1051.5ms | intensity=1.0000 | dt=0.0182 | activeRipples=6
+[43] [INFO ] m04-render               | t=1051.5ms | sample=50% | progress=0.530 | uRadius=0.212 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.85,4.86) | meshPos=(0.15,1.85,4.86) | visible=true | worldPos=5.21
+[44] [INFO ] m04-update-done          | t=1051.5ms | totalAge=0.6179 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[45] [INFO ] m04-render               | t=1051.5ms | sample=50% | progress=0.511 | uRadius=0.766 | uMaxRadius=1.500 | uAlpha=1.000 | meshScale=1.000 | sphereR=1.500 | center=(0.15,1.35,4.30) | meshPos=(0.15,1.35,4.30) | visible=true | worldPos=4.51
+[46] [INFO ] m03-collision            | t=1067.3ms | obj=前墙 | material=wall | distance=0.02 | cause=contact | point=(0.15,1.90,4.86)
+[47] [INFO ] m04-render               | t=1116.7ms | sample=10% | progress=0.109 | uRadius=0.043 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.79,4.86) | meshPos=(0.15,1.79,4.86) | visible=true | worldPos=5.19
+[48] [INFO ] m03-contact              | t=1133.5ms | frame=50 | dt=16.8 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.403 | obj=前墙 | hysteresis=0
+[49] [INFO ] m04-render               | t=1133.5ms | sample=90% | progress=0.916 | uRadius=0.367 | uMaxRadius=0.400 | uAlpha=0.186 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.95,4.87) | meshPos=(0.15,1.95,4.87) | visible=true | worldPos=5.25
+[50] [INFO ] m04-trigger              | t=1183.7ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=6
+[51] [INFO ] m04-contact-sustained    | t=1183.7ms | intensity=1.0000 | dt=0.0166 | activeRipples=6
+[52] [INFO ] m04-render               | t=1183.7ms | sample=50% | progress=0.501 | uRadius=0.200 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.84,4.86) | meshPos=(0.15,1.84,4.86) | visible=true | worldPos=5.20
+[53] [INFO ] m04-update-done          | t=1183.7ms | totalAge=0.6001 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[54] [INFO ] m03-contact              | t=1216.6ms | frame=55 | dt=16.6 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.445 | obj=前墙 | hysteresis=0
+[55] [INFO ] m04-render               | t=1283.6ms | sample=90% | progress=0.917 | uRadius=0.367 | uMaxRadius=0.400 | uAlpha=0.184 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.85,4.86) | meshPos=(0.15,1.85,4.86) | visible=true | worldPos=5.21
+[56] [INFO ] m03-contact              | t=1300.1ms | frame=60 | dt=16.5 | contactForce=1 | penetration=0.02 | penMm=20 | tOnCane=0.447 | obj=前墙 | hysteresis=0
+[57] [INFO ] m03-physics              | t=1300.2ms | frame=60 | tag=collision | dt=16.5 | springAngleDeg=88.13 | angularVel=4.8831 | penMm=20 | tOnCane=0.447 | contactForce=1 | cur2lookDeg=87.77 | effectiveLength=1.2 | baseLength=1.2 | obj=前墙
+[58] [INFO ] m03-timeline             | t=1300.2ms | frame=60 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.0195,0.9983,-0.0557) | lookDir=(0.3466,-0.0200,-0.9378) | handPos=(0.17,1.35,4.96) | cur2lookDeg=87.77 | contactForce=1 | hasCollision=true | contactHysteresis=0 | angularVel=4.8831 | isInContact=true | nColliders=14
+[59] [INFO ] m03-warn                 | t=1316.7ms | frame=61 | type=direction-jump | deltaDeg=7.94 | prevDir=(0.019,0.998,-0.056) | curDir=(-0.028,0.997,0.074) | hasCollision=true | effectiveLength=1.2
+[60] [INFO ] m04-trigger              | t=1333.7ms | mode=1 | intensity=0.5000 | isSustained=YES | lifetime=0.42 | maxRadius=0.25 | brightness=0.23 | ringCount=1 | activeCount=6
+[61] [INFO ] m04-contact-sustained    | t=1333.7ms | intensity=0.5000 | dt=0.0167 | activeRipples=6
+[62] [INFO ] m04-update-done          | t=1333.7ms | totalAge=0.6003 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[63] [INFO ] m04-render               | t=1366.7ms | sample=50% | progress=0.525 | uRadius=0.210 | uMaxRadius=0.400 | uAlpha=1.000 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.79,4.86) | meshPos=(0.15,1.79,4.86) | visible=true | worldPos=5.19
+[64] [INFO ] m03-contact-end          | t=1400.3ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0625
+[65] [INFO ] m04-contact-end          | t=1400.3ms | activeRipples=5
+[66] [INFO ] m04-render               | t=1433.4ms | sample=90% | progress=0.917 | uRadius=0.367 | uMaxRadius=0.400 | uAlpha=0.185 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.84,4.86) | meshPos=(0.15,1.84,4.86) | visible=true | worldPos=5.20
+[67] [INFO ] m04-update-done          | t=1483.3ms | totalAge=0.6000 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[68] [INFO ] m04-render               | t=1600.0ms | sample=90% | progress=0.914 | uRadius=0.366 | uMaxRadius=0.400 | uAlpha=0.191 | meshScale=0.267 | sphereR=0.400 | center=(0.15,1.79,4.86) | meshPos=(0.15,1.79,4.86) | visible=true | worldPos=5.19
+[69] [INFO ] m04-render               | t=1650.0ms | sample=90% | progress=0.910 | uRadius=1.365 | uMaxRadius=1.500 | uAlpha=0.201 | meshScale=1.000 | sphereR=1.500 | center=(0.15,1.35,4.30) | meshPos=(0.15,1.35,4.30) | visible=true | worldPos=4.51
+[70] [INFO ] m04-update-done          | t=1666.7ms | totalAge=0.6152 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[71] [INFO ] m04-update-done          | t=1766.6ms | totalAge=0.4329 | lifetime=0.42 | intensity=0.50 | isSustained=YES | mode=1 | maxRadius=0.25 | ringCount=1
+[72] [INFO ] m04-update-done          | t=1800.0ms | totalAge=0.6162 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[73] [INFO ] m04-update-done          | t=1800.0ms | totalAge=1.5144 | lifetime=1.50 | intensity=1.00 | isSustained=NO | mode=1 | maxRadius=1.50 | ringCount=2
+[74] [INFO ] m03-contact-start        | t=2083.2ms | force=0.4979 | penMm=7.5 | obj=浅色木桌_桌面 | tOnCane=0.988
+[75] [INFO ] m03-collision            | t=2083.2ms | obj=浅色木桌_桌面 | material=default | distance=0.007 | cause=contact | point=(1.54,0.78,2.16)
+[76] [INFO ] m04-trigger              | t=2083.3ms | mode=1 | intensity=0.4979 | isSustained=NO | lifetime=1.05 | maxRadius=0.90 | brightness=0.65 | ringCount=1 | activeCount=1
+[77] [INFO ] m04-contact-start        | t=2083.3ms | intensity=0.4979 | px=1.538 | py=0.780 | pz=2.158 | mode=1
+[78] [INFO ] m03-contact              | t=2133.2ms | frame=110 | dt=16.7 | contactForce=0.8023 | penetration=0.012 | penMm=12 | tOnCane=0.98 | obj=浅色木桌_桌面 | hysteresis=0
+[79] [INFO ] m03-contact              | t=2216.4ms | frame=115 | dt=16.7 | contactForce=0.7221 | penetration=0.0108 | penMm=10.8 | tOnCane=0.982 | obj=浅色木桌_桌面 | hysteresis=0
+[80] [INFO ] m04-trigger              | t=2233.3ms | mode=1 | intensity=0.7089 | isSustained=YES | lifetime=0.50 | maxRadius=0.31 | brightness=0.28 | ringCount=1 | activeCount=2
+[81] [INFO ] m04-contact-sustained    | t=2233.3ms | intensity=0.7089 | dt=0.0169 | activeRipples=2
+[82] [INFO ] m03-contact              | t=2300.1ms | frame=120 | dt=17 | contactForce=0.6992 | penetration=0.0105 | penMm=10.5 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[83] [INFO ] m03-physics              | t=2300.1ms | frame=120 | tag=collision | dt=17 | springAngleDeg=18.83 | angularVel=1.075 | penMm=10.5 | tOnCane=0.983 | contactForce=0.6992 | cur2lookDeg=18.8 | effectiveLength=1.2 | baseLength=1.2 | obj=浅色木桌_桌面
+[84] [INFO ] m03-timeline             | t=2300.1ms | frame=120 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.6070,-0.4964,-0.6206) | lookDir=(0.4829,-0.7486,-0.4542) | handPos=(0.85,1.39,2.93) | cur2lookDeg=18.8 | contactForce=0.6992 | hasCollision=true | contactHysteresis=0 | angularVel=1.075 | isInContact=true | nColliders=14
+[85] [INFO ] m03-collision            | t=2350.0ms | obj=浅色木桌_桌面 | material=default | distance=0.01 | cause=contact | point=(1.57,0.78,2.21)
+[86] [INFO ] m03-contact              | t=2383.2ms | frame=125 | dt=16.5 | contactForce=0.6817 | penetration=0.0102 | penMm=10.2 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[87] [INFO ] m04-trigger              | t=2383.2ms | mode=1 | intensity=0.6817 | isSustained=YES | lifetime=0.49 | maxRadius=0.30 | brightness=0.27 | ringCount=1 | activeCount=3
+[88] [INFO ] m04-contact-sustained    | t=2383.2ms | intensity=0.6817 | dt=0.0165 | activeRipples=3
+[89] [INFO ] m03-contact              | t=2466.5ms | frame=130 | dt=16.6 | contactForce=0.7411 | penetration=0.0111 | penMm=11.1 | tOnCane=0.982 | obj=浅色木桌_桌面 | hysteresis=0
+[90] [INFO ] m04-trigger              | t=2533.2ms | mode=1 | intensity=0.7837 | isSustained=YES | lifetime=0.52 | maxRadius=0.34 | brightness=0.30 | ringCount=1 | activeCount=4
+[91] [INFO ] m04-contact-sustained    | t=2533.2ms | intensity=0.7837 | dt=0.0166 | activeRipples=4
+[92] [INFO ] m03-contact              | t=2549.9ms | frame=135 | dt=16.7 | contactForce=0.7395 | penetration=0.0111 | penMm=11.1 | tOnCane=0.981 | obj=浅色木桌_桌面 | hysteresis=0
+[93] [INFO ] m03-collision            | t=2616.6ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(1.64,0.78,2.18)
+[94] [INFO ] m03-contact              | t=2633.2ms | frame=140 | dt=16.6 | contactForce=0.5217 | penetration=0.0078 | penMm=7.8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[95] [INFO ] m04-trigger              | t=2683.3ms | mode=1 | intensity=0.4247 | isSustained=YES | lifetime=0.40 | maxRadius=0.23 | brightness=0.21 | ringCount=1 | activeCount=5
+[96] [INFO ] m04-contact-sustained    | t=2683.3ms | intensity=0.4247 | dt=0.0166 | activeRipples=5
+[97] [INFO ] m03-contact              | t=2716.5ms | frame=145 | dt=16.7 | contactForce=0.3742 | penetration=0.0056 | penMm=5.6 | tOnCane=0.99 | obj=浅色木桌_桌面 | hysteresis=0
+[98] [INFO ] m04-update-done          | t=2733.1ms | totalAge=0.4998 | lifetime=0.50 | intensity=0.71 | isSustained=YES | mode=1 | maxRadius=0.31 | ringCount=1
+[99] [INFO ] m03-contact              | t=2799.6ms | frame=150 | dt=16.6 | contactForce=0.2664 | penetration=0.004 | penMm=4 | tOnCane=0.993 | obj=浅色木桌_桌面 | hysteresis=0
+[100] [INFO ] m04-trigger              | t=2833.1ms | mode=1 | intensity=0.2413 | isSustained=YES | lifetime=0.33 | maxRadius=0.17 | brightness=0.16 | ringCount=1 | activeCount=5
+[101] [INFO ] m04-contact-sustained    | t=2833.1ms | intensity=0.2413 | dt=0.0167 | activeRipples=5
+[102] [INFO ] m03-collision            | t=2883.1ms | obj=浅色木桌_桌面 | material=default | distance=0.003 | cause=contact | point=(1.74,0.78,2.20)
+[103] [INFO ] m03-contact              | t=2883.1ms | frame=155 | dt=16.6 | contactForce=0.2016 | penetration=0.003 | penMm=3 | tOnCane=0.995 | obj=浅色木桌_桌面 | hysteresis=0
+[104] [INFO ] m04-update-done          | t=2883.1ms | totalAge=0.4999 | lifetime=0.49 | intensity=0.68 | isSustained=YES | mode=1 | maxRadius=0.30 | ringCount=1
+[105] [INFO ] m03-contact              | t=2966.4ms | frame=160 | dt=16.7 | contactForce=0.153 | penetration=0.0023 | penMm=2.3 | tOnCane=0.996 | obj=浅色木桌_桌面 | hysteresis=0
+[106] [INFO ] m04-trigger              | t=2999.7ms | mode=1 | intensity=0.1423 | isSustained=YES | lifetime=0.30 | maxRadius=0.14 | brightness=0.14 | ringCount=1 | activeCount=5
+[107] [INFO ] m04-contact-sustained    | t=2999.7ms | intensity=0.1423 | dt=0.0167 | activeRipples=5
+[108] [INFO ] m03-contact              | t=3049.7ms | frame=165 | dt=16.8 | contactForce=0.1309 | penetration=0.002 | penMm=2 | tOnCane=0.996 | obj=浅色木桌_桌面 | hysteresis=0
+[109] [INFO ] m04-update-done          | t=3066.3ms | totalAge=0.5331 | lifetime=0.52 | intensity=0.78 | isSustained=YES | mode=1 | maxRadius=0.34 | ringCount=1
+[110] [INFO ] m04-update-done          | t=3083.2ms | totalAge=0.3998 | lifetime=0.40 | intensity=0.42 | isSustained=YES | mode=1 | maxRadius=0.23 | ringCount=1
+[111] [INFO ] m03-contact              | t=3133.1ms | frame=170 | dt=16.7 | contactForce=0.1282 | penetration=0.0019 | penMm=1.9 | tOnCane=0.997 | obj=浅色木桌_桌面 | hysteresis=0
+[112] [INFO ] m04-trigger              | t=3133.1ms | mode=1 | intensity=0.1282 | isSustained=YES | lifetime=0.29 | maxRadius=0.14 | brightness=0.13 | ringCount=1 | activeCount=4
+[113] [INFO ] m04-contact-sustained    | t=3133.1ms | intensity=0.1282 | dt=0.0167 | activeRipples=4
+[114] [INFO ] m04-update-done          | t=3133.1ms | totalAge=1.0498 | lifetime=1.05 | intensity=0.50 | isSustained=NO | mode=1 | maxRadius=0.90 | ringCount=1
+[115] [INFO ] m03-collision            | t=3183.1ms | obj=浅色木桌_桌面 | material=default | distance=0.002 | cause=contact | point=(1.77,0.78,2.21)
+[116] [INFO ] m04-update-done          | t=3183.2ms | totalAge=0.3501 | lifetime=0.33 | intensity=0.24 | isSustained=YES | mode=1 | maxRadius=0.17 | ringCount=1
+[117] [INFO ] m04-contact-end          | t=3199.7ms | activeRipples=2
+[118] [INFO ] m03-contact-end          | t=3283.1ms | forceAtEnd=0 | hysteresisFrames=5 | smoothedForce=0.0032
+[119] [INFO ] m03-physics              | t=3299.7ms | frame=180 | tag=idle | dt=16.6 | springAngleDeg=8.61 | angularVel=0.2437 | cur2lookDeg=8.38 | effectiveLength=1.2 | baseLength=1.2 | contactForce=0 | hysteresis=6
+[120] [INFO ] m03-timeline             | t=3299.7ms | frame=180 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.7134,-0.4368,-0.5480) | lookDir=(0.7517,-0.3012,-0.5867) | handPos=(0.98,1.34,2.81) | cur2lookDeg=8.38 | contactForce=0 | hasCollision=false | contactHysteresis=6 | angularVel=0.2437 | isInContact=false | nColliders=14
+[121] [INFO ] m04-update-done          | t=3299.7ms | totalAge=0.3000 | lifetime=0.30 | intensity=0.14 | isSustained=YES | mode=1 | maxRadius=0.14 | ringCount=1
+[122] [INFO ] m04-update-done          | t=3433.0ms | totalAge=0.2999 | lifetime=0.29 | intensity=0.13 | isSustained=YES | mode=1 | maxRadius=0.14 | ringCount=1
+[123] [INFO ] m03-contact-start        | t=3983.1ms | force=0.1129 | penMm=1.7 | obj=浅色木桌_桌面 | tOnCane=0.997
+[124] [INFO ] m04-trigger              | t=3983.1ms | mode=1 | intensity=0.1129 | isSustained=NO | lifetime=0.70 | maxRadius=0.44 | brightness=0.38 | ringCount=1 | activeCount=1
+[125] [INFO ] m04-contact-start        | t=3983.1ms | intensity=0.1129 | px=1.665 | py=0.780 | pz=2.250 | mode=1
+[126] [INFO ] m03-collision            | t=3999.7ms | obj=浅色木桌_桌面 | material=default | distance=0.008 | cause=contact | point=(1.65,0.78,2.26)
+[127] [INFO ] m03-contact              | t=4049.7ms | frame=225 | dt=16.7 | contactForce=0.6079 | penetration=0.0091 | penMm=9.1 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[128] [INFO ] m03-contact              | t=4133.1ms | frame=230 | dt=16.5 | contactForce=0.6159 | penetration=0.0092 | penMm=9.2 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[129] [INFO ] m04-trigger              | t=4133.2ms | mode=1 | intensity=0.6159 | isSustained=YES | lifetime=0.47 | maxRadius=0.28 | brightness=0.25 | ringCount=1 | activeCount=2
+[130] [INFO ] m04-contact-sustained    | t=4133.2ms | intensity=0.6159 | dt=0.0165 | activeRipples=2
+[131] [INFO ] m03-contact              | t=4216.3ms | frame=235 | dt=16.6 | contactForce=0.6239 | penetration=0.0094 | penMm=9.4 | tOnCane=0.985 | obj=浅色木桌_桌面 | hysteresis=0
+[132] [INFO ] m03-collision            | t=4266.2ms | obj=浅色木桌_桌面 | material=default | distance=0.009 | cause=contact | point=(1.62,0.78,2.24)
+[133] [INFO ] m03-contact              | t=4299.8ms | frame=240 | dt=16.7 | contactForce=0.6311 | penetration=0.0095 | penMm=9.5 | tOnCane=0.984 | obj=浅色木桌_桌面 | hysteresis=0
+[134] [INFO ] m03-physics              | t=4299.8ms | frame=240 | tag=collision | dt=16.7 | springAngleDeg=17.58 | angularVel=0.9606 | penMm=9.5 | tOnCane=0.984 | contactForce=0.6311 | cur2lookDeg=17.58 | effectiveLength=1.2 | baseLength=1.2 | obj=浅色木桌_桌面
+[135] [INFO ] m03-timeline             | t=4299.8ms | frame=240 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.6435,-0.4920,-0.5864) | lookDir=(0.4884,-0.7311,-0.4763) | handPos=(0.86,1.39,2.92) | cur2lookDeg=17.58 | contactForce=0.6311 | hasCollision=true | contactHysteresis=0 | angularVel=0.9606 | isInContact=true | nColliders=14
+[136] [INFO ] m04-trigger              | t=4299.8ms | mode=1 | intensity=0.6311 | isSustained=YES | lifetime=0.47 | maxRadius=0.29 | brightness=0.26 | ringCount=1 | activeCount=3
+[137] [INFO ] m04-contact-sustained    | t=4299.8ms | intensity=0.6311 | dt=0.0167 | activeRipples=3
+[138] [INFO ] m03-contact              | t=4383.0ms | frame=245 | dt=16.6 | contactForce=0.6634 | penetration=0.01 | penMm=10 | tOnCane=0.983 | obj=浅色木桌_桌面 | hysteresis=0
+[139] [INFO ] m04-trigger              | t=4449.8ms | mode=1 | intensity=0.6430 | isSustained=YES | lifetime=0.48 | maxRadius=0.29 | brightness=0.26 | ringCount=1 | activeCount=4
+[140] [INFO ] m04-contact-sustained    | t=4449.8ms | intensity=0.6430 | dt=0.0168 | activeRipples=4
+[141] [INFO ] m03-contact              | t=4466.4ms | frame=250 | dt=16.6 | contactForce=0.6146 | penetration=0.0092 | penMm=9.2 | tOnCane=0.984 | obj=浅色木桌_桌面 | hysteresis=0
+[142] [INFO ] m03-collision            | t=4516.4ms | obj=浅色木桌_桌面 | material=default | distance=0.008 | cause=contact | point=(1.64,0.78,2.20)
+[143] [INFO ] m03-contact              | t=4549.7ms | frame=255 | dt=16.5 | contactForce=0.5336 | penetration=0.008 | penMm=8 | tOnCane=0.986 | obj=浅色木桌_桌面 | hysteresis=0
+[144] [INFO ] m04-trigger              | t=4583.0ms | mode=1 | intensity=0.5183 | isSustained=YES | lifetime=0.43 | maxRadius=0.26 | brightness=0.23 | ringCount=1 | activeCount=5
+[145] [INFO ] m04-contact-sustained    | t=4583.0ms | intensity=0.5183 | dt=0.0166 | activeRipples=5
+[146] [INFO ] m04-update-done          | t=4599.8ms | totalAge=0.4666 | lifetime=0.47 | intensity=0.62 | isSustained=YES | mode=1 | maxRadius=0.28 | ringCount=1
+[147] [INFO ] m03-contact              | t=4633.1ms | frame=260 | dt=16.7 | contactForce=0.4948 | penetration=0.0074 | penMm=7.4 | tOnCane=0.987 | obj=浅色木桌_桌面 | hysteresis=0
+[148] [INFO ] m04-update-done          | t=4699.8ms | totalAge=0.7167 | lifetime=0.70 | intensity=0.11 | isSustained=NO | mode=1 | maxRadius=0.44 | ringCount=1
+[149] [INFO ] m03-contact              | t=4716.3ms | frame=265 | dt=16.5 | contactForce=0.4757 | penetration=0.0071 | penMm=7.1 | tOnCane=0.988 | obj=浅色木桌_桌面 | hysteresis=0
+[150] [INFO ] m04-trigger              | t=4733.0ms | mode=1 | intensity=0.4508 | isSustained=YES | lifetime=0.41 | maxRadius=0.24 | brightness=0.21 | ringCount=1 | activeCount=4
+[151] [INFO ] m04-contact-sustained    | t=4733.0ms | intensity=0.4508 | dt=0.0168 | activeRipples=4
+[152] [INFO ] m03-collision            | t=4766.4ms | obj=浅色木桌_桌面 | material=default | distance=0.006 | cause=contact | point=(1.67,0.78,2.18)
+[153] [INFO ] m04-update-done          | t=4783.0ms | totalAge=0.4832 | lifetime=0.47 | intensity=0.63 | isSustained=YES | mode=1 | maxRadius=0.29 | ringCount=1
+[154] [INFO ] m03-contact              | t=4799.8ms | frame=270 | dt=16.7 | contactForce=0.3957 | penetration=0.0059 | penMm=5.9 | tOnCane=0.99 | obj=浅色木桌_桌面 | hysteresis=0
+[155] [INFO ] m03-contact              | t=4883.0ms | frame=275 | dt=16.7 | contactForce=0.3217 | penetration=0.0048 | penMm=4.8 | tOnCane=0.991 | obj=浅色木桌_桌面 | hysteresis=0
+[156] [INFO ] m04-trigger              | t=4883.1ms | mode=1 | intensity=0.3217 | isSustained=YES | lifetime=0.36 | maxRadius=0.20 | brightness=0.18 | ringCount=1 | activeCount=4
+[157] [INFO ] m04-contact-sustained    | t=4883.1ms | intensity=0.3217 | dt=0.0167 | activeRipples=4
+[158] [INFO ] m04-update-done          | t=4933.0ms | totalAge=0.4832 | lifetime=0.48 | intensity=0.64 | isSustained=YES | mode=1 | maxRadius=0.29 | ringCount=1
+[159] [INFO ] m03-contact              | t=4966.4ms | frame=280 | dt=16.7 | contactForce=0.233 | penetration=0.0035 | penMm=3.5 | tOnCane=0.994 | obj=浅色木桌_桌面 | hysteresis=0
+[160] [INFO ] m03-collision            | t=5016.5ms | obj=浅色木桌_桌面 | material=default | distance=0.002 | cause=contact | point=(1.70,0.78,2.17)
+[161] [INFO ] m04-update-done          | t=5016.5ms | totalAge=0.4335 | lifetime=0.43 | intensity=0.52 | isSustained=YES | mode=1 | maxRadius=0.26 | ringCount=1
+[162] [INFO ] m03-contact              | t=5049.8ms | frame=285 | dt=16.8 | contactForce=0.1089 | penetration=0.0016 | penMm=1.6 | tOnCane=0.997 | obj=浅色木桌_桌面 | hysteresis=0
+[163] [INFO ] m04-trigger              | t=5049.8ms | mode=1 | intensity=0.1089 | isSustained=YES | lifetime=0.29 | maxRadius=0.13 | brightness=0.13 | ringCount=1 | activeCount=3
+[164] [INFO ] m04-contact-sustained    | t=5049.8ms | intensity=0.1089 | dt=0.0168 | activeRipples=3
+[165] [INFO ] m03-contact              | t=5133.1ms | frame=290 | dt=16.4 | contactForce=0.1697 | penetration=0.0025 | penMm=2.5 | tOnCane=0.996 | obj=浅色木桌_桌面 | hysteresis=0
+[166] [INFO ] m04-update-done          | t=5149.9ms | totalAge=0.4169 | lifetime=0.41 | intensity=0.45 | isSustained=YES | mode=1 | maxRadius=0.24 | ringCount=1
+[167] [INFO ] m04-trigger              | t=5199.7ms | mode=1 | intensity=0.4016 | isSustained=YES | lifetime=0.39 | maxRadius=0.22 | brightness=0.20 | ringCount=1 | activeCount=3
+[168] [INFO ] m04-contact-sustained    | t=5199.7ms | intensity=0.4016 | dt=0.0168 | activeRipples=3
+[169] [INFO ] m03-contact              | t=5216.4ms | frame=295 | dt=16.6 | contactForce=0.4306 | penetration=0.0065 | penMm=6.5 | tOnCane=0.99 | obj=浅色木桌_桌面 | hysteresis=0
+[170] [INFO ] m04-update-done          | t=5249.8ms | totalAge=0.3667 | lifetime=0.36 | intensity=0.32 | isSustained=YES | mode=1 | maxRadius=0.20 | ringCount=1
+[171] [INFO ] m03-collision            | t=5283.0ms | obj=浅色木桌_桌面 | material=default | distance=0.01 | cause=contact | point=(1.57,0.78,2.28)
+[172] [INFO ] m03-contact              | t=5299.7ms | frame=300 | dt=16.7 | contactForce=0.7014 | penetration=0.0105 | penMm=10.5 | tOnCane=0.984 | obj=浅色木桌_桌面 | hysteresis=0
+[173] [INFO ] m03-physics              | t=5299.7ms | frame=300 | tag=collision | dt=16.7 | springAngleDeg=25.72 | angularVel=1.1601 | penMm=10.5 | tOnCane=0.984 | contactForce=0.7014 | cur2lookDeg=25.63 | effectiveLength=1.2 | baseLength=1.2 | obj=浅色木桌_桌面
+[174] [INFO ] m03-timeline             | t=5299.7ms | frame=300 | tag=snapshot | effLen=1.2 | baseLen=1.2 | curDir=(0.6167,-0.5239,-0.5875) | lookDir=(0.3658,-0.8393,-0.4022) | handPos=(0.84,1.43,2.96) | cur2lookDeg=25.63 | contactForce=0.7014 | hasCollision=true | contactHysteresis=0 | angularVel=1.1601 | isInContact=true | nColliders=14
+[175] [INFO ] m04-trigger              | t=5333.2ms | mode=1 | intensity=0.7767 | isSustained=YES | lifetime=0.52 | maxRadius=0.33 | brightness=0.29 | ringCount=1 | activeCount=3
+[176] [INFO ] m04-contact-sustained    | t=5333.2ms | intensity=0.7767 | dt=0.0167 | activeRipples=3
+[177] [INFO ] m04-update-done          | t=5349.8ms | totalAge=0.3000 | lifetime=0.29 | intensity=0.11 | isSustained=YES | mode=1 | maxRadius=0.13 | ringCount=1
+[178] [INFO ] m03-contact              | t=5383.1ms | frame=305 | dt=16.8 | contactForce=0.8236 | penetration=0.0124 | penMm=12.4 | tOnCane=0.981 | obj=浅色木桌_桌面 | hysteresis=0
+[179] [INFO ] m03-contact              | t=5466.4ms | frame=310 | dt=16.7 | contactForce=0.8779 | penetration=0.0132 | penMm=13.2 | tOnCane=0.98 | obj=浅色木桌_桌面 | hysteresis=0
+[180] [INFO ] m04-trigger              | t=5499.8ms | mode=1 | intensity=0.8897 | isSustained=YES | lifetime=0.56 | maxRadius=0.37 | brightness=0.32 | ringCount=1 | activeCount=3
+[181] [INFO ] m04-contact-sustained    | t=5499.8ms | intensity=0.8897 | dt=0.0168 | activeRipples=3
+[182] [INFO ] m03-collision            | t=5533.1ms | obj=浅色木桌_桌面 | material=default | distance=0.014 | cause=contact | point=(1.55,0.78,2.26)
+[183] [INFO ] m03-contact              | t=5549.8ms | frame=315 | dt=16.7 | contactForce=1 | penetration=0.0152 | penMm=15.2 | tOnCane=0.977 | obj=浅色木桌_桌面 | hysteresis=0
+[184] [INFO ] m04-update-done          | t=5599.6ms | totalAge=0.3999 | lifetime=0.39 | intensity=0.40 | isSustained=YES | mode=1 | maxRadius=0.22 | ringCount=1
+[185] [INFO ] m03-contact              | t=5633.0ms | frame=320 | dt=16.6 | contactForce=0.9162 | penetration=0.0137 | penMm=13.7 | tOnCane=0.977 | obj=浅色木桌_桌面 | hysteresis=0
+[186] [INFO ] m04-trigger              | t=5649.7ms | mode=1 | intensity=0.4581 | isSustained=YES | lifetime=0.41 | maxRadius=0.24 | brightness=0.21 | ringCount=1 | activeCount=3
+[187] [INFO ] m04-contact-sustained    | t=5649.7ms | intensity=0.4581 | dt=0.0167 | activeRipples=3
+[188] [INFO ] m03-contact-end          | t=5716.3ms | forceAtEnd=0.0573 | hysteresisFrames=5 | smoothedForce=0.0593
+[189] [INFO ] m04-contact-end          | t=5716.3ms | activeRipples=3
+[190] [INFO ] m04-update-done          | t=5866.3ms | totalAge=0.5331 | lifetime=0.52 | intensity=0.78 | isSustained=YES | mode=1 | maxRadius=0.33 | ringCount=1
+[191] [INFO ] m04-update-done          | t=6066.2ms | totalAge=0.4165 | lifetime=0.41 | intensity=0.46 | isSustained=YES | mode=1 | maxRadius=0.24 | ringCount=1
+[192] [INFO ] m04-update-done          | t=6066.2ms | totalAge=0.5664 | lifetime=0.56 | intensity=0.89 | isSustained=YES | mode=1 | maxRadius=0.37 | ringCount=1
+[193] [INFO ] m03-contact-start        | t=6172.3ms | force=1 | penMm=17.8 | obj=地面 | tOnCane=0
+[194] [INFO ] m03-collision            | t=6172.3ms | obj=地面 | material=default | distance=0.018 | cause=contact | point=(-0.17,-0.00,0.70)
+[195] [INFO ] m04-trigger              | t=6172.3ms | mode=1 | intensity=1.0000 | isSustained=NO | lifetime=1.50 | maxRadius=1.50 | brightness=1.00 | ringCount=2 | activeCount=1
+[196] [INFO ] m04-contact-start        | t=6172.3ms | intensity=1.0000 | px=-0.169 | py=-0.000 | pz=0.701 | mode=1
+[197] [INFO ] m03-collision            | t=6183.0ms | obj=地面 | material=default | distance=2.248 | cause=extend | point=(-0.15,-0.00,0.64)
+[198] [INFO ] m03-contact              | t=6222.2ms | frame=355 | dt=15.8 | contactForce=0.4968 | penetration=0.0075 | penMm=7.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[199] [INFO ] m03-collision            | t=6238.6ms | obj=地面 | material=default | distance=2.268 | cause=extend | point=(-0.16,-0.00,0.63)
+[200] [INFO ] m03-contact              | t=6306.2ms | frame=360 | dt=17.6 | contactForce=0.8538 | penetration=0.0128 | penMm=12.8 | tOnCane=0 | obj=地面 | hysteresis=0
+[201] [INFO ] m03-physics              | t=6306.2ms | frame=360 | tag=collision | dt=17.6 | springAngleDeg=15.58 | angularVel=0.6691 | penMm=12.8 | tOnCane=0 | contactForce=0.8538 | cur2lookDeg=15.55 | effectiveLength=2.248 | baseLength=2.6 | obj=地面
+[202] [INFO ] m03-timeline             | t=6306.2ms | frame=360 | tag=snapshot | effLen=2.2479 | baseLen=2.6 | curDir=(0.2324,-0.6156,-0.7530) | lookDir=(0.1452,-0.8028,-0.5783) | handPos=(-0.71,1.41,2.35) | cur2lookDeg=15.55 | contactForce=0.8538 | hasCollision=true | contactHysteresis=0 | angularVel=0.6691 | isInContact=true | nColliders=14
+[203] [INFO ] m04-trigger              | t=6322.5ms | mode=1 | intensity=0.6636 | isSustained=YES | lifetime=0.48 | maxRadius=0.30 | brightness=0.27 | ringCount=1 | activeCount=2
+[204] [INFO ] m04-contact-sustained    | t=6322.5ms | intensity=0.6636 | dt=0.0163 | activeRipples=2
+[205] [INFO ] m03-contact              | t=6388.7ms | frame=365 | dt=15.3 | contactForce=0.6831 | penetration=0.0102 | penMm=10.2 | tOnCane=0 | obj=地面 | hysteresis=0
+[206] [INFO ] m03-collision            | t=6422.4ms | obj=地面 | material=default | distance=0.012 | cause=contact | point=(-0.22,-0.00,0.72)
+[207] [INFO ] m03-contact              | t=6472.3ms | frame=370 | dt=16.4 | contactForce=1 | penetration=0.0163 | penMm=16.3 | tOnCane=0 | obj=地面 | hysteresis=0
+[208] [INFO ] m04-trigger              | t=6472.3ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=3
+[209] [INFO ] m04-contact-sustained    | t=6472.3ms | intensity=1.0000 | dt=0.0164 | activeRipples=3
+[210] [INFO ] m03-contact              | t=6555.8ms | frame=375 | dt=17.4 | contactForce=1 | penetration=0.0233 | penMm=23.3 | tOnCane=0 | obj=地面 | hysteresis=0
+[211] [INFO ] m04-trigger              | t=6622.5ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=4
+[212] [INFO ] m04-contact-sustained    | t=6622.5ms | intensity=1.0000 | dt=0.0162 | activeRipples=4
+[213] [INFO ] m03-contact              | t=6639.9ms | frame=380 | dt=17.5 | contactForce=1 | penetration=0.0283 | penMm=28.3 | tOnCane=0 | obj=地面 | hysteresis=0
+[214] [INFO ] m03-collision            | t=6688.5ms | obj=地面 | material=default | distance=0.027 | cause=contact | point=(-0.27,-0.00,0.81)
+[215] [INFO ] m03-warn                 | t=6705.6ms | frame=384 | type=deep-penetration | penMm=33.8 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[216] [INFO ] m03-contact              | t=6721.7ms | frame=385 | dt=16.1 | contactForce=1 | penetration=0.0327 | penMm=32.7 | tOnCane=0 | obj=地面 | hysteresis=0
+[217] [INFO ] m03-warn                 | t=6721.7ms | frame=385 | type=deep-penetration | penMm=32.7 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[218] [INFO ] m03-warn                 | t=6749.6ms | frame=387 | type=deep-penetration | penMm=44.7 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[219] [INFO ] m03-warn                 | t=6766.3ms | frame=388 | type=deep-penetration | penMm=32.7 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[220] [INFO ] m03-warn                 | t=6782.9ms | frame=389 | type=deep-penetration | penMm=34.2 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[221] [INFO ] m04-trigger              | t=6782.9ms | mode=1 | intensity=1.0000 | isSustained=YES | lifetime=0.60 | maxRadius=0.40 | brightness=0.35 | ringCount=1 | activeCount=5
+[222] [INFO ] m04-contact-sustained    | t=6782.9ms | intensity=1.0000 | dt=0.0166 | activeRipples=5
+[223] [INFO ] m03-contact              | t=6799.5ms | frame=390 | dt=16.7 | contactForce=1 | penetration=0.0305 | penMm=30.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[224] [INFO ] m03-warn                 | t=6799.5ms | frame=390 | type=deep-penetration | penMm=30.5 | obj=地面 | tOnCane=0 | effectiveLength=2.248
+[225] [INFO ] m04-update-done          | t=6816.2ms | totalAge=0.4937 | lifetime=0.48 | intensity=0.66 | isSustained=YES | mode=1 | maxRadius=0.30 | ringCount=1
+[226] [INFO ] m03-contact              | t=6882.9ms | frame=395 | dt=16.7 | contactForce=1 | penetration=0.0215 | penMm=21.5 | tOnCane=0 | obj=地面 | hysteresis=0
+[227] [INFO ] m04-trigger              | t=6932.9ms | mode=1 | intensity=0.1250 | isSustained=YES | lifetime=0.29 | maxRadius=0.14 | brightness=0.13 | ringCount=1 | activeCount=5
+[228] [INFO ] m04-contact-sustained    | t=6932.9ms | intensity=0.1250 | dt=0.0166 | activeRipples=5
+[229] [INFO ] m03-contact-end          | t=6966.1ms | forceAtEnd=0.0625 | hysteresisFrames=5 | smoothedForce=0.0625
+[230] [INFO ] m04-contact-end          | t=6966.1ms | activeRipples=5
+[231] [INFO ] m04-update-done          | t=7082.9ms | totalAge=0.6106 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[232] [INFO ] m04-update-done          | t=7232.8ms | totalAge=0.2999 | lifetime=0.29 | intensity=0.13 | isSustained=YES | mode=1 | maxRadius=0.14 | ringCount=1
+[233] [INFO ] m04-update-done          | t=7232.9ms | totalAge=0.6103 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[234] [INFO ] m03-physics              | t=7299.5ms | frame=420 | tag=idle | dt=16.7 | springAngleDeg=17.78 | angularVel=1.0551 | cur2lookDeg=16.77 | effectiveLength=2.248 | baseLength=2.6 | contactForce=0 | hysteresis=25
+[235] [INFO ] m03-timeline             | t=7299.5ms | frame=420 | tag=snapshot | effLen=2.2479 | baseLen=2.6 | curDir=(0.2750,-0.2544,-0.9272) | lookDir=(0.3125,0.0340,-0.9493) | handPos=(-0.56,1.35,1.85) | cur2lookDeg=16.77 | contactForce=0 | hasCollision=false | contactHysteresis=25 | angularVel=1.0551 | isInContact=false | nColliders=14
+[236] [INFO ] m04-update-done          | t=7399.6ms | totalAge=0.6167 | lifetime=0.60 | intensity=1.00 | isSustained=YES | mode=1 | maxRadius=0.40 | ringCount=1
+[237] [INFO ] m04-update-done          | t=7682.9ms | totalAge=1.5106 | lifetime=1.50 | intensity=1.00 | isSustained=NO | mode=1 | maxRadius=1.50 | ringCount=2
+[238] [INFO ] m03-contact-start        | t=7766.1ms | force=0.8494 | penMm=12.7 | obj=金属管B | tOnCane=0.994
+[239] [INFO ] m03-collision            | t=7766.1ms | obj=金属管B | material=metal | distance=0.013 | cause=contact | point=(0.99,1.37,-2.94)
+[240] [INFO ] m04-trigger              | t=7766.2ms | mode=1 | intensity=0.8494 | isSustained=NO | lifetime=1.36 | maxRadius=1.32 | brightness=0.89 | ringCount=2 | activeCount=1
+[241] [INFO ] m04-contact-start        | t=7766.2ms | intensity=0.8494 | px=0.987 | py=1.375 | pz=-2.940 | mode=1
+[242] [INFO ] m03-contact              | t=7799.5ms | frame=450 | dt=16.8 | contactForce=0.4608 | penetration=0.0069 | penMm=6.9 | tOnCane=0.997 | obj=金属管B | hysteresis=0
+[243] [INFO ] m03-contact              | t=7882.9ms | frame=455 | dt=16.7 | contactForce=0.1556 | penetration=0.0023 | penMm=2.3 | tOnCane=0.999 | obj=金属管B | hysteresis=0
+[244] [INFO ] m04-trigger              | t=7916.3ms | mode=1 | intensity=0.1794 | isSustained=YES | lifetime=0.31 | maxRadius=0.15 | brightness=0.14 | ringCount=1 | activeCount=2
+[245] [INFO ] m04-contact-sustained    | t=7916.3ms | intensity=0.1794 | dt=0.0168 | activeRipples=2
+[246] [INFO ] m03-contact              | t=7966.1ms | frame=460 | dt=16.6 | contactForce=0.1764 | penetration=0.0026 | penMm=2.6 | tOnCane=0.999 | obj=金属管B | hysteresis=0
+[247] [INFO ] m03-collision            | t=8016.4ms | obj=金属管B | material=metal | distance=0.003 | cause=contact | point=(1.03,1.35,-2.94)
+[248] [INFO ] m03-contact              | t=8049.6ms | frame=465 | dt=16.7 | contactForce=0.2141 | penetration=0.0032 | penMm=3.2 | tOnCane=0.998 | obj=金属管B | hysteresis=0
+[249] [INFO ] m04-trigger              | t=8066.1ms | mode=1 | intensity=0.2180 | isSustained=YES | lifetime=0.33 | maxRadius=0.17 | brightness=0.15 | ringCount=1 | activeCount=3
+[250] [INFO ] m04-contact-sustained    | t=8066.1ms | intensity=0.2180 | dt=0.0166 | activeRipples=3
+[251] [INFO ] m03-contact              | t=8133.2ms | frame=470 | dt=17 | contactForce=0.2306 | penetration=0.0035 | penMm=3.5 | tOnCane=0.998 | obj=金属管B | hysteresis=0
+[252] [INFO ] m03-contact              | t=8216.3ms | frame=475 | dt=16.8 | contactForce=0.2347 | penetration=0.0035 | penMm=3.5 | tOnCane=0.998 | obj=金属管B | hysteresis=0
+[253] [INFO ] m04-trigger              | t=8216.3ms | mode=1 | intensity=0.2347 | isSustained=YES | lifetime=0.33 | maxRadius=0.17 | brightness=0.16 | ringCount=1 | activeCount=4
+[254] [INFO ] m04-contact-sustained    | t=8216.3ms | intensity=0.2347 | dt=0.0168 | activeRipples=4
+[255] [INFO ] m04-update-done          | t=8232.8ms | totalAge=0.3166 | lifetime=0.31 | intensity=0.18 | isSustained=YES | mode=1 | maxRadius=0.15 | ringCount=1
+[256] [INFO ] m03-collision            | t=8282.9ms | obj=金属管B | material=metal | distance=0.004 | cause=contact | point=(1.03,1.33,-2.94)
+[257] [INFO ] m03-contact              | t=8299.5ms | frame=480 | dt=16.6 | contactForce=0.2338 | penetration=0.0035 | penMm=3.5 | tOnCane=0.998 | obj=金属管B | hysteresis=0
+[258] [INFO ] m03-physics              | t=8299.5ms | frame=480 | tag=collision | dt=16.6 | springAngleDeg=3.01 | angularVel=0.1867 | penMm=3.5 | tOnCane=0.998 | contactForce=0.2338 | cur2lookDeg=3.01 | effectiveLength=2.248 | baseLength=2.6 | obj=金属管B
+[259] [INFO ] m03-timeline             | t=8299.5ms | frame=480 | tag=snapshot | effLen=2.2479 | baseLen=2.6 | curDir=(0.3264,-0.0108,-0.9452) | lookDir=(0.2763,-0.0140,-0.9610) | handPos=(0.30,1.35,-0.80) | cur2lookDeg=3.01 | contactForce=0.2338 | hasCollision=true | contactHysteresis=0 | angularVel=0.1867 | isInContact=true | nColliders=14
+[260] [INFO ] m04-trigger              | t=8366.2ms | mode=1 | intensity=0.1405 | isSustained=YES | lifetime=0.30 | maxRadius=0.14 | brightness=0.14 | ringCount=1 | activeCount=4
+[261] [INFO ] m04-contact-sustained    | t=8366.2ms | intensity=0.1405 | dt=0.0166 | activeRipples=4
+[262] [INFO ] m03-contact              | t=8382.8ms | frame=485 | dt=16.6 | contactForce=0.069 | penetration=0.001 | penMm=1 | tOnCane=1 | obj=金属管B | hysteresis=0
+[263] [INFO ] m04-contact-end          | t=8399.5ms | activeRipples=4
+[264] [INFO ] m04-update-done          | t=8399.5ms | totalAge=0.3334 | lifetime=0.33 | intensity=0.22 | isSustained=YES | mode=1 | maxRadius=0.17 | ringCount=1
+[265] [INFO ] m03-contact-end          | t=8466.1ms | forceAtEnd=0.0043 | hysteresisFrames=5 | smoothedForce=0.0065
+[266] [INFO ] m04-update-done          | t=8549.5ms | totalAge=0.3332 | lifetime=0.33 | intensity=0.23 | isSustained=YES | mode=1 | maxRadius=0.17 | ringCount=1
+[267] [INFO ] m04-update-done          | t=8666.1ms | totalAge=0.2999 | lifetime=0.30 | intensity=0.14 | isSustained=YES | mode=1 | maxRadius=0.14 | ringCount=1
+[268] [INFO ] m04-update-done          | t=9132.8ms | totalAge=1.3667 | lifetime=1.36 | intensity=0.85 | isSustained=NO | mode=1 | maxRadius=1.32 | ringCount=2
+[269] [INFO ] m03-physics              | t=9299.6ms | frame=540 | tag=idle | dt=16.8 | springAngleDeg=0.26 | angularVel=0.0438 | cur2lookDeg=0.22 | effectiveLength=2.248 | baseLength=2.6 | contactForce=0 | hysteresis=55
+[270] [INFO ] m03-timeline             | t=9299.6ms | frame=540 | tag=snapshot | effLen=2.2479 | baseLen=2.6 | curDir=(0.4584,0.0058,-0.8887) | lookDir=(0.4618,0.0060,-0.8870) | handPos=(0.31,1.35,-0.77) | cur2lookDeg=0.22 | contactForce=0 | hasCollision=false | contactHysteresis=55 | angularVel=0.0438 | isInContact=false | nColliders=14

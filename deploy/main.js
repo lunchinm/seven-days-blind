@@ -17,11 +17,12 @@
   const CoreEngine = ModuleRegistry.get('CoreEngine') || window.CoreEngine;
   const FPSController = ModuleRegistry.get('FPSController') || window.FPSController;
   const CaneSystem = ModuleRegistry.get('CaneSystem') || window.CaneSystem;
+  const DifficultySystem = ModuleRegistry.get('DifficultySystem') || window.DifficultySystem;
 
   // ── 全局游戏状态 ──
   const GameState = {
     currentDay: 1,
-    difficulty: 'MEDIUM', // 'HARD' | 'MEDIUM' | 'EASY'
+    difficulty: 'medium', // 'hard' | 'medium' | 'easy'
     isPlaying: false,
     isPaused: false,
     progress: {},
@@ -31,10 +32,12 @@
   let engine = null;
   let fps = null;
   let cane = null;
+  let diff = null;
   let scene = null;
   let camera = null;
   let renderer = null;
   let collisionObjects = [];
+  let sceneObjects = [];  // M05 需要控制的物体列表
 
   // ── DOM 引用 ──
   const ui = {
@@ -73,6 +76,29 @@
 
     // 2. 构建基础测试场景（后续由 M07 SceneBuilder 接管）
     buildTestScene();
+
+    // 2.5. M05: 初始化难度系统
+    diff = new DifficultySystem();
+    diff.applyToScene(scene, sceneObjects);
+
+    // 键盘快捷键：按 1/2/3 切换难度
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      switch (e.key) {
+        case '1': diff.setLevel('hard'); break;
+        case '2': diff.setLevel('medium'); break;
+        case '3': diff.setLevel('easy'); break;
+      }
+    });
+
+    // 难度变化时更新 HUD
+    diff.onChange((level, cfg) => {
+      GameState.difficulty = level;
+      const labelMap = { hard: '难度: 高', medium: '难度: 中', easy: '难度: 低' };
+      ui.difficultyBadge.textContent = `${labelMap[level]} — ${cfg.description}`;
+    });
+
+    console.log('[M10] M05 DifficultySystem 已就绪');
 
     // 3. M02: 初始化第一人称控制器
     fps = new FPSController(camera, renderer.domElement, scene, {
@@ -175,8 +201,8 @@
 
     ui.hudDay.textContent = `Day ${GameState.currentDay} / 7`;
     ui.difficultyBadge.textContent =
-      GameState.difficulty === 'HARD' ? '难度: 高' :
-      GameState.difficulty === 'MEDIUM' ? '难度: 中' : '难度: 低';
+      GameState.difficulty === 'hard' ? '难度: 高' :
+      GameState.difficulty === 'medium' ? '难度: 中' : '难度: 低';
   }
 
   function updateHUD(dt) {
@@ -210,6 +236,7 @@
     floor.userData = { material: 'wall' };
     scene.add(floor);
     collisionObjects.push(floor);
+    sceneObjects.push(floor);
 
     // 几面墙
     addWall(0, 1, -5, 10, 2, 0.3);   // 前方墙
@@ -240,6 +267,7 @@
     mesh.userData = { material: 'wall' };
     scene.add(mesh);
     collisionObjects.push(mesh);
+    sceneObjects.push(mesh);
   }
 
   function addPillar(x, y, z, r, h) {
@@ -253,6 +281,7 @@
     mesh.userData = { material: 'metal' };
     scene.add(mesh);
     collisionObjects.push(mesh);
+    sceneObjects.push(mesh);
   }
 
   // ==================== 启动 ====================

@@ -6,29 +6,192 @@
   <title>M05 难度系统 - 独立调试</title>
   <link rel="stylesheet" href="../../../deploy/css/main.css">
   <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow: hidden; font-family: 'Segoe UI', 'PingFang SC', sans-serif; }
     #canvas-container { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; }
-    #panel { position: fixed; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,0.8); padding: 16px; border-radius: 4px; }
-    #panel h3 { color: #4ECDC4; margin-bottom: 12px; }
-    .diff-btn { display: block; width: 180px; margin: 6px 0; padding: 8px; border: 1px solid rgba(247,247,247,0.3); background: transparent; color: #F7F7F7; cursor: pointer; transition: all 0.3s; }
-    .diff-btn:hover { background: rgba(78,205,196,0.15); }
-    .diff-btn.active { border-color: #4ECDC4; color: #4ECDC4; }
-    #status { margin-top: 12px; font-size: 12px; color: #B0B0B0; }
+
+    /* 提示覆盖层（点击进入 Pointer Lock） */
+    #lock-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      z-index: 20; background: rgba(0,0,0,0.85);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: opacity 0.4s;
+    }
+    #lock-overlay.hidden { opacity: 0; pointer-events: none; }
+    #lock-overlay h2 { color: #F7F7F7; font-size: 20px; letter-spacing: 3px; margin-bottom: 10px; }
+    #lock-overlay p { color: #888; font-size: 13px; }
+
+    /* 左上角控制面板 */
+    #panel {
+      position: fixed;
+      top: 16px; left: 16px;
+      z-index: 10;
+      background: rgba(0,0,0,0.75);
+      padding: 16px 20px; border-radius: 6px;
+      border: 1px solid rgba(247,247,247,0.1);
+      min-width: 220px;
+      transition: opacity 0.3s;
+    }
+    #panel.locked { opacity: 0.35; }
+    #panel h3 {
+      color: #4ECDC4; margin-bottom: 10px;
+      font-size: 14px; letter-spacing: 2px;
+    }
+    .diff-btn {
+      display: block; width: 100%; margin: 5px 0;
+      padding: 8px 12px; border: 1px solid rgba(247,247,247,0.2);
+      background: transparent; color: #F7F7F7;
+      cursor: pointer; border-radius: 3px; font-size: 13px;
+      text-align: left; transition: all 0.25s;
+    }
+    .diff-btn:hover { background: rgba(78,205,196,0.1); border-color: rgba(78,205,196,0.4); }
+    .diff-btn.active { border-color: #4ECDC4; color: #4ECDC4; background: rgba(78,205,196,0.08); }
+    .diff-btn .key-hint { float: right; opacity: 0.4; font-size: 11px; }
+    #status {
+      margin-top: 12px; font-size: 11px; color: #B0B0B0;
+      line-height: 1.6; border-top: 1px solid rgba(247,247,247,0.06);
+      padding-top: 10px;
+    }
+    #status .val { color: #4ECDC4; }
+
+    /* 右下角难度标识 */
+    #difficulty-badge {
+      position: fixed; right: 24px; bottom: 24px;
+      z-index: 10; text-align: right;
+      transition: color 0.4s;
+    }
+    #difficulty-badge .name { font-size: 14px; letter-spacing: 3px; }
+    #difficulty-badge .desc { font-size: 11px; margin-top: 2px; opacity: 0.5; }
+    #difficulty-badge.hard { color: #FF6B6B; }
+    #difficulty-badge.medium { color: #FFD93D; }
+    #difficulty-badge.easy { color: #6BCB77; }
+
+    /* 盲杖长度 HUD */
+    #cane-hud {
+      position: fixed; right: 24px; bottom: 72px;
+      z-index: 10; font-size: 11px;
+      color: rgba(247,247,247,0.35);
+      transition: opacity 0.3s;
+    }
+
+    /* 键盘提示 */
+    #key-hint {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%); z-index: 10;
+      font-size: 12px; color: rgba(247,247,247,0.25);
+      transition: opacity 0.6s;
+    }
+
+    /* ── 触碰提示容器 ── */
+    #touch-hint-container {
+      position: fixed; bottom: 0; left: 0; width: 100%;
+      z-index: 15; pointer-events: none;
+      display: flex; flex-direction: column-reverse;
+      align-items: center;
+      padding-bottom: 80px;
+    }
+    .touch-hint {
+      position: relative;
+      color: #F7F7F7;
+      font-size: 15px; letter-spacing: 2px;
+      text-align: center;
+      white-space: nowrap;
+      /* 初始：下方 + 透明 */
+      opacity: 0;
+      transform: translateY(30px);
+      animation: hintRise 2.2s ease-out forwards;
+      /* 雾状光晕：多层 text-shadow 模拟发光雾 */
+      text-shadow:
+        0 0 8px rgba(78,205,196,0.6),
+        0 0 20px rgba(78,205,196,0.35),
+        0 0 40px rgba(78,205,196,0.18),
+        0 0 60px rgba(78,205,196,0.08),
+        0 4px 16px rgba(0,0,0,0.6);
+    }
+    @keyframes hintRise {
+      0%   { opacity: 0; transform: translateY(30px); }
+      12%  { opacity: 1; transform: translateY(0); }
+      70%  { opacity: 0.9; transform: translateY(-18px); }
+      100% { opacity: 0; transform: translateY(-42px); }
+    }
   </style>
 </head>
 <body>
   <div id="canvas-container"></div>
-  <div id="panel">
-    <h3>M05 难度系统调试</h3>
-    <button class="diff-btn" data-level="HARD">高难度 - 完全黑暗</button>
-    <button class="diff-btn active" data-level="MEDIUM">中难度 - 波纹揭示</button>
-    <button class="diff-btn" data-level="EASY">低难度 - 模糊可见</button>
-    <div id="status">当前: MEDIUM | 场景透明度: 0.05 | 波纹模式: 全方向</div>
+
+  <div id="lock-overlay">
+    <h2>🯰 点击进入</h2>
+    <p>WASD 移动 · 滚轮调节盲杖 · 左键敲击 · 1/2/3 切换难度</p>
   </div>
+
+  <div id="panel">
+    <h3>M05 难度系统</h3>
+    <button class="diff-btn" data-level="hard">
+      高难度<span class="key-hint">[1]</span>
+    </button>
+    <button class="diff-btn active" data-level="medium">
+      中等难度<span class="key-hint">[2]</span>
+    </button>
+    <button class="diff-btn" data-level="easy">
+      低难度<span class="key-hint">[3]</span>
+    </button>
+    <div id="status"></div>
+  </div>
+
+  <div id="difficulty-badge" class="medium">
+    <div class="name">难度: 中</div>
+    <div class="desc">微弱光亮，物体几乎不可见</div>
+  </div>
+  <div id="cane-hud">盲杖: 1.2m</div>
+  <div id="touch-hint-container"></div>
+  <div id="key-hint">WASD 移动 · 左键敲击 · 滚轮调节盲杖 · 1/2/3 切换难度</div>
 
   <script src="../../../deploy/js/three.min.js"></script>
   <script src="../../../deploy/js/module-registry.js"></script>
   <script src="../../../deploy/js/m01-core.js"></script>
+  <script src="../../../deploy/js/m02-fps.js"></script>
+  <script src="../../../deploy/js/m03-cane.js"></script>
+  <script src="../../../deploy/js/m04-ripple.js"></script>
   <script src="../../../deploy/js/m05-difficulty.js"></script>
+
+  <!-- M04 波纹着色器 -->
+  <script type="x-shader/x-vertex" id="ripple-vertex-shader">
+    varying vec2 vUv;
+    void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+    }
+  </script>
+  <script type="x-shader/x-fragment" id="ripple-fragment-shader">
+    varying vec2 vUv;
+    uniform float uRadius;
+    uniform float uMaxRadius;
+    uniform float uAlpha;
+    uniform float uRingWidth;
+    uniform vec3 uColor;
+    uniform int uRingCount;
+    uniform float uRingSpacing;
+    void main() {
+        float uvDist = length(vUv - 0.5) * 2.0;
+        float normRadius = uRadius / max(uMaxRadius, 0.001);
+        float ringWidthUV = uRingWidth / max(uMaxRadius, 0.001);
+        float ring = 1.0 - smoothstep(0.0, ringWidthUV, abs(uvDist - normRadius));
+        float ringTotal = ring;
+        if (uRingCount >= 2) {
+            float ring2Radius = normRadius - uRingSpacing / max(uMaxRadius, 0.001);
+            if (ring2Radius > 0.0) {
+                float r2 = 1.0 - smoothstep(0.0, ringWidthUV * 0.8, abs(uvDist - ring2Radius));
+                ringTotal += r2 * 0.5;
+            }
+        }
+        float edgeFade = 1.0 - smoothstep(normRadius - 0.03, normRadius + 0.08, uvDist);
+        float innerFade = smoothstep(0.0, 0.02, uvDist);
+        float alpha = ringTotal * edgeFade * innerFade * uAlpha;
+        alpha = min(alpha, 0.9);
+        gl_FragColor = vec4(uColor, alpha);
+    }
+  </script>
+
   <script src="demo.js"></script>
 </body>
 </html>

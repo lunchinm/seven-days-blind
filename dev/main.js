@@ -93,11 +93,6 @@
   // ==================== 初始化入口 ====================
 
   function initGame() {
-    // M10
-    if (window.DiagLogger) {
-      DiagLogger.init({ exportPrefix: 'game-diag', maxLogs: 20000 });
-    }
-
     // 1. 加载存档
     loadSettings();
 

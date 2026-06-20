@@ -13,7 +13,7 @@
  * │ 波纹     ✅        ✅        ✅                  │
  * │ 声音     ❌        ✅        ✅                  │
  * │ 物体可见 ❌        ❌        ✅                  │
- * │ 场景亮度 0.0       0.0       0.4                 │
+ * │ 场景亮度 0.0       0.02      0.04                │
  * └──────────────────────────────────────────────────┘
  *
  * ┌──────────── 公共接口 ────────────┐
@@ -61,20 +61,20 @@ const DIFFICULTY_CONFIG = {
     rippleEnabled: true,
     soundEnabled: true,
     objectsVisible: true,
-    sceneBrightness: 0.0,
+    sceneBrightness: 0.02,
   },
   easy: {
     label: '低难度',
     labelEn: 'EASY',
     description: '微弱朦胧，勉强辨认物体',
-    ambientIntensity: 0.01,
-    directionalIntensity: 0.01,
+    ambientIntensity: 0.04,
+    directionalIntensity: 0.04,
     fogDensity: 0.05,
     objectOpacity: 0.05,
     rippleEnabled: true,
     soundEnabled: true,
     objectsVisible: true,
-    sceneBrightness: 0.01,
+    sceneBrightness: 0.04,
   },
 };
 

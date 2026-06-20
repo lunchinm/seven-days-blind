@@ -261,15 +261,6 @@
     uiSystem.on('transitionEnd', () => {
       startGamePlay();
     });
-
-    // 开发工具：手动选择天数
-    uiSystem.on('selectDay', ({ day }) => {
-      console.log(`[M11] 开发模式：跳转到第 ${day} 天`);
-      GameState.currentDay = day;
-      GameState.difficulty = GameState.settings.difficulty;
-      diff.setLevel(GameState.difficulty);
-      startNewDay(day);
-    });
   }
 
   // ==================== 主菜单 ====================

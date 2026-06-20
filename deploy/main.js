@@ -262,14 +262,6 @@
       startGamePlay();
     });
 
-    // 开发工具：手动选择天数
-    uiSystem.on('selectDay', ({ day }) => {
-      console.log(`[M11] 开发模式：跳转到第 ${day} 天`);
-      GameState.currentDay = day;
-      GameState.difficulty = GameState.settings.difficulty;
-      diff.setLevel(GameState.difficulty);
-      startNewDay(day);
-    });
   }
 
   // ==================== 主菜单 ====================
@@ -322,7 +314,7 @@
   async function startNewDay(day) {
     if (day < 1 || day > 7) return;
 
-    console.log(`[M11] ===== 加载 Day ${day} =====`);
+
     GameState.currentDay = day;
     GameState.dayCompleted = false;
     GameState.triggerCooldowns = {};
@@ -420,7 +412,7 @@
     // 11. 保存进度
     saveProgress();
 
-    console.log(`[M11] Day ${day} 游戏开始 ✓`);
+
   }
 
   function clearCurrentScene() {
@@ -724,7 +716,7 @@
   }
 
   function showEnding() {
-    console.log('[M11] ===== 结局 =====');
+
     GameState.state = STATE.ENDING;
 
     if (window.DiagLogger) {
@@ -865,7 +857,7 @@
         timestamp: Date.now(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-      console.log(`[M11] 进度已保存: Day ${GameState.currentDay}`);
+
     } catch (e) {
       console.warn('[M11] 存档失败:', e);
     }

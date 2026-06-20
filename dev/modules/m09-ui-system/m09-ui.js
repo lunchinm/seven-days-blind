@@ -229,29 +229,7 @@ class UISystem {
       .m09-mode-card .mode-name { font-size: 14px; margin-bottom: 4px; }
       .m09-mode-card .mode-desc { font-size: 10px; opacity: 0.6; }
 
-      /* 开发工具：天数选择 */
-      .m09-dev-section {
-        margin-top: 20px; padding-top: 16px;
-        border-top: 1px dashed rgba(247,247,247,0.12);
-      }
-      .m09-dev-label {
-        font-size: 11px; color: #555; margin-bottom: 10px; letter-spacing: 1px;
-      }
-      .m09-dev-row {
-        display: flex; gap: 8px; align-items: center;
-      }
-      .m09-day-select {
-        flex: 1; padding: 8px 10px;
-        background: rgba(0,0,0,0.6); color: #888;
-        border: 1px solid rgba(247,247,247,0.15); border-radius: 4px;
-        font-size: 13px; font-family: inherit; outline: none; cursor: pointer;
-      }
-      .m09-day-select:focus { border-color: #4ECDC4; }
-      .m09-btn-dev {
-        border-color: rgba(255,180,0,0.4) !important; color: #FFB400 !important;
-        white-space: nowrap;
-      }
-      .m09-btn-dev:hover { border-color: #FFB400 !important; background: rgba(255,180,0,0.08) !important; }
+
     `;
     document.head.appendChild(style);
   }
@@ -271,21 +249,6 @@ class UISystem {
         <button class="m09-btn" data-action="continueGame">继续游戏</button>
         <button class="m09-btn" data-action="settings">设 置</button>
         <button class="m09-btn" data-action="about">关 于</button>
-        <div class="m09-dev-section">
-          <div class="m09-dev-label">⚙ 开发工具：选择天数</div>
-          <div class="m09-dev-row">
-            <select class="m09-day-select" id="m09-day-select">
-              <option value="1">第 1 天 — 家中卧室</option>
-              <option value="2">第 2 天 — 医院走廊</option>
-              <option value="3">第 3 天 — 街道</option>
-              <option value="4">第 4 天 — 地铁站</option>
-              <option value="5">第 5 天 — 商场</option>
-              <option value="6">第 6 天 — 社区公园</option>
-              <option value="7">第 7 天 — 回到房间（结局）</option>
-            </select>
-            <button class="m09-btn m09-btn-dev small" data-action="selectDay">跳转</button>
-          </div>
-        </div>
       </div>
     `;
     this.container.appendChild(this.menuEl);
@@ -552,16 +515,7 @@ class UISystem {
         this.showMenu();
         this._emit('saveSettings', this._getSettings());
         break;
-      case 'selectDay':
-        // 开发工具：手动选择天数
-        {
-          const select = document.getElementById('m09-day-select');
-          const day = select ? parseInt(select.value, 10) : 1;
-          this.hideMenu();
-          this.showHUD();
-          this._emit('selectDay', { day });
-        }
-        break;
+
       case 'quitToMenu':
         // 从结局页返回主菜单
         this.hideEnding();

@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
   }
 
   // ── 静态文件服务 ──
-  let urlPath = req.url === '/' ? '/dev/modules/m03-cane-system/demo.html' : req.url;
+  let urlPath = req.url === '/' ? '/deploy/index.html' : req.url;
   // 去掉开头的 / 避免 path.join 将其当作绝对路径
   urlPath = urlPath.replace(/^\/+/, '');
   let filePath = path.join(ROOT, urlPath);
@@ -96,5 +96,5 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running at http://localhost:${PORT}`);
   console.log(`  Logs directory: ${LOG_DIR}`);
-  console.log(`  Open: http://localhost:${PORT}/dev/modules/m04-ripple-effect/demo.html`);
+  console.log(`  Open: http://localhost:${PORT}/`);
 });

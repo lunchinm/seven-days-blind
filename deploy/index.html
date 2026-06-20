@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <base href="/deploy/">
   <title>七日盲途 — 闭上眼睛，感受世界</title>
   <link rel="stylesheet" href="css/main.css">
   <style>
-    /* 游戏级 UI 覆盖层 */
+    /* ====== 游戏 UI 覆盖层 ====== */
     #ui-layer {
       position: fixed;
       top: 0; left: 0;
@@ -17,7 +18,179 @@
     #ui-layer > * {
       pointer-events: auto;
     }
-    /* 顶部 HUD */
+
+    /* ── 主菜单 ── */
+    #main-menu {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      z-index: 20;
+    }
+    #main-menu .game-title {
+      font-size: 48px;
+      font-weight: 400;
+      letter-spacing: 12px;
+      color: #F7F7F7;
+      margin-bottom: 8px;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    #main-menu .game-subtitle {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(247,247,247,0.5);
+      letter-spacing: 4px;
+      margin-bottom: 48px;
+    }
+    #main-menu .menu-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+    #main-menu .menu-btn {
+      width: 240px;
+      padding: 14px 0;
+      background: transparent;
+      border: 1px solid rgba(247,247,247,0.25);
+      color: #F7F7F7;
+      font-size: 16px;
+      letter-spacing: 4px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+    #main-menu .menu-btn:hover {
+      background: rgba(247,247,247,0.08);
+      border-color: rgba(247,247,247,0.5);
+    }
+    #main-menu .menu-btn.primary {
+      border-color: #4ECDC4;
+      color: #4ECDC4;
+    }
+    #main-menu .menu-btn.primary:hover {
+      background: rgba(78,205,196,0.12);
+    }
+
+    /* ── 设置面板 ── */
+    #settings-panel {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 420px;
+      background: rgba(10,10,10,0.9);
+      border: 1px solid rgba(247,247,247,0.12);
+      border-radius: 6px;
+      padding: 32px;
+      z-index: 25;
+    }
+    #settings-panel h3 {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .settings-group {
+      margin-bottom: 20px;
+    }
+    .settings-group label {
+      display: block;
+      font-size: 13px;
+      color: rgba(247,247,247,0.5);
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+    .settings-group .difficulty-options {
+      display: flex;
+      gap: 10px;
+    }
+    .settings-group .diff-btn {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(247,247,247,0.15);
+      color: rgba(247,247,247,0.6);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.25s;
+      letter-spacing: 2px;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    .settings-group .diff-btn.active {
+      border-color: #4ECDC4;
+      color: #4ECDC4;
+      background: rgba(78,205,196,0.1);
+    }
+    .settings-group .diff-btn:hover {
+      border-color: rgba(247,247,247,0.4);
+    }
+    #settings-panel .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    #settings-panel .btn-row button {
+      flex: 1;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid rgba(247,247,247,0.2);
+      color: #F7F7F7;
+      cursor: pointer;
+      font-size: 14px;
+      letter-spacing: 2px;
+      transition: all 0.25s;
+      border-radius: 4px;
+      font-family: inherit;
+    }
+    #settings-panel .btn-row button:hover {
+      background: rgba(247,247,247,0.08);
+    }
+
+    /* ── 过渡页 ── */
+    #transition-page {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      cursor: pointer;
+    }
+    #transition-page .day-label {
+      font-size: 18px;
+      letter-spacing: 6px;
+      color: rgba(247,247,247,0.4);
+      margin-bottom: 16px;
+    }
+    #transition-page .day-title {
+      font-size: 42px;
+      font-weight: 400;
+      letter-spacing: 8px;
+      color: #F7F7F7;
+      margin-bottom: 8px;
+    }
+    #transition-page .day-theme {
+      font-size: 16px;
+      letter-spacing: 4px;
+      color: rgba(247,247,247,0.5);
+    }
+    #transition-page .click-hint {
+      position: absolute;
+      bottom: 60px;
+      font-size: 14px;
+      color: rgba(247,247,247,0.3);
+      letter-spacing: 2px;
+      animation: breathe 3s ease-in-out infinite;
+    }
+
+    /* ── 顶部 HUD ── */
     #game-hud {
       position: absolute;
       top: 24px;
@@ -30,13 +203,14 @@
     .hud-day {
       font-size: 14px;
       letter-spacing: 4px;
-      color: rgba(247,247,247,0.6);
+      color: rgba(247,247,247,0.5);
     }
     .hud-task {
       font-size: 16px;
       color: #F7F7F7;
     }
-    /* 底部字幕区 */
+
+    /* ── 字幕区 ── */
     #subtitle-area {
       position: absolute;
       bottom: 80px;
@@ -45,25 +219,34 @@
       max-width: 700px;
       width: 90%;
       text-align: center;
-      background: rgba(0,0,0,0.7);
-      border: 1px solid rgba(247,247,247,0.08);
+      background: rgba(0,0,0,0.75);
+      border: 1px solid rgba(247,247,247,0.06);
       border-radius: 4px;
       padding: 16px 24px;
       font-size: 18px;
-      line-height: 1.6;
+      line-height: 1.7;
       color: #F7F7F7;
       opacity: 0;
       transition: opacity 0.4s ease;
     }
-    #subtitle-area.visible { opacity: 1; }
-    /* 导盲杖长度指示 */
+    #subtitle-area.visible {
+      opacity: 1;
+    }
+    #subtitle-area .speaker-label {
+      font-size: 12px;
+      color: rgba(247,247,247,0.35);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    /* ── 导盲杖长度指示 ── */
     #cane-indicator {
       position: absolute;
       right: 32px;
       bottom: 120px;
       width: 2px;
       height: 120px;
-      background: rgba(247,247,247,0.1);
+      background: rgba(247,247,247,0.08);
       border-radius: 1px;
     }
     #cane-indicator-fill {
@@ -75,34 +258,183 @@
       border-radius: 1px;
       transition: height 0.15s ease;
     }
-    /* 难度标识 */
+
+    /* ── 难度标识 ── */
     #difficulty-badge {
       position: absolute;
       left: 32px;
       bottom: 40px;
       font-size: 12px;
-      letter-spacing: 1px;
-      color: rgba(247,247,247,0.4);
+      letter-spacing: 2px;
+      color: rgba(247,247,247,0.35);
       max-width: 260px;
     }
-    /* 提示文字 */
+
+    /* ── 俯仰角指示器 ── */
+    #pitch-indicator {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2px;
+      height: 120px;
+      background: rgba(247,247,247,0.12);
+      border-radius: 1px;
+      z-index: 95;
+    }
+    #pitch-indicator-dot {
+      position: absolute;
+      left: -3px;
+      width: 8px;
+      height: 8px;
+      background: rgba(78,205,196,0.6);
+      border-radius: 50%;
+      transition: top 0.1s ease;
+    }
+
+    /* ── 点击提示 ── */
     #hint-text {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       font-size: 14px;
-      color: rgba(247,247,247,0.5);
+      color: rgba(247,247,247,0.4);
       transition: opacity 0.5s ease;
+      letter-spacing: 2px;
+    }
+
+    /* ── 结局页 ── */
+    #ending-page {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+    #ending-page .ending-title {
+      font-size: 36px;
+      font-weight: 400;
+      letter-spacing: 10px;
+      color: #F7F7F7;
+      margin-bottom: 16px;
+    }
+    #ending-page .ending-text {
+      font-size: 16px;
+      color: rgba(247,247,247,0.5);
+      letter-spacing: 4px;
+      text-align: center;
+      max-width: 500px;
+      line-height: 1.8;
+    }
+
+    /* ── 关于页 ── */
+    #about-page {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      background: rgba(10,10,10,0.9);
+      border: 1px solid rgba(247,247,247,0.1);
+      border-radius: 6px;
+      padding: 32px;
+      z-index: 25;
+      text-align: center;
+    }
+    #about-page h3 {
+      font-size: 20px;
+      font-weight: 400;
+      letter-spacing: 4px;
+      margin-bottom: 20px;
+    }
+    #about-page p {
+      font-size: 14px;
+      color: rgba(247,247,247,0.5);
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    #about-page .btn {
+      margin-top: 16px;
+      padding: 10px 32px;
+      background: transparent;
+      border: 1px solid rgba(247,247,247,0.2);
+      color: #F7F7F7;
+      cursor: pointer;
+      font-size: 14px;
+      letter-spacing: 2px;
+      border-radius: 4px;
+      font-family: inherit;
+      transition: all 0.25s;
+    }
+    #about-page .btn:hover {
+      background: rgba(247,247,247,0.08);
+    }
+
+    /* ── 通用 ── */
+    .hidden { display: none !important; }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.4; }
+      50% { opacity: 0.8; }
+    }
+
+    /* ── 响应式 ── */
+    @media (max-width: 600px) {
+      #main-menu .game-title { font-size: 32px; letter-spacing: 8px; }
+      #main-menu .menu-btn { width: 200px; font-size: 14px; }
+      #settings-panel { width: 90vw; padding: 24px; }
+      #subtitle-area { font-size: 15px; }
     }
   </style>
 </head>
-<body>
+<body style="background:#000;margin:0;overflow:hidden;">
   <!-- Three.js 渲染画布 -->
-  <div id="canvas-container"></div>
+  <div id="canvas-container" style="background:#000;"></div>
 
-  <!-- UI 覆盖层 -->
+  <!-- ============ UI 覆盖层（由 M09 UISystem 动态创建） ============ -->
   <div id="ui-layer">
+    <!-- 设置面板 -->
+    <div id="settings-panel" class="hidden">
+      <h3>游戏设置</h3>
+      <div class="settings-group">
+        <label>难 度</label>
+        <div class="difficulty-options">
+          <button class="diff-btn" data-diff="easy">最易</button>
+          <button class="diff-btn active" data-diff="medium">中等</button>
+          <button class="diff-btn" data-diff="hard">最难</button>
+        </div>
+      </div>
+      <div class="settings-group">
+        <label>主音量</label>
+        <input type="range" id="vol-master" min="0" max="100" value="70">
+      </div>
+      <div class="settings-group">
+        <label>音效音量</label>
+        <input type="range" id="vol-sfx" min="0" max="100" value="100">
+      </div>
+      <div class="settings-group">
+        <label>环境音量</label>
+        <input type="range" id="vol-ambient" min="0" max="100" value="60">
+      </div>
+      <div class="settings-group" style="font-size:12px;color:rgba(247,247,247,0.35);letter-spacing:1px;line-height:1.6;">
+        操作说明：WASD 移动 · 鼠标视角 · 左键导盲杖 · 滚轮调节长度 · Esc 暂停 · 空格跳过字幕 · 数字键 1/2/3 切换难度
+      </div>
+      <div class="btn-row">
+        <button id="btn-settings-back">返回</button>
+      </div>
+    </div>
+
+    <!-- 过渡页 -->
+    <div id="transition-page" class="hidden">
+      <div class="day-label" id="transition-day-label"></div>
+      <div class="day-title" id="transition-day-title"></div>
+      <div class="day-theme" id="transition-day-theme"></div>
+      <div class="click-hint" style="pointer-events:auto;">点击任意位置继续</div>
+    </div>
+
     <!-- 顶部 HUD -->
     <div id="game-hud" class="hidden">
       <span class="hud-day" id="hud-day">Day 1 / 7</span>
@@ -110,7 +442,10 @@
     </div>
 
     <!-- 字幕区 -->
-    <div id="subtitle-area"></div>
+    <div id="subtitle-area">
+      <div class="speaker-label" id="subtitle-speaker"></div>
+      <div id="subtitle-text"></div>
+    </div>
 
     <!-- 导盲杖长度指示 -->
     <div id="cane-indicator" class="hidden">
@@ -120,8 +455,48 @@
     <!-- 难度标识 -->
     <div id="difficulty-badge" class="hidden"></div>
 
+    <!-- 俯仰角指示器 -->
+    <div id="pitch-indicator">
+      <div id="pitch-indicator-dot" style="top:50%"></div>
+    </div>
+
     <!-- 点击开始提示 -->
     <div id="hint-text">点击画面开始游戏</div>
+
+    <!-- 结局页 -->
+    <div id="ending-page" class="hidden">
+      <div class="ending-title">七日盲途</div>
+      <div class="ending-subtitle" style="font-size:12px;color:rgba(247,247,247,0.4);letter-spacing:4px;margin-bottom:24px;">— 完 —</div>
+      <div class="ending-text">
+        世界上有超过2.5亿视障人士。<br>
+        他们的世界是黑暗的，<br>
+        但他们的生活不该被忽视。<br><br>
+        下次看到盲道上有共享单车，<br>
+        请帮忙移开。<br>
+        看到盲人需要帮助，<br>
+        请主动询问。<br><br>
+        一个微小的善意，<br>
+        可以照亮一个人的黑暗。
+      </div>
+    </div>
+
+    <!-- 关于页 -->
+    <div id="about-page" class="hidden">
+      <h3>关于七日盲途</h3>
+      <p>
+        这是一款公益题材的沉浸式体验游戏。<br>
+        玩家以第一人称视角扮演一位因意外失明的普通人，<br>
+        在7天的历程中探索不同场景，<br>
+        体验物理设施对视障群体的不友好之处，<br>
+        同时感受周围人的关爱与帮助。
+      </p>
+      <p>
+        本作旨在呼吁社会关注视障群体，<br>
+        推动无障碍设施建设，<br>
+        让每个人都能有尊严地生活。
+      </p>
+      <button class="btn" data-action="about-back">返回</button>
+    </div>
   </div>
 
   <!-- ============ 脚本加载顺序（依赖链） ============ -->
@@ -140,16 +515,8 @@
   <!-- M03 导盲杖系统 -->
   <script src="js/m03-cane.js"></script>
 
-  <!-- M04 波纹效果系统 -->
+  <!-- M04 波纹效果系统 + 着色器 -->
   <script src="js/m04-ripple.js"></script>
-
-  <!-- M10 诊断日志模块 -->
-  <script src="js/m10-diag.js"></script>
-
-  <!-- M04 波纹效果演示 -->
-  <script src="js/m04-demo.js"></script>
-
-  <!-- M04 波纹着色器 -->
   <script type="x-shader/x-vertex" id="ripple-vertex-shader">
     varying vec2 vUv;
     void main() {
@@ -189,12 +556,23 @@
 
   <!-- M05 难度系统 -->
   <script src="js/m05-difficulty.js"></script>
-  <script src="js/m06-audio.js"></script>
-  <!-- <script src="js/m07-scene.js"></script> -->
-  <!-- <script src="js/m08-narrative.js"></script> -->
-  <!-- <script src="js/m09-ui.js"></script> -->
 
-  <!-- M10 集成入口 -->
+  <!-- M06 音频系统 -->
+  <script src="js/m06-audio.js"></script>
+
+  <!-- M07 场景构建 -->
+  <script src="js/m07-scene.js"></script>
+
+  <!-- M08 叙事系统 -->
+  <script src="js/m08-narrative.js"></script>
+
+  <!-- M09 UI 系统 -->
+  <script src="js/m09-ui.js"></script>
+
+  <!-- M10 诊断日志（调试用，上线前可移除） -->
+  <script src="js/m10-diag.js"></script>
+
+  <!-- M11 整合入口 -->
   <script src="main.js"></script>
 </body>
 </html>

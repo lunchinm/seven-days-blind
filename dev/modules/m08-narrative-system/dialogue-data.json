@@ -1,0 +1,446 @@
+{
+  "meta": {
+    "title": "七日盲途 — 完整剧情文案",
+    "version": "v1.0",
+    "updated": "2026-06-19",
+    "note": "所有NPC对话/特殊音效均以纯字幕呈现，无外部音频"
+  },
+  "days": {
+    "1": {
+      "name": "家中卧室",
+      "theme": "黑暗降临",
+      "ambientType": "home",
+      "entry": [
+        { "speaker": "旁白", "text": "第一天：黑暗降临", "duration": 3 },
+        { "speaker": "", "text": "眼睛睁开，却什么也看不见了…", "duration": 4 }
+      ],
+      "triggers": {
+        "near_bed": {
+          "pos": [2, 0, -3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "这是我的床…熟悉的木质触感。", "duration": 3 },
+            { "speaker": "", "text": "杯子呢？我记得就在床头柜上……啊。", "duration": 3.5 }
+          ]
+        },
+        "near_desk": {
+          "pos": [-3, 0, 2],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "书桌。以前每天早上在这里看手机。现在手机在哪里都无所谓了。", "duration": 5 }
+          ]
+        },
+        "near_closet": {
+          "pos": [-3, 0, -3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "衣柜。衣服的味道还是熟悉的。", "duration": 3 }
+          ]
+        },
+        "near_door": {
+          "pos": [0, 0, 4],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "六步。以前闭着眼睛走六步就能到门口。现在……每一步都像悬崖。", "duration": 5 },
+            { "speaker": "", "text": "门把手是圆的…转不动。看不见的时候，连开门都成了难题。", "duration": 4.5 }
+          ]
+        },
+        "near_nightstand": {
+          "pos": [3.5, 0, -3],
+          "radius": 1.2,
+          "dialogues": [
+            { "speaker": "", "text": "妈妈在床头柜上放了保温杯。杯子上贴了触觉标签——凸起的小圆点。", "duration": 5 }
+          ]
+        },
+        "collision_bed_corner": {
+          "dialogues": [
+            { "speaker": "", "text": "嘶——床角撞到膝盖了。尖的，没有防撞处理。", "duration": 4 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "该出门了。", "duration": 2.5 }
+      ]
+    },
+    "2": {
+      "name": "医院走廊",
+      "theme": "无助",
+      "ambientType": "hospital",
+      "entry": [
+        { "speaker": "旁白", "text": "第二天：无助", "duration": 3 },
+        { "speaker": "", "text": "医院的味道……消毒水、药、还有人的汗味。", "duration": 4 }
+      ],
+      "triggers": {
+        "near_corridor": {
+          "pos": [0, 0, -8],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "走廊好像没有尽头。我摸着冰冷的墙壁，每一步都小心翼翼。", "duration": 4.5 },
+            { "speaker": "", "text": "电梯在哪？我记得应该在走廊尽头……等等，这是哪一层？", "duration": 4 }
+          ]
+        },
+        "near_elevator": {
+          "pos": [0, 0, -5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "电梯按钮没有盲文。我按错了楼层，到了四楼。", "duration": 4 }
+          ]
+        },
+        "near_nurse_station": {
+          "pos": [2, 0, -6],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "护士", "text": "来，先坐这里。你前面还有三个人，我帮你看着。", "duration": 4.5 }
+          ]
+        },
+        "near_bench": {
+          "pos": [-2, 0, -2],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "老奶奶", "text": "小伙子，你一个人吗？要去哪？我带你过去。", "duration": 4 },
+            { "speaker": "", "text": "那个老人的手很粗糙，但很稳。她说：'慢慢走，不急。'", "duration": 4.5 }
+          ]
+        },
+        "near_fire_hydrant": {
+          "pos": [-3.5, 0, 4],
+          "radius": 1.2,
+          "dialogues": [
+            { "speaker": "", "text": "手碰到了消防栓的玻璃门——它突出在墙面上，差点撞破。", "duration": 4 }
+          ]
+        },
+        "near_exit": {
+          "pos": [0, 0, 8],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "护士", "text": "你前面还有三个人，我帮你看。", "duration": 3 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "复诊结束了。该回家了。", "duration": 2.5 }
+      ]
+    },
+    "3": {
+      "name": "街道",
+      "theme": "不友好",
+      "ambientType": "street",
+      "entry": [
+        { "speaker": "旁白", "text": "第三天：不友好", "duration": 3 },
+        { "speaker": "", "text": "外面的世界比我想象的更难。盲道被占，喇叭声刺耳。", "duration": 4 }
+      ],
+      "triggers": {
+        "near_bike_blocking": {
+          "pos": [4, 0, 3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "盲道。黄色的，凸起的。我记得它。但我的盲杖告诉我——它上面停满了东西。", "duration": 5 }
+          ]
+        },
+        "near_pole": {
+          "pos": [-3, 0, -4],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "电线杆。就在盲道正上方。", "duration": 3 }
+          ]
+        },
+        "near_intersection": {
+          "pos": [0, 0, 8],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "车流的声音从左到右。现在可以走了吗？我不知道。", "duration": 4 },
+            { "speaker": "", "text": "红绿灯没有声音提示。只能听车流声来判断……", "duration": 4 }
+          ]
+        },
+        "near_scooter": {
+          "pos": [2, 0, -6],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "一辆电动车擦身而过，骑手没注意到我。", "duration": 3.5 }
+          ]
+        },
+        "near_store": {
+          "pos": [0, 0, -8],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "便利店阿姨", "text": "进来吧，门开着呢。", "duration": 2.5 },
+            { "speaker": "", "text": "店员递给我纸币零钱，但我不知道那是多大面额。", "duration": 4 },
+            { "speaker": "初中生女孩", "text": "叔叔，你的钱掉了——这是你的零钱吧？我给你整理一下：这是五块，这是两个一块。", "duration": 5.5 }
+          ]
+        },
+        "near_guard": {
+          "pos": [6, 0, 4],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "小区保安", "text": "前面盲道上有自行车，小心！", "duration": 3 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "一个女孩的声音：'叔叔，我来帮你。'她的声音很清脆，像风铃。", "duration": 4.5 },
+        { "speaker": "", "text": "她扶我走回了小区门口。", "duration": 2.5 }
+      ]
+    },
+    "4": {
+      "name": "地铁站",
+      "theme": "障碍",
+      "ambientType": "subway",
+      "entry": [
+        { "speaker": "旁白", "text": "第四天：障碍", "duration": 3 },
+        { "speaker": "", "text": "地铁站的声音真大——广播、人流、列车轰鸣。我像被扔进了搅拌机。", "duration": 4.5 }
+      ],
+      "triggers": {
+        "near_security": {
+          "pos": [0, 0, 5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "安检传送带的高度刚好到腰部——盲杖探不到，差点撞上。", "duration": 4.5 },
+            { "speaker": "安检员", "text": "来，手给我，我带你过去。", "duration": 3 }
+          ]
+        },
+        "near_gate": {
+          "pos": [0, 0, 6],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "闸机刷卡后不知道该走哪一个通道——没有盲人专用通道的标识。", "duration": 4.5 }
+          ]
+        },
+        "near_stairs": {
+          "pos": [-3, 0, -1],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "楼梯没有盲文导向标识，不知道该往哪边走是下行。", "duration": 4 }
+          ]
+        },
+        "near_platform": {
+          "pos": [0, 0, -7],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "站台上不知道屏蔽门的开口位置，只能沿着边缘摸。", "duration": 4 },
+            { "speaker": "", "text": "轨道就在前方……风从隧道里吹来。", "duration": 3 }
+          ]
+        },
+        "near_pillar": {
+          "pos": [2, 0, -3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "售票机是触屏的——我连按哪里都不知道。", "duration": 3.5 }
+          ]
+        },
+        "near_crowd": {
+          "pos": [0, 0, -4],
+          "radius": 2.5,
+          "dialogues": [
+            { "speaker": "", "text": "被人群挤得站不稳……地铁到站了，人潮涌出来。", "duration": 4 },
+            { "speaker": "地铁工作人员", "text": "来，跟我走。我让终点站的同事在车门等你，别担心。", "duration": 4.5 },
+            { "speaker": "", "text": "一只手伸过来：制服的面料，应该是工作人员。", "duration": 3.5 },
+            { "speaker": "", "text": "'别怕，有人接你。'这句话，比任何盲道都管用。", "duration": 4 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "残联是吧？B出口，我带你过去。", "duration": 3 }
+      ]
+    },
+    "5": {
+      "name": "商场",
+      "theme": "温暖",
+      "ambientType": "mall",
+      "entry": [
+        { "speaker": "旁白", "text": "第五天：温暖", "duration": 3 },
+        { "speaker": "姐姐", "text": "你看，这里有盲道，一直通到服务台。", "duration": 3.5 }
+      ],
+      "triggers": {
+        "near_elevator": {
+          "pos": [-1, 0, 0],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "无障碍电梯的按钮上有盲文标识。姐姐还是帮我按了。", "duration": 4 }
+          ]
+        },
+        "near_shelf": {
+          "pos": [-3, 0, -3],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "店员", "text": "这件是深蓝色的，摸上去是纯棉的，很软。要不要试试？", "duration": 4.5 }
+          ]
+        },
+        "near_counter": {
+          "pos": [3, 0, -4],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "服务员", "text": "我们有盲文菜单，我念给你听也行。", "duration": 3.5 }
+          ]
+        },
+        "near_escalator": {
+          "pos": [-5, 0, 5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "扶梯没有语音提示上下方向。还好姐姐拉着我。", "duration": 3.5 }
+          ]
+        },
+        "near_pillar": {
+          "pos": [5, 0, 2],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "姐姐", "text": "前面是红色的柱子。", "duration": 2.5 },
+            { "speaker": "", "text": "我笑了：'姐，我看不见。'她说：'但你可以想象。'", "duration": 4 },
+            { "speaker": "", "text": "咖啡的味道。星巴克，一定是。我记得那个绿色的招牌。", "duration": 4 }
+          ]
+        },
+        "near_couple": {
+          "pos": [0, 0, 5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "盲人夫妇", "text": "没事的，我们俩都瞎了十几年了，一样过日子。", "duration": 4.5 },
+            { "speaker": "", "text": "'慢慢就习惯了。'这句话从一对盲人夫妇嘴里说出来，比任何安慰都有力。", "duration": 5 }
+          ]
+        },
+        "near_restroom": {
+          "pos": [6, 0, -5],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "无障碍卫生间被杂物占用了。", "duration": 3 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "姐姐说：'明天带你去公园走走吧。'", "duration": 3 }
+      ]
+    },
+    "6": {
+      "name": "社区公园",
+      "theme": "关爱",
+      "ambientType": "community",
+      "entry": [
+        { "speaker": "旁白", "text": "第六天：关爱", "duration": 3 },
+        { "speaker": "", "text": "公园里的风是甜的。草的味道，花的味道，湖水的味道。", "duration": 4 }
+      ],
+      "triggers": {
+        "near_path": {
+          "pos": [0, 0, 0],
+          "radius": 3,
+          "dialogues": [
+            { "speaker": "", "text": "公园入口的盲道是完整的，没有占用——社区专门清理过。", "duration": 4 }
+          ]
+        },
+        "near_lake": {
+          "pos": [-6, 0, -5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "走过湖边，听到水声和鸭子的叫声。", "duration": 3.5 }
+          ]
+        },
+        "near_bench": {
+          "pos": [0, 0, -2],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "长椅上有位老人向我打招呼。", "duration": 2.5 },
+            { "speaker": "", "text": "有人在弹吉他，唱的是《你是我的眼》……周围人轻轻跟着哼唱。", "duration": 4.5 }
+          ]
+        },
+        "near_girl": {
+          "pos": [3, 0, 5],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "小女孩", "text": "叔叔，你的棍子是魔法棒吗？", "duration": 3 },
+            { "speaker": "", "text": "我笑了：'差不多。它能让我「看到」前面有什么。'", "duration": 4 },
+            { "speaker": "小女孩", "text": "那我以后不给盲道上放东西了。", "duration": 3 },
+            { "speaker": "", "text": "——这句话，比任何政策都珍贵。", "duration": 3.5 }
+          ]
+        },
+        "near_fitness": {
+          "pos": [5, 0, -4],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "健身器材上没有触觉操作说明。", "duration": 3 }
+          ]
+        },
+        "near_flower_bed": {
+          "pos": [-3, 0, 3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "花坛边缘很低，没有护栏。草坪和步道之间也没有触觉区分。", "duration": 4 }
+          ]
+        },
+        "near_teacher": {
+          "pos": [0, 0, -6],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "盲校老师", "text": "下周三有读屏软件的培训课，要不要来？", "duration": 3.5 },
+            { "speaker": "", "text": "一位退休的盲校老师在教我使用手机读屏软件。", "duration": 3.5 }
+          ]
+        }
+      },
+      "exit": [
+        { "speaker": "", "text": "天色不早了。认识了三位同样失明的朋友，交流了各自的生活技巧。", "duration": 4.5 }
+      ]
+    },
+    "7": {
+      "name": "房间",
+      "theme": "感悟",
+      "ambientType": "quiet",
+      "entry": [
+        { "speaker": "旁白", "text": "第七天：感悟", "duration": 3 },
+        { "speaker": "", "text": "七天过去了。我不再害怕黑暗，因为我学会了用另一种方式看见世界。", "duration": 4.5 }
+      ],
+      "triggers": {
+        "near_door": {
+          "pos": [0, 0, 4],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "门把手换成了杠杆式的——向下按压就能开门。妈妈默默做了这些。", "duration": 4.5 }
+          ]
+        },
+        "near_bed": {
+          "pos": [2, 0, -3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "床角贴了防撞条。床头柜加了挡边，东西不会再被碰掉了。", "duration": 4 },
+            { "speaker": "", "text": "这个房间，和失明那天不一样了。不是房间变了，是我变了。", "duration": 4.5 }
+          ]
+        },
+        "near_desk": {
+          "pos": [-3, 0, -3],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "我摸到桌上的盲文日记……", "duration": 2.5 },
+            { "speaker": "", "text": "失明不是终点。它是我重新认识世界的起点。", "duration": 3.5 }
+          ]
+        },
+        "near_window": {
+          "pos": [-5, 0, 0],
+          "radius": 2,
+          "dialogues": [
+            { "speaker": "", "text": "窗户开着，阳光和风一起涌进来。", "duration": 3.5 },
+            { "speaker": "", "text": "收音机里在放一首老歌——黑夜给了我黑色眼睛，我却用它寻找光明。", "duration": 5 }
+          ]
+        },
+        "near_shelf": {
+          "pos": [3, 0, -2],
+          "radius": 1.5,
+          "dialogues": [
+            { "speaker": "", "text": "墙壁上贴了触觉标记——不同纹理代表不同方向。", "duration": 3.5 }
+          ]
+        },
+        "near_center": {
+          "pos": [0, 0, 0],
+          "radius": 2.5,
+          "dialogues": [
+            { "speaker": "", "text": "地面整洁，没有杂物。家人趁我不在的时候，把一切都重新布置好了。", "duration": 4.5 }
+          ]
+        }
+      },
+      "ending": [
+        { "speaker": "", "text": "失明那天，我以为自己的人生结束了。", "duration": 3.5 },
+        { "speaker": "", "text": "但七天来，我摸到了冰冷的墙壁，也摸到了温暖的手。", "duration": 4 },
+        { "speaker": "", "text": "我听到了不耐烦的喇叭，也听到了'慢慢走，不急'。", "duration": 4 },
+        { "speaker": "", "text": "物理设施的「不友好」不是恶意，而是「忽视」。", "duration": 3.5 },
+        { "speaker": "", "text": "一个人的善意可以改变一个盲人的一天；一群人的善意可以改变一个盲人的一生。", "duration": 5.5 },
+        { "speaker": "", "text": "失明不是失去一切——触觉、听觉、嗅觉、记忆、情感，都是感知世界的方式。", "duration": 5 },
+        { "speaker": "", "text": "'妈，我没事了。明天我想自己去公园。'——发送。这是我失明后，第一次主动说'想去'哪里。", "duration": 5.5 },
+        { "speaker": "", "text": "感谢你的体验。如果下次看到盲道上有共享单车，请帮忙移开。如果看到盲人需要帮助，请主动询问。", "duration": 6 },
+        { "speaker": "", "text": "—— 完 ——", "duration": 3 }
+      ]
+    }
+  }
+}

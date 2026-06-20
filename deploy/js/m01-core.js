@@ -66,15 +66,19 @@ class CoreEngine {
     // 4. 时钟
     this.clock = new THREE.Clock();
 
-    // 5. 全局光照
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+    // 5. 全局光照 — 初始值设0（由 M05 DifficultySystem 接管控制）
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0);
     this.scene.add(ambientLight);
     this.ambientLight = ambientLight;
 
-    const directionalLight = new THREE.DirectionalLight(0xffffff, 0.5);
+    const directionalLight = new THREE.DirectionalLight(0xffeedd, 0);
     directionalLight.position.set(5, 10, 5);
     directionalLight.castShadow = true;
     this.scene.add(directionalLight);
+    this.directionalLight = directionalLight;
+
+    // fog 也用 M05 控制
+    this.scene.fog = null;
 
     // 6. 响应式
     this._resizeHandler = () => this.resize();

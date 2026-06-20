@@ -377,7 +377,7 @@ class RippleSystem {
       const light = this._lightMap.get(ripple);
       if (light) {
         const prevIntensity = light.intensity;
-        light.intensity = alpha * 3.0; // 光强拉满测试
+        light.intensity = alpha * 0.3;
         light.distance = radius * 2.5;  // 光照范围跟随波纹半径
         // 仅光强跨越 1.0 阈值时输出一次（减少日志轰炸）
         if (window.DiagLogger && (prevIntensity <= 1 && light.intensity > 1) || (prevIntensity > 1 && light.intensity <= 1)) {

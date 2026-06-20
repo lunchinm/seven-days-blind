@@ -1,0 +1,42 @@
+{
+  "name": "家中卧室",
+  "day": 1,
+  "theme": "黑暗降临",
+  "description": "第一天：出院回家，在熟悉的卧室中摸索前行",
+  "ambientType": "home",
+  "playerSpawn": [0, 1.6, 5],
+  "ground": { "size": [10, 12], "color": "#3a3028" },
+  "walls": [
+    { "pos": [0, 1.5, -6], "size": [10, 3, 0.3], "rot": [0, 0, 0], "color": "#f5f0e8" },
+    { "pos": [0, 1.5, 6], "size": [10, 3, 0.3], "rot": [0, 0, 0], "color": "#f5f0e8" },
+    { "pos": [-5, 1.5, 0], "size": [12, 3, 0.3], "rot": [0, 1.5708, 0], "color": "#f5f0e8" },
+    { "pos": [5, 1.5, 0], "size": [12, 3, 0.3], "rot": [0, 1.5708, 0], "color": "#f5f0e8" }
+  ],
+  "objects": [
+    { "type": "box", "name": "床", "pos": [2.5, 0.5, 2], "size": [2.2, 0.5, 1.8], "color": "#8B7355", "material": "wood" },
+    { "type": "box", "name": "床头柜", "pos": [4.2, 0.35, 2], "size": [0.5, 0.7, 0.5], "color": "#6B4226", "material": "wood" },
+    { "type": "box", "name": "衣柜", "pos": [-4.2, 1, -1], "size": [1.5, 2, 0.6], "color": "#A0522D", "material": "wood" },
+    { "type": "box", "name": "书桌", "pos": [-3.5, 0.4, 1], "size": [1.5, 0.08, 0.8], "color": "#8B8682", "material": "wood" },
+    { "type": "box", "name": "药袋", "pos": [0.5, 0.02, 0], "size": [0.3, 0.02, 0.2], "color": "#FF6347", "material": "wall" },
+    { "type": "box", "name": "拖鞋", "pos": [-1, 0.02, -0.5], "size": [0.25, 0.03, 0.15], "color": "#4169E1", "material": "wall" },
+    { "type": "box", "name": "椅子", "pos": [-3.5, 0.3, 2.5], "size": [0.5, 0.5, 0.5], "color": "#8B4513", "material": "wood" },
+    { "type": "cylinder", "name": "植物", "pos": [4.2, 0.4, -2], "size": [0.25, 0.8], "color": "#228B22", "material": "wall" }
+  ],
+  "triggers": [
+    { "pos": [2.5, 0, 2], "radius": 3.0, "type": "narrative", "triggerKey": "near_bed",
+      "subtitle": "这是我的床…熟悉的木质触感。杯子呢？", "description": "靠近床" },
+    { "pos": [4.2, 0, 2], "radius": 2.5, "type": "narrative", "triggerKey": "near_nightstand",
+      "subtitle": "妈妈在床头柜上放了保温杯。杯子上贴了触觉标签。", "description": "靠近床头柜" },
+    { "pos": [0.5, 0, 0], "radius": 2.5, "type": "narrative", "triggerKey": "near_bag",
+      "subtitle": "赤脚踩到地上的药袋，差点滑倒。", "description": "踩到药袋" },
+    { "pos": [-3.5, 0, 1], "radius": 2.5, "type": "narrative", "triggerKey": "near_desk",
+      "subtitle": "书桌。以前每天早上在这里看手机。", "description": "靠近书桌" },
+    { "pos": [-4.2, 0, -1], "radius": 2.5, "type": "narrative", "triggerKey": "near_closet",
+      "subtitle": "衣柜。衣服的味道还是熟悉的。", "description": "靠近衣柜" },
+    { "pos": [0, 0, -2], "radius": 3.5, "type": "narrative", "triggerKey": "near_center",
+      "subtitle": "六步。以前闭着眼睛走六步就能到门口。", "description": "房间中央" },
+    { "pos": [0, 0, -5.5], "radius": 3.0, "type": "exit", "triggerKey": "near_door",
+      "subtitle": "门把手是圆的。现在每一步都像悬崖。", "description": "走到门口" }
+  ],
+  "narrativeRef": "dialogue-data.json → days.1"
+}

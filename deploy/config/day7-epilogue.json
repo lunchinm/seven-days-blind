@@ -1,0 +1,42 @@
+{
+  "name": "房间",
+  "day": 7,
+  "theme": "感悟",
+  "description": "第七天：回到起点，房间已被家人重新布置，心态完全不同",
+  "ambientType": "quiet",
+  "playerSpawn": [0, 1.6, 5],
+  "ground": { "size": [10, 12], "color": "#3a3028" },
+  "walls": [
+    { "pos": [0, 1.5, -6], "size": [10, 3, 0.3], "rot": [0, 0, 0], "color": "#f5f0e8" },
+    { "pos": [0, 1.5, 6], "size": [10, 3, 0.3], "rot": [0, 0, 0], "color": "#f5f0e8" },
+    { "pos": [-5, 1.5, 0], "size": [12, 3, 0.3], "rot": [0, 1.5708, 0], "color": "#f5f0e8" },
+    { "pos": [5, 1.5, 0], "size": [12, 3, 0.3], "rot": [0, 1.5708, 0], "color": "#f5f0e8" }
+  ],
+  "objects": [
+    { "type": "box", "name": "床(已改造)", "pos": [2.5, 0.5, 2], "size": [2.2, 0.5, 1.8], "color": "#8B7355", "material": "wood" },
+    { "type": "box", "name": "床头柜(加挡边)", "pos": [4.2, 0.35, 2], "size": [0.5, 0.7, 0.5], "color": "#6B4226", "material": "wood" },
+    { "type": "box", "name": "书桌", "pos": [-3.5, 0.4, -3], "size": [1.5, 0.08, 0.8], "color": "#8B8682", "material": "wood" },
+    { "type": "box", "name": "书架", "pos": [3.5, 1, -2], "size": [1.5, 2, 0.4], "color": "#A0522D", "material": "wood" },
+    { "type": "box", "name": "窗户", "pos": [-4.2, 1, 0], "size": [0.1, 1.2, 1.5], "color": "#87CEEB", "material": "wall" },
+    { "type": "cylinder", "name": "植物", "pos": [-2, 0.4, 3], "size": [0.25, 0.8], "color": "#228B22", "material": "wall" },
+    { "type": "box", "name": "椅子", "pos": [-3.5, 0.3, -1.5], "size": [0.5, 0.5, 0.5], "color": "#8B4513", "material": "wood" },
+    { "type": "box", "name": "触觉标记", "pos": [4.2, 0.8, 0], "size": [0.05, 0.3, 0.3], "color": "#FFD700", "material": "wall" }
+  ],
+  "triggers": [
+    { "pos": [0, 0, 0], "radius": 3.5, "type": "narrative", "triggerKey": "near_center",
+      "subtitle": "地面整洁，没有杂物。家人趁我不在的时候，把一切都重新布置好了。", "description": "房间中央" },
+    { "pos": [2.5, 0, 2], "radius": 3.0, "type": "narrative", "triggerKey": "near_bed",
+      "subtitle": "床角贴了防撞条。床头柜加了挡边。这个房间和失明那天不一样了。", "description": "床旁" },
+    { "pos": [-3.5, 0, -3], "radius": 2.5, "type": "narrative", "triggerKey": "near_desk",
+      "subtitle": "我摸到桌上的盲文日记……失明不是终点，它是我重新认识世界的起点。", "description": "书桌" },
+    { "pos": [-4.2, 0, 0], "radius": 2.5, "type": "narrative", "triggerKey": "near_window",
+      "subtitle": "窗户开着，阳光和风一起涌进来。收音机里在放一首老歌。", "description": "窗户" },
+    { "pos": [3.5, 0, -2], "radius": 2.5, "type": "narrative", "triggerKey": "near_shelf",
+      "subtitle": "墙壁上贴了触觉标记——不同纹理代表不同方向。", "description": "书架" },
+    { "pos": [0, 0, -2], "radius": 3.5, "type": "narrative", "triggerKey": "near_room_1",
+      "subtitle": "七天前我在这房间里摸索…现在依然要摸索，但心里不再害怕。", "description": "房间中央偏门" },
+    { "pos": [0, 0, -5.5], "radius": 3.0, "type": "exit", "triggerKey": "near_door",
+      "subtitle": "门把手换成了杠杆式的——向下按压就能开门。妈妈默默做了这些。", "description": "门口" }
+  ],
+  "narrativeRef": "dialogue-data.json → days.7"
+}

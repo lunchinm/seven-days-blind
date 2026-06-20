@@ -205,6 +205,98 @@ class CaneSystem {
 
     this._onContextMenu = (event) => event.preventDefault();
     window.addEventListener('contextmenu', this._onContextMenu);
+
+    // 手机端按钮
+    this._createMobileButtons();
+  }
+
+  // ==================== 手机端按钮 ====================
+
+  _createMobileButtons() {
+    const style = document.createElement('style');
+    style.id = 'm03-mobile-btn-styles';
+    style.textContent = `
+      .m03-mobile-btn-container {
+        position: fixed; bottom: 30px; z-index: 200;
+        display: none; gap: 30px; justify-content: center;
+        width: 100%; pointer-events: none;
+      }
+      .m03-mobile-btn-container.show { display: flex; }
+      .m03-mobile-btn {
+        width: 64px; height: 64px; border-radius: 50%;
+        border: 2px solid rgba(247,247,247,0.3);
+        background: rgba(20,20,20,0.7);
+        color: #F7F7F7; font-size: 13px;
+        letter-spacing: 1px; cursor: pointer;
+        pointer-events: auto; touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none; -webkit-user-select: none;
+        display: flex; align-items: center; justify-content: center;
+        transition: all 0.15s ease;
+      }
+      .m03-mobile-btn:active {
+        background: rgba(78,205,196,0.25);
+        border-color: #4ECDC4;
+        transform: scale(0.9);
+      }
+      .m03-mobile-btn-left {
+        position: fixed; bottom: 120px; right: 30px; z-index: 1001;
+      }
+      .m03-mobile-btn-right {
+        position: fixed; bottom: 40px; right: 30px; z-index: 1001;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 左键按钮（thrust）- 上方
+    this._btnLeft = document.createElement('button');
+    this._btnLeft.className = 'm03-mobile-btn m03-mobile-btn-left';
+    this._btnLeft.textContent = '轻刺';
+    this._btnLeft.style.display = 'none';
+    this._btnLeft.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!this._isViewLocked() || this._isAnimating) return;
+      this.thrust();
+    });
+    this._btnLeft.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      if (!this._isViewLocked() || this._isAnimating) return;
+      this.thrust();
+    });
+    document.body.appendChild(this._btnLeft);
+
+    // 右键按钮（poke）- 下方
+    this._btnRight = document.createElement('button');
+    this._btnRight.className = 'm03-mobile-btn m03-mobile-btn-right';
+    this._btnRight.textContent = '敲击';
+    this._btnRight.style.display = 'none';
+    this._btnRight.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      if (!this._isViewLocked() || this._isAnimating) return;
+      this.poke();
+    });
+    this._btnRight.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      if (!this._isViewLocked() || this._isAnimating) return;
+      this.poke();
+    });
+    document.body.appendChild(this._btnRight);
+  }
+
+  /**
+   * 切换操控模式（手机端显示按钮，电脑端隐藏）
+   * @param {'desktop'|'mobile'} mode
+   */
+  setControlMode(mode) {
+    if (mode === 'mobile') {
+      if (this._btnLeft) this._btnLeft.style.display = 'flex';
+      if (this._btnRight) this._btnRight.style.display = 'flex';
+      console.log('[M03] 手机端按钮已显示', !!this._btnLeft, !!this._btnRight);
+    } else {
+      if (this._btnLeft) this._btnLeft.style.display = 'none';
+      if (this._btnRight) this._btnRight.style.display = 'none';
+      console.log('[M03] 手机端按钮已隐藏');
+    }
   }
 
   // ==================== 视角查询 ====================
@@ -1489,6 +1581,12 @@ class CaneSystem {
     window.removeEventListener('wheel', this._onWheel);
     window.removeEventListener('mousedown', this._onMouseDown);
     window.removeEventListener('contextmenu', this._onContextMenu);
+
+    // 移除手机端按钮
+    if (this._btnLeft) this._btnLeft.remove();
+    if (this._btnRight) this._btnRight.remove();
+    const mobileStyles = document.getElementById('m03-mobile-btn-styles');
+    if (mobileStyles) mobileStyles.remove();
 
     if (this.group) {
       this.scene.remove(this.group);

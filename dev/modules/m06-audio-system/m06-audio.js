@@ -550,9 +550,11 @@ class AudioSystem {
       source.buffer = buffer;
       source.loop = true;
 
+      // indoor/outdoor 音量调大一倍（音频源本身响度偏低）
+      const ambientBoost = (type === 'indoor' || type === 'outdoor') ? 2.0 : 1.0;
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(1.0, now + 0.5);
+      gain.gain.linearRampToValueAtTime(ambientBoost, now + 0.5);
 
       source.connect(gain);
       gain.connect(this._ambientGain);
@@ -581,12 +583,18 @@ class AudioSystem {
         this._ambientGainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
       }
       try { this._ambientSource.stop(now + 0.15); } catch (e) { /* */ }
+      // 保存引用避免 setTimeout 误清新创建的 source
+      const oldSource = this._ambientSource;
+      const oldGain = this._ambientGainNode;
       setTimeout(() => {
-        try { this._ambientSource?.disconnect(); } catch (e) { /* */ }
-        try { this._ambientGainNode?.disconnect(); } catch (e) { /* */ }
-        this._ambientSource = null;
-        this._ambientGainNode = null;
-        this._currentAmbientType = null;
+        try { oldSource?.disconnect(); } catch (e) { /* */ }
+        try { oldGain?.disconnect(); } catch (e) { /* */ }
+        // 仅当未被替换时才清空
+        if (this._ambientSource === oldSource) {
+          this._ambientSource = null;
+          this._ambientGainNode = null;
+          this._currentAmbientType = null;
+        }
       }, 200);
     }
   }
@@ -654,9 +662,10 @@ class AudioSystem {
   }
 }
 
-// 注册到模块注册中心
+// 注册到模块注册中心 + AudioManager 别名（main.js 使用 import { AudioManager }）
+window.AudioSystem = AudioSystem;
+window.AudioManager = AudioSystem;
 if (typeof ModuleRegistry !== 'undefined') {
   ModuleRegistry.register('AudioSystem', AudioSystem);
-} else {
-  window.AudioSystem = AudioSystem;
+  ModuleRegistry.register('AudioManager', AudioSystem);
 }

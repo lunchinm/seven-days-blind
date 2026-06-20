@@ -174,26 +174,52 @@ function initController() {
     playerHeight: 1.7,
     playerRadius: 0.35,
     collisionObjects: mazeWalls,
+    controlMode: 'desktop',  // 默认电脑端
   });
 
-  // 点击 overlay 也触发 Pointer Lock
-  elOverlay.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (!controller.isLocked()) {
-      engine.renderer.domElement.requestPointerLock();
-    }
+  // ── 模式选择按钮 ──
+  document.getElementById('btn-mode1').addEventListener('click', () => {
+    controller.setControlMode('desktop');
+    elOverlay.classList.add('hidden');
+    // 电脑端需要手动点击画面进入 Pointer Lock
+    // （FPSController 内部 _initPointerLock 已绑定 click 请求锁定）
+    updateModeDisplay('desktop');
+  });
+
+  document.getElementById('btn-mode2').addEventListener('click', () => {
+    controller.setControlMode('mobile');
+    elOverlay.classList.add('hidden');
+    updateModeDisplay('mobile');
   });
 
   // 锁定状态变化
   controller.onLockChange((locked) => {
     elOverlay.classList.toggle('hidden', locked);
-    elLock.textContent = locked ? '是' : '否';
+    const modeVal = document.getElementById('mode-val');
     if (locked) {
-      elLock.style.color = '#44ff44';
+      modeVal.textContent = controller.getControlMode() === 'mobile' ? '手机端' : '电脑端';
+      modeVal.style.color = '#44ff44';
     } else {
-      elLock.style.color = '#ff4444';
+      modeVal.textContent = '待选择';
+      modeVal.style.color = '#888';
     }
   });
+}
+
+function updateModeDisplay(mode) {
+  const modeVal = document.getElementById('mode-val');
+  modeVal.textContent = mode === 'mobile' ? '手机端' : '电脑端';
+  modeVal.style.color = '#44ff44';
+
+  const hint = document.getElementById('controls-hint');
+  if (mode === 'mobile') {
+    hint.innerHTML = '<span>左半屏</span> 摇杆移动 | <span>右半屏</span> 拖拽视角';
+    hint.style.opacity = '1';
+  } else {
+    hint.innerHTML = '<span>WASD</span> 移动 | <span>鼠标</span> 旋转 | <span>点击画面</span> 锁定';
+    hint.style.opacity = '1';
+  }
+  setTimeout(() => { hint.style.opacity = '0'; }, 5000);
 }
 
 // ==================== 主循环 ====================

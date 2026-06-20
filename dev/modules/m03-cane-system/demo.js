@@ -13,7 +13,8 @@
 // ==================== DOM 引用 ====================
 
 const elOverlay = document.getElementById('start-overlay');
-const elBtnStart = document.getElementById('btn-start');
+const elBtnDesktop = document.getElementById('btn-mode-desktop');
+const elBtnMobile = document.getElementById('btn-mode-mobile');
 const elFps = document.getElementById('fps-val');
 const elLen = document.getElementById('len-val');
 const elTap = document.getElementById('tap-val');
@@ -237,6 +238,7 @@ const cane = new CaneSystem(camera, scene, {
   scrollSpeed: 0.2,
   tapReach: 0.4,
   tapDuration: 0.35,
+  fpsController: fps,
 });
 
 // 注册碰撞体
@@ -321,13 +323,28 @@ engine.startLoop((dt) => {
   elCollCount.textContent = collisionObjects.length;
 });
 
-// ==================== 启动按钮 ====================
+// ==================== 模式选择 ====================
 
-elBtnStart.addEventListener('click', () => {
+let _selectedMode = null;
+
+function selectMode(mode) {
+  _selectedMode = mode;
   elOverlay.classList.add('hidden');
-  // 自动请求 Pointer Lock
-  renderer.domElement.requestPointerLock();
-});
+
+  fps.setControlMode(mode);
+  cane.setControlMode(mode);
+
+  if (mode === 'desktop') {
+    // 电脑端：请求 Pointer Lock
+    renderer.domElement.requestPointerLock();
+  }
+  // 手机端：FPSController 内部自动设为 locked=true，无需 Pointer Lock
+
+  console.log(`[M03 Demo] 操控模式: ${mode === 'mobile' ? '手机端' : '电脑端'}`);
+}
+
+elBtnDesktop.addEventListener('click', () => selectMode('desktop'));
+elBtnMobile.addEventListener('click', () => selectMode('mobile'));
 
 // ==================== Pointer Lock 状态提示 ====================
 
@@ -371,6 +388,7 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
-console.log('[M03 Demo] 就绪。点击"进入演示"开始。');
-console.log('[M03 Demo] 操作提示: WASD移动 | 鼠标旋转 | 滚轮调节盲杖长度 | 左键敲击');
+console.log('[M03 Demo] 就绪。请选择操控方式（电脑端/手机端）开始。');
+console.log('[M03 Demo] 电脑端: WASD移动 | 鼠标旋转 | 滚轮调节盲杖长度 | 左键敲击');
+console.log('[M03 Demo] 手机端: 左摇杆移动 | 右拖拽视角 | 底部按钮敲击');
 console.log('[M03 Demo] 快捷键: 1/2/3/4 切换盲杖长度 | R 重置位置');

@@ -4,34 +4,77 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>M08 叙事系统 - 独立调试</title>
-  <link rel="stylesheet" href="../../../deploy/css/main.css">
   <style>
-    body { background: #0A0A0A; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0A0A0A; font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif; color: #F7F7F7; }
+    
+    /* 字幕显示区 */
     #subtitle-area {
       position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
       max-width: 700px; width: 90%; text-align: center;
-      background: rgba(0,0,0,0.8); border: 1px solid rgba(247,247,247,0.1);
-      border-radius: 4px; padding: 20px 28px; font-size: 20px; line-height: 1.6; color: #F7F7F7;
-      min-height: 60px;
+      background: rgba(0,0,0,0.85); border: 1px solid rgba(247,247,247,0.1);
+      border-radius: 4px; padding: 20px 28px; min-height: 60px;
     }
-    .speaker { color: #4ECDC4; font-size: 14px; margin-bottom: 4px; letter-spacing: 2px; }
-    #panel { position: fixed; top: 16px; left: 16px; z-index: 10; background: rgba(0,0,0,0.8); padding: 16px; border-radius: 4px; }
-    #panel h3 { color: #4ECDC4; margin-bottom: 12px; }
-    .demo-btn { display: block; margin: 6px 0; padding: 8px 16px; border: 1px solid rgba(247,247,247,0.3); background: transparent; color: #F7F7F7; cursor: pointer; border-radius: 4px; }
-    .demo-btn:hover { border-color: #4ECDC4; color: #4ECDC4; }
+    #subtitle-area .speaker { color: #4ECDC4; font-size: 14px; margin-bottom: 6px; letter-spacing: 2px; }
+    #subtitle-area .text { font-size: 20px; line-height: 1.6; }
+    #subtitle-area .cursor { display: inline-block; width: 2px; height: 1em; background: #4ECDC4; margin-left: 2px; vertical-align: text-bottom; animation: blink 0.8s infinite; }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    #subtitle-area .status { font-size: 11px; color: #666; margin-top: 8px; }
+    
+    /* 控制面板 */
+    #panel {
+      position: fixed; top: 16px; left: 16px; z-index: 10;
+      background: rgba(0,0,0,0.85); padding: 16px; border-radius: 4px;
+      border: 1px solid rgba(247,247,247,0.1); max-width: 260px;
+    }
+    #panel h3 { color: #4ECDC4; margin-bottom: 12px; font-size: 16px; }
+    #panel h4 { color: #B0B0B0; font-size: 12px; margin: 12px 0 6px; letter-spacing: 1px; }
+    .demo-btn { display: block; margin: 4px 0; padding: 7px 14px; width: 100%;
+      border: 1px solid rgba(247,247,247,0.25); background: transparent; color: #F7F7F7;
+      cursor: pointer; border-radius: 4px; font-size: 13px; text-align: left;
+    }
+    .demo-btn:hover { border-color: #4ECDC4; color: #4ECDC4; background: rgba(78,205,196,0.05); }
+    .demo-btn.active { border-color: #4ECDC4; color: #4ECDC4; }
+    
+    /* 右侧剧情选择 */
+    #day-panel {
+      position: fixed; top: 16px; right: 16px; z-index: 10;
+      background: rgba(0,0,0,0.85); padding: 16px; border-radius: 4px;
+      border: 1px solid rgba(247,247,247,0.1); max-width: 300px;
+      max-height: calc(100vh - 40px); overflow-y: auto;
+    }
+    #day-panel h3 { color: #4ECDC4; margin-bottom: 8px; font-size: 14px; }
+    #day-panel .day-group { margin-bottom: 12px; }
+    #day-panel .day-title { color: #B0B0B0; font-size: 11px; margin-bottom: 4px; }
+    #day-panel .trigger-btn { display: inline-block; margin: 2px 3px; padding: 4px 10px;
+      border: 1px solid rgba(247,247,247,0.15); background: transparent; color: #CCC;
+      cursor: pointer; border-radius: 3px; font-size: 11px;
+    }
+    #day-panel .trigger-btn:hover { border-color: #4ECDC4; color: #4ECDC4; }
   </style>
 </head>
 <body>
+  <!-- 字幕显示区 -->
   <div id="subtitle-area"></div>
+  
+  <!-- 左侧控制面板 -->
   <div id="panel">
     <h3>M08 叙事系统调试</h3>
-    <button class="demo-btn" id="btn-subtitle">显示单条字幕</button>
-    <button class="demo-btn" id="btn-dialogue">播放对话队列</button>
-    <button class="demo-btn" id="btn-clear">清除</button>
+    <button class="demo-btn" id="btn-subtitle">单条字幕（打字机）</button>
+    <button class="demo-btn" id="btn-dialogue">对话队列</button>
+    <button class="demo-btn" id="btn-long">长旁白（6秒）</button>
+    <button class="demo-btn" id="btn-skip">跳过动画</button>
+    <button class="demo-btn" id="btn-clear">清空字幕</button>
+    <div id="status" style="font-size:11px; color:#666; margin-top:8px;"></div>
+  </div>
+  
+  <!-- 右侧剧情面板 -->
+  <div id="day-panel">
+    <h3>7天剧情预览</h3>
+    <div id="day-content"></div>
   </div>
 
-  <script src="../../../deploy/js/module-registry.js"></script>
-  <script src="../../../deploy/js/m08-narrative.js"></script>
+  <script src="m08-narrative.js"></script>
   <script src="demo.js"></script>
 </body>
 </html>

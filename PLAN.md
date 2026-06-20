@@ -453,7 +453,7 @@ M07 关卡切换           → audio.playAmbient(levelType)                  �
 
 ---
 
-### M07：场景构建（Scene Builder）
+### M07：场景构建（Scene Builder） ✅ 已完成
 
 **目标**：根据 JSON 配置程序化生成 7 天场景，包含物体、碰撞体和触发器。
 
@@ -503,7 +503,7 @@ class SceneBuilder {
 
 ---
 
-### M08：叙事系统（Narrative System）
+### M08：叙事系统（Narrative System） ✅ 已完成
 
 **目标**：打字机效果字幕、对话队列、旁白系统。纯 DOM 实现，不依赖 Three.js。
 
@@ -540,7 +540,7 @@ class NarrativeSystem {
 
 ---
 
-### M09：UI 系统（UI System）
+### M09：UI 系统（UI System） ✅ 已完成
 
 **目标**：主菜单、设置面板、HUD、章节过渡页。纯 DOM 实现，提供事件接口。
 

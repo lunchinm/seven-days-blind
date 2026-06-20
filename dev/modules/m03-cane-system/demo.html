@@ -28,6 +28,13 @@
     .start-box h2 { margin:0 0 16px; font-size:24px; color:#4ECDC4; }
     .start-box p { margin:6px 0; font-size:14px; color:#bbb; line-height:2.2; }
     .start-box p span { color:#FFD93D; }
+    .start-box .mode-btns { display:flex; gap:12px; margin-top:22px; justify-content:center; }
+    .start-box .mode-btns button {
+      padding:14px 32px; border-radius:8px; border:1px solid rgba(78,205,196,0.5);
+      background: rgba(78,205,196,0.08); color:#4ECDC4;
+      font-size:15px; cursor:pointer; transition: all 0.2s; white-space:nowrap;
+    }
+    .start-box .mode-btns button:hover { background: rgba(78,205,196,0.22); }
     .start-box .btn-start {
       margin-top:22px; padding:14px 48px; border-radius:8px;
       border:1px solid rgba(78,205,196,0.5);
@@ -92,13 +99,14 @@
     <div class="start-box">
       <div class="icon">🦯</div>
       <h2>M03 导盲杖系统</h2>
-      <p>点击下方按钮进入，然后 <span>点击画面</span> 锁定鼠标</p>
-      <p><span>滚轮</span> 调节导盲杖长度 | <span>左键</span> 敲击前方</p>
-      <p><span>WASD</span> 移动 | <span>鼠标</span> 旋转视角</p>
+      <p>请先选择操控方式，再进入演示</p>
+      <div class="mode-btns">
+        <button id="btn-mode-desktop">🖥️ 电脑端（WASD + 鼠标）</button>
+        <button id="btn-mode-mobile">📱 手机端（摇杆 + 拖拽）</button>
+      </div>
       <p style="color:#FFD93D; font-size:12px; margin-top:8px;">
         场景中有木桌、金属管、墙壁 —— 去敲敲看！
       </p>
-      <button class="btn-start" id="btn-start">🚀 进入演示</button>
     </div>
   </div>
 
